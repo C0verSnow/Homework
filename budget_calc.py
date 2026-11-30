@@ -91,15 +91,21 @@ def compute_concrete_mortar_prices() -> Dict[str, Dict[str, float]]:
     return results
 
 
-def _material_cost_and_diff(mat: str, qty: float, mix_prices: Dict[str, Dict[str, float]]) -> tuple[float, float]:
-    """Return (base_material_cost, material_price_diff) for a material quantity."""
+def _material_unit_prices(mat: str, mix_prices: Dict[str, Dict[str, float]]) -> tuple[str, float, float]:
+    """Return (unit, effective_base_price, unit_price_diff) for a material."""
     if mat in mix_prices:
         mp = mix_prices[mat]
-        return qty * mp["基价"], qty * mp["价差"]
-    budget_p = MATERIAL_PRICES[mat][1]
+        return "m³", mp["基价"], mp["价差"]
+    unit, budget_p = MATERIAL_PRICES[mat]
     base_p = MATERIAL_BASE_PRICES.get(mat, budget_p)
     eff_base = min(budget_p, base_p)
-    return qty * eff_base, qty * (budget_p - eff_base)
+    return unit, eff_base, budget_p - eff_base
+
+
+def _material_cost_and_diff(mat: str, qty: float, mix_prices: Dict[str, Dict[str, float]]) -> tuple[float, float]:
+    """Return (base_material_cost, material_price_diff) for a material quantity."""
+    _, eff_base, unit_diff = _material_unit_prices(mat, mix_prices)
+    return qty * eff_base, qty * unit_diff
 
 
 def compute_building_unit_price(
@@ -139,31 +145,60 @@ def compute_building_unit_price(
             "材料补差": 0.0,
             "税金": round(tax, 2),
             "单价": round(total, 2),
+            "明细": {
+                "fixed_basic_direct": round(basic_direct, 2),
+                "other_direct_rate": OTHER_DIRECT_RATE,
+                "indirect_rate": ind_rate,
+                "profit_rate": PROFIT_RATE,
+                "tax_rate": TAX_RATE,
+            },
         }
 
     div = quota["base_divisor"]
     # 1. 人工费 (乘高海拔人工调整系数)
-    labor_cost = sum(
-        (hrs * labor_factor / div) * wages[grade]
-        for grade, hrs in quota["labor"].items()
-    )
+    labor_items = []
+    labor_cost = 0.0
+    for grade, hrs in quota["labor"].items():
+        adj_hrs = hrs * labor_factor / div
+        wage = wages[grade]
+        cost = adj_hrs * wage
+        labor_cost += cost
+        labor_items.append((grade, round(adj_hrs, 4), wage, round(cost, 2)))
+
     # 2. 材料费 & 材料补差
     mat_base_cost = 0.0
     mat_diff = 0.0
+    material_items = []
+    mat_diff_items = []
     for mat, qty in quota["materials"].items():
-        b, d = _material_cost_and_diff(mat, qty / div, mix_prices)
+        q_unit = qty / div
+        m_unit, eff_base, unit_diff = _material_unit_prices(mat, mix_prices)
+        b = q_unit * eff_base
+        d = q_unit * unit_diff
         mat_base_cost += b
         mat_diff += d
-    other_mat_cost = mat_base_cost * quota.get("other_mat_pct", 0.0)
+        material_items.append((mat, m_unit, round(q_unit, 4), round(eff_base, 2), round(b, 2)))
+        if d > 0:
+            mat_diff_items.append((mat, m_unit, round(q_unit, 4), round(unit_diff, 2), round(d, 2)))
+
+    other_mat_pct = quota.get("other_mat_pct", 0.0)
+    other_mat_cost = mat_base_cost * other_mat_pct
     # 3. 机械使用费 (乘高海拔机械调整系数)
-    mech_cost = sum(
-        (hrs * mech_factor / div) * machine_rates[m]["台时费"]
-        for m, hrs in quota["machines"].items()
-    )
-    other_mech_cost = mech_cost * quota.get("other_mech_pct", 0.0)
+    machine_items = []
+    mech_cost = 0.0
+    for m, hrs in quota["machines"].items():
+        adj_hrs = hrs * mech_factor / div
+        m_rate = machine_rates[m]["台时费"]
+        cost = adj_hrs * m_rate
+        mech_cost += cost
+        machine_items.append((m, "台时", round(adj_hrs, 4), m_rate, round(cost, 2)))
+
+    other_mech_pct = quota.get("other_mech_pct", 0.0)
+    other_mech_cost = mech_cost * other_mech_pct
     total_mech_cost = mech_cost + other_mech_cost
 
-    minor_mat_cost = (labor_cost + total_mech_cost) * quota.get("minor_mat_pct", 0.0)
+    minor_mat_pct = quota.get("minor_mat_pct", 0.0)
+    minor_mat_cost = (labor_cost + total_mech_cost) * minor_mat_pct
     total_mat_cost = mat_base_cost + other_mat_cost + minor_mat_cost
 
     basic_direct = labor_cost + total_mat_cost + total_mech_cost
@@ -190,6 +225,20 @@ def compute_building_unit_price(
         "材料补差": round(mat_diff, 2),
         "税金": round(tax, 2),
         "单价": round(total, 2),
+        "明细": {
+            "base_divisor": div,
+            "labor_items": labor_items,
+            "material_items": material_items,
+            "other_mat": (other_mat_pct, round(mat_base_cost, 2), round(other_mat_cost, 2)) if other_mat_pct > 0 else None,
+            "minor_mat": (minor_mat_pct, round(labor_cost + total_mech_cost, 2), round(minor_mat_cost, 2)) if minor_mat_pct > 0 else None,
+            "machine_items": machine_items,
+            "other_mech": (other_mech_pct, round(mech_cost, 2), round(other_mech_cost, 2)) if other_mech_pct > 0 else None,
+            "mat_diff_items": mat_diff_items,
+            "other_direct_rate": OTHER_DIRECT_RATE,
+            "indirect_rate": ind_rate,
+            "profit_rate": PROFIT_RATE,
+            "tax_rate": TAX_RATE,
+        },
     }
 
 

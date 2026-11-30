@@ -15,9 +15,12 @@ from budget_data import STUDENTS
 THIN = Side(border_style="thin", color="000000")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 HEADER_FILL = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
+SUBHEADER_FILL = PatternFill(start_color="EDF2F8", end_color="EDF2F8", fill_type="solid")
 TITLE_FONT = Font(name="宋体", size=14, bold=True)
+SUBTITLE_FONT = Font(name="宋体", size=10, bold=False)
 HEADER_FONT = Font(name="宋体", size=11, bold=True)
 BODY_FONT = Font(name="宋体", size=10)
+BOLD_BODY_FONT = Font(name="宋体", size=10, bold=True)
 
 
 def _style_sheet(ws, title: str, headers: List[str], rows: List[List[Any]]) -> None:
@@ -59,6 +62,130 @@ def _save_xlsx(path: Path, title: str, headers: List[str], rows: List[List[Any]]
     ws.title = "概算表"
     _style_sheet(ws, title, headers, rows)
     wb.save(path)
+
+
+def _build_building_unit_rows(r: Dict[str, Any]) -> List[tuple]:
+    """Build standard 6-column rows (编号, 名称及规格, 单位, 数量, 单价, 合计, is_summary) for a unit price sheet."""
+    detail = r["明细"]
+    rows: List[tuple] = [
+        ("一", "直接费", "元", "", "", r["直接费"], True),
+        ("（一）", "基本直接费", "元", "", "", r["基本直接费"], True),
+    ]
+    if "fixed_basic_direct" in detail:
+        rows.append(("(1)", "按《编制规定》表4-5指标", f"元/{r['单位']}", 1, detail["fixed_basic_direct"], r["基本直接费"], False))
+    else:
+        rows.append(("1", "人工费", "元", "", "", r["人工费"], True))
+        for i, (grade, adj_hrs, wage, cost) in enumerate(detail["labor_items"], 1):
+            rows.append((f"({i})", grade, "工时", adj_hrs if adj_hrs > 0 else "", wage, cost if adj_hrs > 0 else "", False))
+
+        rows.append(("2", "材料费", "元", "", "", r["材料费"], True))
+        m_idx = 1
+        for mat, m_unit, q_unit, eff_base, b in detail["material_items"]:
+            rows.append((f"({m_idx})", mat, m_unit, q_unit, eff_base, b, False))
+            m_idx += 1
+        if detail["other_mat"] is not None:
+            pct, base_amt, cost = detail["other_mat"]
+            rows.append((f"({m_idx})", "其他材料费", "%", round(pct * 100, 2), base_amt, cost, False))
+            m_idx += 1
+        if detail["minor_mat"] is not None:
+            pct, base_amt, cost = detail["minor_mat"]
+            rows.append((f"({m_idx})", "零星材料费", "%", round(pct * 100, 2), base_amt, cost, False))
+
+        rows.append(("3", "机械使用费", "元", "", "", r["机械使用费"], True))
+        mc_idx = 1
+        for m_name, m_unit, adj_hrs, m_rate, cost in detail["machine_items"]:
+            rows.append((f"({mc_idx})", m_name, m_unit, adj_hrs, m_rate, cost, False))
+            mc_idx += 1
+        if detail["other_mech"] is not None:
+            pct, base_amt, cost = detail["other_mech"]
+            rows.append((f"({mc_idx})", "其他机械费", "%", round(pct * 100, 2), base_amt, cost, False))
+
+    rows.extend([
+        ("（二）", "其他直接费", "%", round(detail["other_direct_rate"] * 100, 2), r["基本直接费"], r["其他直接费"], True),
+        ("二", "间接费", "%", round(detail["indirect_rate"] * 100, 2), r["直接费"], r["间接费"], True),
+        ("三", "利润", "%", round(detail["profit_rate"] * 100, 2), round(r["直接费"] + r["间接费"], 2), r["利润"], True),
+        ("四", "材料补差", "元", "", "", r["材料补差"], True),
+    ])
+    for di, (mat, m_unit, q_unit, unit_diff, d) in enumerate(detail.get("mat_diff_items", []), 1):
+        rows.append((f"（{di}）", mat, m_unit, q_unit, unit_diff, d, False))
+
+    rows.extend([
+        ("五", "税金", "%", round(detail["tax_rate"] * 100, 2),
+         round(r["直接费"] + r["间接费"] + r["利润"] + r["材料补差"], 2), r["税金"], True),
+        ("六", "单价合计", f"元/{r['单位']}", "", "", r["单价"], True),
+    ])
+    return rows
+
+
+def _style_building_unit_sheet(ws, idx: int, r: Dict[str, Any], data: Dict[str, Any]) -> None:
+    """Format one building unit price sheet following the standard 6-column template."""
+    s = data["student"]
+    ws.merge_cells("A1:F1")
+    c1 = ws.cell(row=1, column=1, value="建筑工程单价表")
+    c1.font = TITLE_FONT
+    c1.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[1].height = 28
+
+    ws.merge_cells("A2:F2")
+    c2 = ws.cell(
+        row=2,
+        column=1,
+        value=f"地区：{s.wage_zone}    海拔：{s.altitude_m}m    人工系数：{data['labor_factor']:.2f}    机械系数：{data['mech_factor']:.2f}",
+    )
+    c2.font = SUBTITLE_FONT
+    c2.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[2].height = 20
+
+    ws.merge_cells("D3:F3")
+    ws.merge_cells("D4:F4")
+    meta_rows = [
+        ("单价编号", f"建-{idx:02d}", "项目名称", r["名称"]),
+        ("定额编号", r["定额编号"], "定额单位", f"{r['单位']}（按定额折算，{r['类别']}）"),
+    ]
+    for r_offset, (k1, v1, k2, v2) in enumerate(meta_rows, start=3):
+        vals = {1: k1, 2: v1, 3: k2, 4: v2}
+        for col_idx in range(1, 7):
+            cell = ws.cell(row=r_offset, column=col_idx)
+            if col_idx in vals:
+                cell.value = vals[col_idx]
+            cell.font = BOLD_BODY_FONT if col_idx in (1, 3) else BODY_FONT
+            cell.alignment = Alignment(horizontal="center" if col_idx in (1, 2, 3) else "left", vertical="center")
+            cell.border = BORDER
+        ws.row_dimensions[r_offset].height = 20
+
+    headers = ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
+    for col_idx, h in enumerate(headers, start=1):
+        cell = ws.cell(row=5, column=col_idx, value=h)
+        cell.font = HEADER_FONT
+        cell.fill = HEADER_FILL
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = BORDER
+    ws.row_dimensions[5].height = 24
+
+    detail_rows = _build_building_unit_rows(r)
+    for r_idx, (code, item_name, unit, qty, price, total, is_summary) in enumerate(detail_rows, start=6):
+        row_vals = [code, item_name, unit, qty, price, total]
+        for c_idx, val in enumerate(row_vals, start=1):
+            cell = ws.cell(row=r_idx, column=c_idx, value=val)
+            cell.font = BOLD_BODY_FONT if is_summary else BODY_FONT
+            cell.border = BORDER
+            if code in ("一", "六"):
+                cell.fill = SUBHEADER_FILL
+            if isinstance(val, (int, float)):
+                cell.alignment = Alignment(horizontal="right", vertical="center")
+                if c_idx == 4:
+                    cell.number_format = "0.00" if unit == "%" else "0.0000"
+                else:
+                    cell.number_format = "#,##0.00"
+            elif c_idx in (1, 3):
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+            else:
+                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        ws.row_dimensions[r_idx].height = 20
+
+    col_widths = [10, 28, 10, 14, 15, 16]
+    for col_idx, width in enumerate(col_widths, start=1):
+        ws.column_dimensions[ws.cell(row=5, column=col_idx).column_letter].width = width
 
 
 def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
@@ -148,30 +275,25 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
                 "其他直接费", "间接费", "利润", "材料补差", "税金", "单价(元)"], rows)
     created.append(p)
 
-    # 8. 建筑工程单价表 (多Sheet按项目明细列示)
+    # 8. 建筑工程单价表 (首Sheet为施工机械台时费计算表, 其后按项目分Sheet列示标准六列单价表)
     p = out_dir / f"{prefix}建筑工程单价表.xlsx"
     wb = Workbook()
-    first = True
-    for r in data["building_unit_prices"].values():
-        ws = wb.active if first else wb.create_sheet()
-        first = False
-        sheet_title = r["名称"][:28].replace("/", "_")
-        ws.title = sheet_title
-        detail_rows = [
-            ["1", "基本直接费", r["基本直接费"], "人工+材料+机械"],
-            ["  (1)", "人工费", r["人工费"], f"海拔人工系数 {data['labor_factor']}"],
-            ["  (2)", "材料费", r["材料费"], "按基价或预算价"],
-            ["  (3)", "机械使用费", r["机械使用费"], f"海拔机械系数 {data['mech_factor']}"],
-            ["2", "其他直接费", r["其他直接费"], "基本直接费×7.0%"],
-            ["3", "直接费", r["直接费"], "基本直接费+其他直接费"],
-            ["4", "间接费", r["间接费"], f"{r['类别']}"],
-            ["5", "利润", r["利润"], "(直接费+间接费)×7%"],
-            ["6", "材料补差", r["材料补差"], "主要材料预算价-基价"],
-            ["7", "税金", r["税金"], "(直接费+间接费+利润+材料补差)×9%"],
-            ["8", "工程单价", r["单价"], f"元/{r['单位']}"],
-        ]
-        _style_sheet(ws, f"{r['名称']} 单价分析表（定额：{r['定额编号']}，单位：{r['单位']}）",
-                     ["序号", "费用项目", "金额(元)", "计算说明"], detail_rows)
+    ws_mech = wb.active
+    ws_mech.title = "施工机械台时费表"
+    mech_rows = [
+        [i, k, v["一类费用"], v["二类费用"], v["台时费"], v["柴油用量"], v["汽油用量"]]
+        for i, (k, v) in enumerate(data["machine_rates"].items(), 1)
+    ]
+    _style_sheet(
+        ws_mech,
+        f"{prefix} 施工机械台时费计算表（{s.wage_zone} 海拔{s.altitude_m}m）",
+        ["序号", "机械名称及规格", "一类费用(元)", "二类费用(元)", "台时费(元/台时)", "柴油(kg/台时)", "汽油(kg/台时)"],
+        mech_rows,
+    )
+    for idx, r in enumerate(data["building_unit_prices"].values(), 1):
+        ws = wb.create_sheet()
+        ws.title = r["名称"][:28].replace("/", "_")
+        _style_building_unit_sheet(ws, idx, r, data)
     wb.save(p)
     created.append(p)
 

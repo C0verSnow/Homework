@@ -6,7 +6,7 @@
 
 ## 想做：
 
-- [1796037580] 等待远端 CI 全部通过后合并 PR #2 并关闭 issue #1。
+- [1796040219] 等待最终推送的 CI 通过后合并 PR #4 并关闭 issue #3。
 
 ## 做完：
 
@@ -16,9 +16,14 @@
 - [1796037200] 在 GitHub 检索同类水利概算开源项目（无现成匹配仓库），结合 2025 编规自行编写 `budget_data.py`、`budget_calc.py`、`export_reports.py`、`tests/test_budget.py`、`.github/workflows/ci.yml` 与 `README.md`。
 - [1796037500] 完成静态语法检查并提交推送 `feat/issue-1`，创建 PR #2。
 - [1796037580] 修复 CI `python -m pytest -v` 路径问题，20 份 xlsx/docx 导出测试跑通。
+- [1796037800] 修正 `tests/test_budget.py` 第10题基本费用合计断言数值（247817.0），PR #2 已合并。
+- [1796040140] 创建 `feat/issue-3` 分支，下载上次 CI（run 46410511517）生成的 `budget-reports` 成果到 `doc/` 目录。
+- [1796040140] 参考 `土方开挖运输工程.docx`、`土方填筑工程.docx` 与《实训指导书》样板，重构 `budget_calc.py` 明细输出与 `export_reports.py` 中 `建筑工程单价表.xlsx`（首 Sheet 为 `施工机械台时费表`，分项 Sheet 为标准六列单价分析表，含人工/材料/机械/补差明细）。
+- [1796040140] 补充 `tests/test_budget.py` 对新版 `建筑工程单价表.xlsx` 结构与单价合计的断言，更新 `README.md`，并通过 `ast.parse` 静态语法检查。
+- [1796040219] 推送 `feat/issue-3` 并创建 PR #4，远端 CI（run 46414839301）全部通过；下载最新 `budget-reports` 更新 `doc/` 目录并校验新版 `建筑工程单价表.xlsx` 六列结构无误。
 
 ## 没做：
 
 ## 在做：
 
-- [1796037800] 修正 `tests/test_budget.py` 第10题基本费用合计断言数值（247817.0）并推送触发远端 CI。
+- [1796040219] 按四象限整理 `tasklist.md` 并推送最终提交，准备合并 PR #4。

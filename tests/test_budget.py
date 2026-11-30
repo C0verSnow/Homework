@@ -72,6 +72,18 @@ def test_export_all_files(tmp_path: Path):
             if suf.endswith(".xlsx"):
                 wb = load_workbook(fpath)
                 assert len(wb.sheetnames) >= 1
+                if suf == "建筑工程单价表.xlsx":
+                    assert wb.sheetnames[0] == "施工机械台时费表"
+                    assert len(wb.sheetnames) == 19
+                    ws = wb["土方开挖(4m³挖掘机25t汽车运2km)"]
+                    assert ws["A1"].value == "建筑工程单价表"
+                    headers = [ws.cell(5, c).value for c in range(1, 7)]
+                    assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
+                    budget = compute_student_budget(s)
+                    expected_price = budget["building_unit_prices"]["土方开挖(4m³挖掘机25t汽车运2km)"]["单价"]
+                    last_row = ws.max_row
+                    assert ws.cell(last_row, 2).value == "单价合计"
+                    assert ws.cell(last_row, 6).value == expected_price
             else:
                 doc = Document(fpath)
                 assert len(doc.paragraphs) > 3
