@@ -25,7 +25,7 @@ jobs:
           pip install openpyxl python-docx pytest
 
       - name: Run unit & integration tests
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Export xlsx and docx deliverables
         run: python export_reports.py
