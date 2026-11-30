@@ -138,9 +138,14 @@ def _style_building_unit_sheet(ws, idx: int, r: Dict[str, Any], data: Dict[str, 
 
     ws.merge_cells("D3:F3")
     ws.merge_cells("D4:F4")
+    unit_desc = (
+        f"{r['单位']}（{r['类别']}）"
+        if r["明细"].get("base_divisor", 1.0) == 1.0
+        else f"{r['单位']}（按定额折算，{r['类别']}）"
+    )
     meta_rows = [
         ("单价编号", f"建-{idx:02d}", "项目名称", r["名称"]),
-        ("定额编号", r["定额编号"], "定额单位", f"{r['单位']}（按定额折算，{r['类别']}）"),
+        ("定额编号", r["定额编号"], "定额单位", unit_desc),
     ]
     for r_offset, (k1, v1, k2, v2) in enumerate(meta_rows, start=3):
         vals = {1: k1, 2: v1, 3: k2, 4: v2}

@@ -217,14 +217,14 @@ INDIRECT_RATES: Dict[str, float] = {
 BUILDING_UNIT_QUOTAS: Dict[str, dict] = {
     "土方开挖(4m³挖掘机25t汽车运2km)": {
         "category": "土方工程",
-        "quota_code": "010387",
-        "unit": "m³",
-        "base_divisor": 100.0,
-        "labor": {"工长": 0.0, "高级工": 0.0, "中级工": 0.0, "初级工": 1.9},
+        "quota_code": "010399",  # 砂砾(卵)石开挖按Ⅳ类土定额计算
+        "unit": "100m³",
+        "base_divisor": 1.0,
+        "labor": {"工长": 0.0, "高级工": 0.0, "中级工": 0.0, "初级工": 2.2},
         "materials": {},
         "minor_mat_pct": 0.04,  # 零星材料费4% (基数: 人工费+机械费)
         "other_mat_pct": 0.0,
-        "machines": {"液压挖掘机 4m³": 0.34, "推土机 88kW": 0.17, "自卸汽车 25t": 2.58},
+        "machines": {"液压挖掘机 4m³": 0.41, "推土机 88kW": 0.20, "自卸汽车 25t": 3.08},
         "other_mech_pct": 0.0,
     },
     "土方回填(1m³挖掘机8t汽车运1km+轮胎碾压实)": {

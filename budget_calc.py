@@ -442,7 +442,13 @@ def compute_student_budget(student: StudentConfig) -> Dict[str, Any]:
             tot = fixed_tot
             up = None
         else:
-            up = fixed_up if fixed_up is not None else building_unit_prices[quota_key]["单价"]
+            if fixed_up is not None:
+                up = fixed_up
+            else:
+                q_price = building_unit_prices[quota_key]
+                raw_up = q_price["单价"]
+                # 定额单价按 100m³ 编制而概算工程量按 m³ 计量时，折算为 元/m³
+                up = round(raw_up / 100.0, 2) if (q_price["单位"] == "100m³" and unit == "m³") else raw_up
             tot = round(qty * up / 10000.0, 2)
         part1_total += tot
         building_rows.append({

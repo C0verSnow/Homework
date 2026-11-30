@@ -80,10 +80,17 @@ def test_export_all_files(tmp_path: Path):
                     headers = [ws.cell(5, c).value for c in range(1, 7)]
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
                     budget = compute_student_budget(s)
-                    expected_price = budget["building_unit_prices"]["土方开挖(4m³挖掘机25t汽车运2km)"]["单价"]
+                    exc_unit = budget["building_unit_prices"]["土方开挖(4m³挖掘机25t汽车运2km)"]
+                    assert exc_unit["定额编号"] == "010399"
+                    assert exc_unit["单位"] == "100m³"
+                    assert ws["B4"].value == "010399"
+                    assert ws["D4"].value == "100m³（土方工程）"
+                    expected_price = exc_unit["单价"]
                     last_row = ws.max_row
                     assert ws.cell(last_row, 2).value == "单价合计"
                     assert ws.cell(last_row, 6).value == expected_price
+                    exc_row = next(r for r in budget["building_rows"] if r["名称"] == "1 土方开挖")
+                    assert exc_row["单价(元)"] == round(expected_price / 100.0, 2)
             else:
                 doc = Document(fpath)
                 assert len(doc.paragraphs) > 3
