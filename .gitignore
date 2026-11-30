@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+.DS_Store
+水利工程造价定额（2025版）/
