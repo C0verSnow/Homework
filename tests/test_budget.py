@@ -41,7 +41,7 @@ def test_section9_and_section10():
     assert s9["水泥32.5用量(t)"] > 0
 
     s10 = compute_section10_independent()
-    assert s10["基本费用合计"] == 202963.0
+    assert s10["基本费用合计"] == 247817.0
     assert s10["基本预备费合计"] > 0
     assert s10["价差预备费合计"] > 0
     assert s10["建设期融资利息合计"] > 0

@@ -15,9 +15,10 @@
 - [1796037200] 查阅 2025 版《水利工程设计概(估)算编制规定（工程部分）》、概算定额上下册及安装定额，提取人工工资区单价、高海拔调整系数、费率、混凝土砂浆配合比和各分项工程定额。
 - [1796037200] 在 GitHub 检索同类水利概算开源项目（无现成匹配仓库），结合 2025 编规自行编写 `budget_data.py`、`budget_calc.py`、`export_reports.py`、`tests/test_budget.py`、`.github/workflows/ci.yml` 与 `README.md`。
 - [1796037500] 完成静态语法检查并提交推送 `feat/issue-1`，创建 PR #2。
+- [1796037580] 修复 CI `python -m pytest -v` 路径问题，20 份 xlsx/docx 导出测试跑通。
 
 ## 没做：
 
 ## 在做：
 
-- [1796037580] 修复 CI `python -m pytest -v` 并重新推送触发远端验证。
+- [1796037800] 修正 `tests/test_budget.py` 第10题基本费用合计断言数值（247817.0）并推送触发远端 CI。
