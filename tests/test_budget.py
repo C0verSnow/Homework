@@ -1,6 +1,7 @@
 """Unit and integration tests for hydraulic engineering cost estimation."""
 
 from pathlib import Path
+
 from docx import Document
 from openpyxl import load_workbook
 
@@ -11,11 +12,12 @@ from budget_calc import (
     compute_student_budget,
     get_altitude_factors,
 )
-from budget_data import STUDENTS
+from budget_data import STUDENTS, TUNNEL_STANDALONE_QUOTA_KEYS
 from export_reports import export_all
 
 
 def test_altitude_factors():
+    assert get_altitude_factors(2000) == (1.00, 1.00)
     assert get_altitude_factors(3500) == (1.20, 1.45)
     assert get_altitude_factors(4700) == (1.35, 1.75)
 
@@ -28,6 +30,31 @@ def test_student_budget_differences():
     assert huang["grand_total"] > feng["grand_total"]
     assert huang["part1_total"] > feng["part1_total"]
 
+    # 核验定额单位均已改为原定额计量单位（不再折算为 1m³/1m²/1m/1根）
+    b_prices = feng["building_unit_prices"]
+    assert b_prices["混凝土衬砌(平洞C20三级配泵入仓)"]["单位"] == "100m³"
+    assert b_prices["土方回填(1m³挖掘机8t汽车运1km+轮胎碾压实)"]["单位"] == "100m³"
+    assert b_prices["石方开挖(平洞Ⅸ级风钻1m³装载机8t运2km)"]["单位"] == "100m³"
+    assert b_prices["模板制作与安装(平洞钢模板)"]["单位"] == "100m²"
+    assert b_prices["固结灌浆钻孔(风钻Ⅸ级)"]["单位"] == "100m"
+    assert b_prices["固结灌浆(隧洞8Lu)"]["单位"] == "100m"
+    assert b_prices["锚杆支护(地面砂浆锚杆Φ22总长3m嵌岩2m)"]["单位"] == "100根"
+    assert feng["install_unit_prices"]["母线(带形铜母线 750mm²)"]["单位"] == "100m/单相"
+
+    # 核验概算表与单价表的 100 单位折算一致性
+    lining_up = b_prices["混凝土衬砌(平洞C20三级配泵入仓)"]["单价"]
+    lining_row = next(r for r in feng["building_rows"] if r["部分"] == "引水隧洞" and "混凝土衬砌" in r["名称"])
+    assert lining_row["单价(元)"] == round(lining_up / 100.0, 2)
+
+    bus_up = feng["install_unit_prices"]["母线(带形铜母线 750mm²)"]["单价"]
+    bus_row = next(r for r in feng["em_rows"] if "母线" in r["名称"])
+    assert bus_row["安装单价(元)"] == round(bus_up / 100.0, 2)
+
+    # 核验柴油按基价进机械使用费、价差进材料补差
+    exc_detail = b_prices["土方开挖(4m³挖掘机25t汽车运2km)"]["明细"]
+    diff_names = [item[0] for item in exc_detail["mat_diff_items"]]
+    assert "柴油" in diff_names
+
 
 def test_management_fee_progressive():
     assert compute_management_fee(40000) == 40000 * 0.045
@@ -36,7 +63,7 @@ def test_management_fee_progressive():
 
 def test_section9_and_section10():
     s9 = compute_section9_materials()
-    assert s9["砂浆总用量(m³)"] == round(2376 * 0.361, 2)
+    assert s9["砂浆总用量(m³)"] == round(2376 * 0.344, 2)
     assert s9["中砂用量(m³)"] > 0
     assert s9["水泥32.5用量(t)"] > 0
 
@@ -50,8 +77,8 @@ def test_section9_and_section10():
 
 def test_export_all_files(tmp_path: Path):
     files = export_all(str(tmp_path))
-    # 每位同学 9 个 xlsx + 1 个 docx，共 20 个文件
-    assert len(files) == 20
+    # 每位同学 10 个 xlsx + 1 个 docx，共 22 个文件
+    assert len(files) == 22
     expected_suffixes = [
         "建筑工程概算表.xlsx",
         "机电设备及安装工程概算表.xlsx",
@@ -61,11 +88,13 @@ def test_export_all_files(tmp_path: Path):
         "建筑工程单价汇总表.xlsx",
         "安装工程单价汇总表.xlsx",
         "建筑工程单价表.xlsx",
+        "石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx",
         "安装工程单价表.xlsx",
         "其他有关文件等资料.docx",
     ]
     for s in STUDENTS:
         sdir = tmp_path / f"{s.student_id}{s.name}"
+        budget = compute_student_budget(s)
         for suf in expected_suffixes:
             fpath = sdir / f"{s.student_id}{s.name}{suf}"
             assert fpath.exists() and fpath.stat().st_size > 0
@@ -73,24 +102,32 @@ def test_export_all_files(tmp_path: Path):
                 wb = load_workbook(fpath)
                 assert len(wb.sheetnames) >= 1
                 if suf == "建筑工程单价表.xlsx":
-                    assert wb.sheetnames[0] == "施工机械台时费表"
-                    assert len(wb.sheetnames) == 19
-                    ws = wb["土方开挖(4m³挖掘机25t汽车运2km)"]
-                    assert ws["A1"].value == "建筑工程单价表"
-                    headers = [ws.cell(5, c).value for c in range(1, 7)]
+                    assert "施工机械台时费表" not in wb.sheetnames
+                    assert len(wb.sheetnames) == 18
+                    ws = wb["混凝土衬砌(平洞C20三级配泵入仓)"]
+                    assert ws["A1"].value == "施工机械台时费计算表"
+                    # 7 台/组机械 -> 顶部台时费表占 1~10 行，第 11 行空行，第 12 行为建筑工程单价表标题
+                    assert ws["A12"].value == "建筑工程单价表"
+                    assert ws["D15"].value == "100m³"
+                    headers = [ws.cell(17, c).value for c in range(1, 7)]
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
-                    budget = compute_student_budget(s)
-                    exc_unit = budget["building_unit_prices"]["土方开挖(4m³挖掘机25t汽车运2km)"]
-                    assert exc_unit["定额编号"] == "010399"
-                    assert exc_unit["单位"] == "100m³"
-                    assert ws["B4"].value == "010399"
-                    assert ws["D4"].value == "100m³（土方工程）"
-                    expected_price = exc_unit["单价"]
+                    expected_price = budget["building_unit_prices"]["混凝土衬砌(平洞C20三级配泵入仓)"]["单价"]
                     last_row = ws.max_row
                     assert ws.cell(last_row, 2).value == "单价合计"
                     assert ws.cell(last_row, 6).value == expected_price
-                    exc_row = next(r for r in budget["building_rows"] if r["名称"] == "1 土方开挖")
-                    assert exc_row["单价(元)"] == round(expected_price / 100.0, 2)
+                elif suf == "石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx":
+                    expected_sheets = [k[:28].replace("/", "_") for k in TUNNEL_STANDALONE_QUOTA_KEYS]
+                    assert wb.sheetnames == expected_sheets
+                    for key in TUNNEL_STANDALONE_QUOTA_KEYS:
+                        ws_t = wb[key[:28].replace("/", "_")]
+                        assert ws_t["A1"].value == "施工机械台时费计算表"
+                        assert ws_t.cell(ws_t.max_row, 6).value == budget["building_unit_prices"][key]["单价"]
+                elif suf == "安装工程单价表.xlsx":
+                    assert len(wb.sheetnames) == 3
+                    ws_bus = wb["母线(带形铜母线 750mm²)"]
+                    assert ws_bus["A1"].value == "施工机械台时费计算表"
+                    assert ws_bus["A8"].value == "安装工程单价表"
+                    assert ws_bus["D11"].value == "100m/单相"
             else:
                 doc = Document(fpath)
                 assert len(doc.paragraphs) > 3
