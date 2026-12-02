@@ -34,9 +34,9 @@
 - [1796187819] 在 GitHub 检索 PDF/DOCX 转 Markdown 开源项目（`microsoft/markitdown`、`RapidAI/RapidOCR`、`opendatalab/MinerU`、`datalab-to/marker` 等），结合目标目录 9 个纯扫描 PDF（共 3,744 页）与 1 个旧版 `.doc` 的实测情况，编写 `convert_to_md.py`（`pymupdf` + `RapidOCR` + `textutil` + `markitdown`）并将全部 10 个文件批量转换为 Markdown 输出至 `水利工程造价定额（2025版）/md_output/`（共 102,112 行）。
 - [1796192061] 对照 `水利工程造价定额（2025版）/md_output/` 逐项核验编制规定、机械台时费及引水隧洞等定额参数；补充 `学号+姓名+总概算表.xlsx` 导出并修复 `budget_data.py` Python 3.9 类型注解兼容，更新 `tests/test_budget.py`（24 份产出校验）与 `README.md`，通过 `ast.parse` 静态检查后推送 `feat/issue-5`（`5cfe25d`）。
 - [1796192061] 远端 CI（run `46822934985`）全部通过，下载最新 `budget-reports`（24 份文件）归档至 `doc/` 目录，整理完成四象限 `tasklist.md` 准备合并 PR #6 并关闭 issue #5。
+- [1796202913] 切出 `feat/issue-7` 分支，在 `budget_data.py` 中为 `安-02 母线(带形铜母线 750mm²)`（定额 `07017`）补上铝母线定额人工系数 `1.4`，与高海拔人工系数（`1.35` / `1.20`）连乘而非替换，另两张安装单价表保持不变；同步补充 `tests/test_budget.py` 单元测试与 `README.md` 说明。
+- [1796203028] 提交 PR #8 后远端 CI（run `46849248628`）全部通过，下载最新 `budget-reports`（24 份文件）更新归档至 `doc/` 目录，按四象限整理完成 `tasklist.md`，准备合并 PR #8 并关闭 issue #7。
 
 ## 没做：
 
 ## 在做：
-
-- [1796202913] 切出 `feat/issue-7` 分支，为 `安-02 母线(带形铜母线 750mm²)` 补上铝母线定额人工系数 `1.4`（与高海拔人工系数 `1.35` / `1.20` 连乘），补充单元测试与 `README.md` 说明并提交 PR 走远端 CI 校验。
