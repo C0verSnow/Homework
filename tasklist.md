@@ -14,8 +14,6 @@
 
 ## 想做：
 
-- [1796125345] 等待远端 GitHub Actions CI 跑通 `pytest -v` 与 `export_reports.py`，下载最新 `budget-reports` 成果归档到 `doc/` 目录，整理最终四象限记录后合并 PR 并关闭 issue #5。
-
 ## 做完：
 
 - [1796036762] 克隆 `C0verSnow/Homework` 仓库到本地 `/Users/troy/Desktop/2/Homework` 并创建 `feat/issue-1` 分支。
@@ -34,9 +32,9 @@
 - [1796125345] 终止卡在扫描大体积 PDF 的子代理，更新 `budget_data.py` 与 `budget_calc.py`：全部建筑与安装定额统一改为 `100m³`、`100m²`、`100m`、`100根`、`100m/单相` 等原定额单位，更新 2025 版施工机械台时费基价与柴油/汽油材料补差、引水隧洞五项定额（通风系数 1.80、边挖边衬 1.10、圆形/半圆隧洞钢模板 `050065+050068`、固结灌浆及钻孔）、工程保险费基数与第 9 题挡土墙砂浆定额 `34.4 m³`。
 - [1796125345] 重构 `export_reports.py`、`tests/test_budget.py` 与 `README.md`：去掉独立台时费 Sheet，将本项专属《施工机械台时费计算表》放到建筑与安装各单价 Sheet 上方，单独产出 `学号+姓名+石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx`，并统一升级单价汇总表与各概算表的双层表头和分部小计样式。
 - [1796187819] 在 GitHub 检索 PDF/DOCX 转 Markdown 开源项目（`microsoft/markitdown`、`RapidAI/RapidOCR`、`opendatalab/MinerU`、`datalab-to/marker` 等），结合目标目录 9 个纯扫描 PDF（共 3,744 页）与 1 个旧版 `.doc` 的实测情况，编写 `convert_to_md.py`（`pymupdf` + `RapidOCR` + `textutil` + `markitdown`）并将全部 10 个文件批量转换为 Markdown 输出至 `水利工程造价定额（2025版）/md_output/`（共 102,112 行）。
+- [1796192061] 对照 `水利工程造价定额（2025版）/md_output/` 逐项核验编制规定、机械台时费及引水隧洞等定额参数；补充 `学号+姓名+总概算表.xlsx` 导出并修复 `budget_data.py` Python 3.9 类型注解兼容，更新 `tests/test_budget.py`（24 份产出校验）与 `README.md`，通过 `ast.parse` 静态检查后推送 `feat/issue-5`（`5cfe25d`）。
+- [1796192061] 远端 CI（run `46822934985`）全部通过，下载最新 `budget-reports`（24 份文件）归档至 `doc/` 目录，整理完成四象限 `tasklist.md` 准备合并 PR #6 并关闭 issue #5。
 
 ## 没做：
 
 ## 在做：
-
-- [1796125345] 提交推送 `feat/issue-5` 分支并创建 PR，触发远端 CI 验证。
