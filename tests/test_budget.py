@@ -77,9 +77,10 @@ def test_section9_and_section10():
 
 def test_export_all_files(tmp_path: Path):
     files = export_all(str(tmp_path))
-    # 每位同学 10 个 xlsx + 1 个 docx，共 22 个文件
-    assert len(files) == 22
+    # 每位同学 11 个 xlsx + 1 个 docx，共 24 个文件
+    assert len(files) == 24
     expected_suffixes = [
+        "总概算表.xlsx",
         "建筑工程概算表.xlsx",
         "机电设备及安装工程概算表.xlsx",
         "金属结构设备及安装工程概算表.xlsx",

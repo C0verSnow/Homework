@@ -103,6 +103,34 @@ def _save_single_header_xlsx(
     wb.save(path)
 
 
+def _export_total_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> Path:
+    s = data["student"]
+    p = out_dir / f"{prefix}总概算表.xlsx"
+    rows: List[Tuple[List[Any], bool]] = [
+        (["一", "第一部分 建筑工程", "", "", data["part1_total"], ""], False),
+        (["二", "第二部分 机电设备及安装工程", data["part2_eq"], data["part2_inst"], data["part2_total"], ""], False),
+        (["三", "第三部分 金属结构设备及安装工程", data["part3_eq"], data["part3_inst"], data["part3_total"], ""], False),
+        (["四", "第四部分 施工临时工程", "", "", data["part4_total"], ""], False),
+        (["五", "第五部分 独立费用", "", "", data["part5_total"], ""], False),
+        (["", "一至五部分投资合计", "", "", data["p1_to_p5"], ""], True),
+        (["六", "基本预备费", "", "", data["basic_reserve"], "一至五部分合计×6.5%"], False),
+        (["", "静态总投资", "", "", data["static_total"], ""], True),
+        (["七", "价差预备费", "", "", data["price_reserve"], "P=6.5%，工期2年"], False),
+        (["八", "建设期融资利息", "", "", data["loan_interest"], "融资比例70%，利率6.16%"], False),
+        (["", "工程总投资", "", "", data["grand_total"], ""], True),
+    ]
+    _save_single_header_xlsx(
+        p,
+        "总概算表",
+        f"{prefix} 工程总概算表（{s.wage_zone} 海拔{s.altitude_m}m）",
+        ["序号", "工程或费用名称", "设备费（万元）", "安装费（万元）", "合计（万元）", "备注"],
+        rows,
+        [10, 32, 16, 16, 16, 28],
+        center_cols=(1,),
+    )
+    return p
+
+
 def _export_building_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> Path:
     s = data["student"]
     p = out_dir / f"{prefix}建筑工程概算表.xlsx"
@@ -692,6 +720,7 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
     tunnel_list = [data["building_unit_prices"][k] for k in TUNNEL_STANDALONE_QUOTA_KEYS]
 
     created: List[Path] = [
+        _export_total_schedule(data, out_dir, prefix),
         _export_building_schedule(data, out_dir, prefix),
         _export_electromech_schedule(data, out_dir, prefix),
         _export_metal_schedule(data, out_dir, prefix),

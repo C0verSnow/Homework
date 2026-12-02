@@ -1,7 +1,7 @@
 """Static parameters, material prices, mix ratios, and 2025 quota definitions."""
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class MachineSpec:
     elec: float
     wind: float
     water: float
-    fixed: float | None = None
+    fixed: Optional[float] = None
 
 
 STUDENTS: List[StudentConfig] = [

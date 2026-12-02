@@ -33,6 +33,7 @@
 - [1796121959] 同步 `origin/main` 并切出 `feat/issue-5` 分支，与用户一次性对齐单独导出文件范围、命名、台时费置顶排版及安装定额处理方案，并把“沟通与信息对称”流程整理写入 `/Users/troy/Desktop/2/AGENTS.md`。
 - [1796125345] 终止卡在扫描大体积 PDF 的子代理，更新 `budget_data.py` 与 `budget_calc.py`：全部建筑与安装定额统一改为 `100m³`、`100m²`、`100m`、`100根`、`100m/单相` 等原定额单位，更新 2025 版施工机械台时费基价与柴油/汽油材料补差、引水隧洞五项定额（通风系数 1.80、边挖边衬 1.10、圆形/半圆隧洞钢模板 `050065+050068`、固结灌浆及钻孔）、工程保险费基数与第 9 题挡土墙砂浆定额 `34.4 m³`。
 - [1796125345] 重构 `export_reports.py`、`tests/test_budget.py` 与 `README.md`：去掉独立台时费 Sheet，将本项专属《施工机械台时费计算表》放到建筑与安装各单价 Sheet 上方，单独产出 `学号+姓名+石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx`，并统一升级单价汇总表与各概算表的双层表头和分部小计样式。
+- [1796187819] 在 GitHub 检索 PDF/DOCX 转 Markdown 开源项目（`microsoft/markitdown`、`RapidAI/RapidOCR`、`opendatalab/MinerU`、`datalab-to/marker` 等），结合目标目录 9 个纯扫描 PDF（共 3,744 页）与 1 个旧版 `.doc` 的实测情况，编写 `convert_to_md.py`（`pymupdf` + `RapidOCR` + `textutil` + `markitdown`）并将全部 10 个文件批量转换为 Markdown 输出至 `水利工程造价定额（2025版）/md_output/`（共 102,112 行）。
 
 ## 没做：
 
