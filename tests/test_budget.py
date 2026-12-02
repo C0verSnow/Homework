@@ -50,6 +50,27 @@ def test_student_budget_differences():
     bus_row = next(r for r in feng["em_rows"] if "母线" in r["名称"])
     assert bus_row["安装单价(元)"] == round(bus_up / 100.0, 2)
 
+    # 核验安-02 带形铜母线套用铝母线定额人工×1.4，且与高海拔人工系数（1.35 / 1.20）连乘而非替换
+    huang_bus = huang["install_unit_prices"]["母线(带形铜母线 750mm²)"]
+    assert huang_bus["单价编号"] == "安-02"
+    huang_bus_hrs = {g: h for g, h, _, _ in huang_bus["明细"]["labor_items"]}
+    assert huang_bus_hrs == {
+        "工长": round(17.0 * 1.35 * 1.4, 4),
+        "高级工": round(86.0 * 1.35 * 1.4, 4),
+        "中级工": round(143.0 * 1.35 * 1.4, 4),
+        "初级工": round(40.0 * 1.35 * 1.4, 4),
+    }
+    feng_bus_hrs = {
+        g: h for g, h, _, _ in feng["install_unit_prices"]["母线(带形铜母线 750mm²)"]["明细"]["labor_items"]
+    }
+    assert feng_bus_hrs["工长"] == round(17.0 * 1.20 * 1.4, 4)
+
+    # 核验安-01 发电机人工仅乘高海拔系数，未受 1.4 影响
+    huang_gen_hrs = {
+        g: h for g, h, _, _ in huang["install_unit_prices"]["发电机 sfwg20 (200t/台)"]["明细"]["labor_items"]
+    }
+    assert huang_gen_hrs["工长"] == round(778.0 * 1.35, 4)
+
     # 核验柴油按基价进机械使用费、价差进材料补差
     exc_detail = b_prices["土方开挖(4m³挖掘机25t汽车运2km)"]["明细"]
     diff_names = [item[0] for item in exc_detail["mat_diff_items"]]
