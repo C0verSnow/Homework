@@ -131,15 +131,24 @@ def test_export_all_files(tmp_path: Path):
                 if suf == "总概算表.xlsx":
                     assert [ws_first.cell(2, c).value for c in range(8, 12)] == ["编号", "一", "（一）", "1"]
                     assert [ws_first.cell(3, c).value for c in range(8, 12)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(8, 12)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
+                    assert ws_first.cell(4, 8).value == "数据来源"
+                    for c in range(9, 12):
+                        v = str(ws_first.cell(4, c).value or "")
+                        assert "第66" in v and "xx书xx页" not in v and ".md" not in v
                 elif suf in ("建筑工程概算表.xlsx", "施工临时工程概算表.xlsx", "独立费用概算表.xlsx"):
                     assert [ws_first.cell(2, c).value for c in range(9, 13)] == ["编号", "一", "（一）", "1"]
                     assert [ws_first.cell(3, c).value for c in range(9, 13)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(9, 13)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
+                    assert ws_first.cell(4, 9).value == "数据来源"
+                    for c in range(10, 13):
+                        v = str(ws_first.cell(4, c).value or "")
+                        assert "第66" in v and "xx书xx页" not in v and ".md" not in v
                 elif suf in ("机电设备及安装工程概算表.xlsx", "金属结构设备及安装工程概算表.xlsx"):
                     assert [ws_first.cell(2, c).value for c in range(11, 15)] == ["编号", "一", "（一）", "1"]
                     assert [ws_first.cell(3, c).value for c in range(11, 15)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(11, 15)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
+                    assert ws_first.cell(4, 11).value == "数据来源"
+                    for c in range(12, 15):
+                        v = str(ws_first.cell(4, c).value or "")
+                        assert "第66" in v and "87页" in v and "xx书xx页" not in v and ".md" not in v
                 elif suf == "建筑工程单价表.xlsx":
                     assert "施工机械台时费表" not in wb.sheetnames
                     assert len(wb.sheetnames) == 18
@@ -152,7 +161,9 @@ def test_export_all_files(tmp_path: Path):
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
                     assert [ws.cell(17, c).value for c in range(8, 12)] == ["编号", "一", "（一）", "1"]
                     assert [ws.cell(18, c).value for c in range(8, 12)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws.cell(19, c).value for c in range(8, 12)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
+                    assert ws.cell(19, 8).value == "数据来源"
+                    assert "第66、86页" in str(ws.cell(19, 9).value)
+                    assert "表4-1" in str(ws.cell(19, 11).value)
                     total_row = ws.max_row - 1
                     assert ws.cell(total_row, 2).value == "单价合计"
                     assert str(ws.cell(total_row, 6).value).startswith("=ROUND(")
@@ -190,7 +201,8 @@ def test_export_all_files(tmp_path: Path):
                     ws_sum = wb.active
                     assert [ws_sum.cell(2, c).value for c in range(15, 19)] == ["编号", "一", "（一）", "1"]
                     assert [ws_sum.cell(3, c).value for c in range(15, 19)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_sum.cell(4, c).value for c in range(15, 19)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
+                    assert ws_sum.cell(4, 15).value == "数据来源"
+                    assert "第66" in str(ws_sum.cell(4, 16).value) and "xx书xx页" not in str(ws_sum.cell(4, 16).value)
                     assert ws_sum.cell(4, 5).value == "=ROUND(SUM(F4:M4), 2)"
                     if suf == "安装工程单价汇总表.xlsx":
                         for r_idx, item in enumerate(budget["install_unit_prices"].values(), start=4):

@@ -30,28 +30,48 @@ def _student_file_tag(student: Any) -> str:
     return f"{student.seq_no or student.student_id}{student.name}"
 
 
-RIGHT_TRACE_ROWS = [
+RIGHT_TRACE_HEADERS = [
     ["编号", "一", "（一）", "1"],
     ["名称及规格", "直接费", "基本直接费", "人工费"],
-    ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"],
 ]
+RIGHT_TRACE_SOURCES = {
+    "building": [
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、86页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、86页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、79页（表4-1）、第86页",
+    ],
+    "install": [
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、87页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、87页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、79页（表4-1）、第87页",
+    ],
+    "general": [
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、86-87页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、86-87页",
+        "《水利工程设计概(估)算编制规定（工程部分）》第66、79页（表4-1）",
+    ],
+}
 
 
-def _append_right_trace_table(ws, start_row: int, start_col: int) -> None:
-    """Write an independent 3x4 traceability table to the right of the main table."""
-    for r_offset, row_vals in enumerate(RIGHT_TRACE_ROWS):
+def _append_right_trace_table(ws, start_row: int, start_col: int, trace_kind: str = "general") -> None:
+    """Write an independent 3x4 traceability table with md_output book/page citations."""
+    trace_rows = [*RIGHT_TRACE_HEADERS, ["数据来源", *RIGHT_TRACE_SOURCES[trace_kind]]]
+    for r_offset, row_vals in enumerate(trace_rows):
         r_idx = start_row + r_offset
         for c_offset, val in enumerate(row_vals):
             c_idx = start_col + c_offset
             cell = ws.cell(row=r_idx, column=c_idx, value=val)
-            cell.font = BODY_FONT
+            cell.font = SOURCE_FONT if r_offset == 2 else BODY_FONT
             cell.border = BORDER
-            cell.alignment = Alignment(horizontal="left", vertical="center")
+            cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    if (ws.row_dimensions[start_row + 2].height or 0) < 36:
+        ws.row_dimensions[start_row + 2].height = 36
     for c_offset in range(4):
         col_letter = get_column_letter(start_col + c_offset)
+        min_width = 12 if c_offset == 0 else 24
         cur_width = ws.column_dimensions[col_letter].width or 0
-        if cur_width < 14:
-            ws.column_dimensions[col_letter].width = 14
+        if cur_width < min_width:
+            ws.column_dimensions[col_letter].width = min_width
 
 
 def _append_source_note(ws, end_col: int, note: str, height: int = 28) -> None:
@@ -139,12 +159,13 @@ def _save_single_header_xlsx(
     widths: List[int],
     center_cols: Tuple[int, ...] = (1, 3),
     source_note: str = "",
+    trace_kind: str = "general",
 ) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = sheet_title
     _write_single_header_table(ws, title, headers, rows, widths, center_cols)
-    _append_right_trace_table(ws, 2, len(headers) + 2)
+    _append_right_trace_table(ws, 2, len(headers) + 2, trace_kind=trace_kind)
     if source_note:
         _append_source_note(ws, len(headers), source_note)
     wb.save(path)
@@ -234,6 +255,7 @@ def _export_building_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) 
             "《水利工程造价》实训指导书-2026ZWY（工程量）；《水利建筑工程概算定额上册》、"
             "《水利建筑工程概算定额下册》及《水利工程设计概(估)算编制规定（工程部分）》。"
         ),
+        trace_kind="building",
     )
     return p
 
@@ -287,7 +309,7 @@ def _save_equipment_schedule_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 34, 12, 10, 15, 15, 14, 14, 22])
-    _append_right_trace_table(ws, 2, 11)
+    _append_right_trace_table(ws, 2, 11, trace_kind="install")
     if source_note:
         _append_source_note(ws, 9, source_note)
     wb.save(path)
@@ -464,6 +486,7 @@ def _save_unit_summary_xlsx(
     title: str,
     unit_prices: List[Dict[str, Any]],
     source_note: str = "",
+    trace_kind: str = "general",
 ) -> None:
     wb = Workbook()
     ws = wb.active
@@ -533,7 +556,7 @@ def _save_unit_summary_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 32, 22, 12, 14, 13, 13, 14, 13, 13, 13, 13, 13])
-    _append_right_trace_table(ws, 2, 15)
+    _append_right_trace_table(ws, 2, 15, trace_kind=trace_kind)
     if source_note:
         _append_source_note(ws, 13, source_note)
     wb.save(path)
@@ -868,7 +891,8 @@ def _style_unit_sheet_with_machines(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 28, 13, 15, 15, 16, 18, 13, 12, 11, 11, 12, 11, 11])
-    _append_right_trace_table(ws, header_row, 8)
+    trace_kind = "install" if table_title.startswith("安装") else "building"
+    _append_right_trace_table(ws, header_row, 8, trace_kind=trace_kind)
     quota_book = (
         "《水利设备安装工程概算定额》"
         if table_title.startswith("安装")
@@ -921,6 +945,7 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
             "《水利建筑工程概算定额上册》、《水利建筑工程概算定额下册》、《水利工程施工机械台时费定额》"
             "及《水利工程设计概(估)算编制规定（工程部分）》（表4-1、表4-3及取费标准）。"
         ),
+        trace_kind="building",
     )
     created.append(p_b_sum)
 
@@ -934,6 +959,7 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
             "《水利设备安装工程概算定额》、《水利工程施工机械台时费定额》"
             "及《水利工程设计概(估)算编制规定（工程部分）》（表4-1、表4-3及安装工程费率）。"
         ),
+        trace_kind="install",
     )
     created.append(p_i_sum)
 
