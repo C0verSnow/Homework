@@ -10,6 +10,7 @@ class StudentConfig:
     name: str
     wage_zone: str
     altitude_m: int
+    seq_no: str = ""
 
 
 @dataclass(frozen=True)
@@ -28,8 +29,8 @@ class MachineSpec:
 
 
 STUDENTS: List[StudentConfig] = [
-    StudentConfig("2413070120", "黄盈斌", "三类区", 4700),
-    StudentConfig("2413100114", "冯宇浩", "二类区", 3500),
+    StudentConfig("2413070120", "黄盈斌", "三类区", 4700, seq_no="44"),
+    StudentConfig("2413100114", "冯宇浩", "二类区", 3500, seq_no="51"),
 ]
 
 # 《水利工程设计概(估)算编制规定（工程部分）》（水总[2024]323号）表4-1 枢纽工程 (元/工时)

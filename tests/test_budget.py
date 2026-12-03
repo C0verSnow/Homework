@@ -115,14 +115,18 @@ def test_export_all_files(tmp_path: Path):
         "其他有关文件等资料.docx",
     ]
     for s in STUDENTS:
-        sdir = tmp_path / f"{s.student_id}{s.name}"
+        tag = f"{s.seq_no or s.student_id}{s.name}"
+        sdir = tmp_path / tag
         budget = compute_student_budget(s)
         for suf in expected_suffixes:
-            fpath = sdir / f"{s.student_id}{s.name}{suf}"
+            fpath = sdir / f"{tag}{suf}"
             assert fpath.exists() and fpath.stat().st_size > 0
             if suf.endswith(".xlsx"):
                 wb = load_workbook(fpath)
                 assert len(wb.sheetnames) >= 1
+                ws_first = wb.active
+                src_val = str(ws_first.cell(ws_first.max_row, 1).value or "")
+                assert src_val.startswith("数据来源：") and "md_output" in src_val
                 if suf == "建筑工程单价表.xlsx":
                     assert "施工机械台时费表" not in wb.sheetnames
                     assert len(wb.sheetnames) == 18
@@ -133,17 +137,19 @@ def test_export_all_files(tmp_path: Path):
                     assert ws["D15"].value == "100m³"
                     headers = [ws.cell(17, c).value for c in range(1, 7)]
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
-                    last_row = ws.max_row
-                    assert ws.cell(last_row, 2).value == "单价合计"
-                    assert str(ws.cell(last_row, 6).value).startswith("=ROUND(")
-                    assert ws.cell(last_row, 6).number_format == "#,##0.00"
+                    total_row = ws.max_row - 1
+                    assert ws.cell(total_row, 2).value == "单价合计"
+                    assert str(ws.cell(total_row, 6).value).startswith("=ROUND(")
+                    assert ws.cell(total_row, 6).number_format == "#,##0.00"
+                    assert str(ws.cell(ws.max_row, 1).value).startswith("数据来源：")
                 elif suf == "石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx":
                     expected_sheets = [k[:28].replace("/", "_") for k in TUNNEL_STANDALONE_QUOTA_KEYS]
                     assert wb.sheetnames == expected_sheets
                     for key in TUNNEL_STANDALONE_QUOTA_KEYS:
                         ws_t = wb[key[:28].replace("/", "_")]
                         assert ws_t["A1"].value == "施工机械台时费计算表"
-                        assert str(ws_t.cell(ws_t.max_row, 6).value).startswith("=ROUND(")
+                        assert str(ws_t.cell(ws_t.max_row - 1, 6).value).startswith("=ROUND(")
+                        assert str(ws_t.cell(ws_t.max_row, 1).value).startswith("数据来源：")
                 elif suf == "安装工程单价表.xlsx":
                     assert len(wb.sheetnames) == 3
                     ws_bus = wb["母线(带形铜母线 750mm²)"]
@@ -155,8 +161,10 @@ def test_export_all_files(tmp_path: Path):
                     # 安-02 工长数量公式应为 23.8 * 高海拔系数（1.4 已含在 23.8 中，不重复叠加）
                     assert ws_bus.cell(17, 2).value == "工长"
                     assert ws_bus.cell(17, 4).value == f"=ROUND(23.8*{lf:g}, 4)"
+                    assert ws_bus.cell(17, 4).number_format == "0.00"
                     assert str(ws_bus.cell(17, 6).value) == "=ROUND(D17*E17, 2)"
-                    assert str(ws_bus.cell(ws_bus.max_row, 6).value).startswith("=ROUND(")
+                    assert str(ws_bus.cell(ws_bus.max_row - 1, 6).value).startswith("=ROUND(")
+                    assert str(ws_bus.cell(ws_bus.max_row, 1).value).startswith("数据来源：")
                     ws_rate = wb["发电电压设备 (15kV, 费率法)"]
                     assert ws_rate.cell(14, 2).value == "人工费"
                     assert ws_rate.cell(14, 4).value == f"=3.7*{lf:g}"

@@ -23,6 +23,25 @@ SUBTITLE_FONT = Font(name="宋体", size=10, bold=False)
 HEADER_FONT = Font(name="宋体", size=10, bold=True)
 BODY_FONT = Font(name="宋体", size=10)
 BOLD_BODY_FONT = Font(name="宋体", size=10, bold=True)
+SOURCE_FONT = Font(name="宋体", size=9)
+
+
+def _student_file_tag(student: Any) -> str:
+    return f"{student.seq_no or student.student_id}{student.name}"
+
+
+def _append_source_note(ws, end_col: int, note: str, height: int = 28) -> None:
+    """Append a merged data-source footnote row right below the table."""
+    row = ws.max_row + 1
+    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=end_col)
+    for col_idx in range(1, end_col + 1):
+        cell = ws.cell(row=row, column=col_idx)
+        cell.border = BORDER
+        if col_idx == 1:
+            cell.value = f"数据来源：{note}"
+            cell.font = SOURCE_FONT
+            cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    ws.row_dimensions[row].height = height
 
 
 def export_all(base_output_dir: str = "output") -> List[Path]:
@@ -30,7 +49,7 @@ def export_all(base_output_dir: str = "output") -> List[Path]:
     out_root = Path(base_output_dir)
     all_files: List[Path] = []
     for student in STUDENTS:
-        student_dir = out_root / f"{student.student_id}{student.name}"
+        student_dir = out_root / _student_file_tag(student)
         os.makedirs(student_dir, exist_ok=True)
         data = compute_student_budget(student)
         all_files.extend(_export_student_xlsx(data, student_dir))
@@ -95,11 +114,14 @@ def _save_single_header_xlsx(
     rows: List[Tuple[List[Any], bool]],
     widths: List[int],
     center_cols: Tuple[int, ...] = (1, 3),
+    source_note: str = "",
 ) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = sheet_title
     _write_single_header_table(ws, title, headers, rows, widths, center_cols)
+    if source_note:
+        _append_source_note(ws, len(headers), source_note)
     wb.save(path)
 
 
@@ -127,6 +149,10 @@ def _export_total_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> 
         rows,
         [10, 32, 16, 16, 16, 28],
         center_cols=(1,),
+        source_note=(
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号，第1～5部分汇总、预备费及建设期融资利息）"
+            "及《水利工程造价》实训指导书-2026ZWY.md（水利工程造价定额（2025版）/md_output）。"
+        ),
     )
     return p
 
@@ -179,6 +205,10 @@ def _export_building_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) 
         ["序号", "工程或费用名称", "单位", "数量", "单价（元）", "合计（万元）", "备注"],
         rows,
         [10, 30, 10, 14, 14, 15, 22],
+        source_note=(
+            "《水利工程造价》实训指导书-2026ZWY.md（工程量）；《水利建筑工程概算定额上册》.md、"
+            "《水利建筑工程概算定额下册》.md及《水利工程设计概(估)算编制规定（工程部分）》.md（md_output）。"
+        ),
     )
     return p
 
@@ -188,6 +218,7 @@ def _save_equipment_schedule_xlsx(
     sheet_title: str,
     title: str,
     rows: List[Tuple[List[Any], bool]],
+    source_note: str = "",
 ) -> None:
     wb = Workbook()
     ws = wb.active
@@ -231,6 +262,8 @@ def _save_equipment_schedule_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 34, 12, 10, 15, 15, 14, 14, 22])
+    if source_note:
+        _append_source_note(ws, 9, source_note)
     wb.save(path)
 
 
@@ -279,6 +312,10 @@ def _export_electromech_schedule(data: Dict[str, Any], out_dir: Path, prefix: st
         "机电设备及安装工程概算表",
         f"{prefix} 机电设备及安装工程概算表（{s.wage_zone} 海拔{s.altitude_m}m）",
         rows,
+        source_note=(
+            "《水利工程造价》实训指导书-2026ZWY.md（设备清单及原价）；《水利设备安装工程概算定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（运杂费、安装费，md_output）。"
+        ),
     )
     return p
 
@@ -325,6 +362,10 @@ def _export_metal_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> 
         "金属结构设备及安装工程概算表",
         f"{prefix} 金属结构设备及安装工程概算表（{s.wage_zone} 海拔{s.altitude_m}m）",
         rows,
+        source_note=(
+            "《水利工程造价》实训指导书-2026ZWY.md（设备清单及单价）及"
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（运杂费、安装费率，md_output）。"
+        ),
     )
     return p
 
@@ -357,6 +398,10 @@ def _export_temp_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> P
         ["序号", "工程或费用名称", "单位", "数量", "单价（元）", "合计（万元）", "备注"],
         rows,
         [10, 30, 10, 12, 14, 15, 28],
+        source_note=(
+            "《水利工程造价》实训指导书-2026ZWY.md（导流工程量及交通/供电/用房指标）；"
+            "《水利建筑工程概算定额上册》.md及《水利工程设计概(估)算编制规定（工程部分）》.md（md_output）。"
+        ),
     )
     return p
 
@@ -379,6 +424,10 @@ def _export_independent_schedule(data: Dict[str, Any], out_dir: Path, prefix: st
         ["序号", "工程或费用名称", "单位", "数量", "单价（元）", "合计（万元）", "备注"],
         rows,
         [10, 30, 10, 10, 12, 15, 30],
+        source_note=(
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号，独立费用及表5-1～表5-3）"
+            "及《水利工程造价》实训指导书-2026ZWY.md（md_output）。"
+        ),
     )
     return p
 
@@ -388,6 +437,7 @@ def _save_unit_summary_xlsx(
     sheet_title: str,
     title: str,
     unit_prices: List[Dict[str, Any]],
+    source_note: str = "",
 ) -> None:
     wb = Workbook()
     ws = wb.active
@@ -457,6 +507,8 @@ def _save_unit_summary_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 32, 22, 12, 14, 13, 13, 14, 13, 13, 13, 13, 13])
+    if source_note:
+        _append_source_note(ws, 13, source_note)
     wb.save(path)
 
 
@@ -779,7 +831,7 @@ def _style_unit_sheet_with_machines(
             if is_num_or_formula:
                 cell.alignment = Alignment(horizontal="right", vertical="center")
                 if c_idx == 4:
-                    cell.number_format = "0.00" if unit == "%" else "0.0000"
+                    cell.number_format = "0.00"
                 else:
                     cell.number_format = "#,##0.00"
             elif c_idx in (1, 3):
@@ -789,6 +841,18 @@ def _style_unit_sheet_with_machines(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 28, 13, 15, 15, 16, 18, 13, 12, 11, 11, 12, 11, 11])
+    quota_book = (
+        "《水利设备安装工程概算定额》.md"
+        if table_title.startswith("安装")
+        else "《水利建筑工程概算定额上册》.md / 《水利建筑工程概算定额下册》.md"
+    )
+    _append_source_note(
+        ws,
+        6,
+        f"{quota_book}（定额编号：{r['定额编号']}）、《水利工程施工机械台时费定额》.md"
+        "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及取费标准，md_output）。",
+        height=34,
+    )
 
 
 def _save_unit_sheets_workbook(
@@ -805,7 +869,7 @@ def _save_unit_sheets_workbook(
 
 def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
     s = data["student"]
-    prefix = f"{s.student_id}{s.name}"
+    prefix = _student_file_tag(s)
     building_list = list(data["building_unit_prices"].values())
     install_list = list(data["install_unit_prices"].values())
     tunnel_list = [data["building_unit_prices"][k] for k in TUNNEL_STANDALONE_QUOTA_KEYS]
@@ -825,6 +889,10 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
         "建筑工程单价汇总表",
         f"{prefix} 建筑工程单价汇总表（{s.wage_zone} 海拔{s.altitude_m}m）",
         building_list,
+        source_note=(
+            "《水利建筑工程概算定额上册》.md、《水利建筑工程概算定额下册》.md、《水利工程施工机械台时费定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及取费标准，md_output）。"
+        ),
     )
     created.append(p_b_sum)
 
@@ -834,6 +902,10 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
         "安装工程单价汇总表",
         f"{prefix} 安装工程单价汇总表（{s.wage_zone} 海拔{s.altitude_m}m）",
         install_list,
+        source_note=(
+            "《水利设备安装工程概算定额》.md、《水利工程施工机械台时费定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及安装工程费率，md_output）。"
+        ),
     )
     created.append(p_i_sum)
 
@@ -877,7 +949,7 @@ def _add_doc_table(doc: Document, headers: List[str], rows: List[List[Any]]) -> 
 
 def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
     s = data["student"]
-    prefix = f"{s.student_id}{s.name}"
+    prefix = _student_file_tag(s)
     path = out_dir / f"{prefix}其他有关文件等资料.docx"
 
     doc = Document()
@@ -891,8 +963,11 @@ def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
         f"工资区：{s.wage_zone}    海拔高程：{s.altitude_m} m"
     )
     doc.add_paragraph(
-        "编制依据：《水利工程设计概（估）算编制规定》（水总[2024]323号）、"
-        "2025版《水利建筑工程概算定额》上下册及《水利工程施工机械台时费定额》。"
+        "编制依据：统一参照水利工程造价定额（2025版）/md_output 目录下"
+        "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号）、"
+        "《水利建筑工程概算定额上册》.md、《水利建筑工程概算定额下册》.md、"
+        "《水利设备安装工程概算定额》.md、《水利工程施工机械台时费定额》.md"
+        "及《水利工程造价》实训指导书-2026ZWY.md。"
     )
 
     doc.add_heading("一、人工预算单价与高海拔调整说明", level=2)
@@ -965,6 +1040,11 @@ def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
             ["建设期融资利息(6.28%)", *s10["分年度建设期融资利息"], s10["建设期融资利息合计"]],
             ["总投资", "", "", "", s10["总投资"]],
         ],
+    )
+
+    doc.add_paragraph(
+        "数据来源说明：本文档全部基础参数、定额消耗量、机械台时费及费率均统一参照 "
+        "水利工程造价定额（2025版）/md_output 目录下的 Markdown 文本数据。"
     )
 
     doc.save(path)
