@@ -30,30 +30,6 @@ def _student_file_tag(student: Any) -> str:
     return f"{student.seq_no or student.student_id}{student.name}"
 
 
-RIGHT_TRACE_ROWS = [
-    ["编号", "一", "（一）", "1"],
-    ["名称及规格", "直接费", "基本直接费", "人工费"],
-    ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"],
-]
-
-
-def _append_right_trace_table(ws, start_row: int, start_col: int) -> None:
-    """Write an independent 3x4 traceability table to the right of the main table."""
-    for r_offset, row_vals in enumerate(RIGHT_TRACE_ROWS):
-        r_idx = start_row + r_offset
-        for c_offset, val in enumerate(row_vals):
-            c_idx = start_col + c_offset
-            cell = ws.cell(row=r_idx, column=c_idx, value=val)
-            cell.font = BODY_FONT
-            cell.border = BORDER
-            cell.alignment = Alignment(horizontal="left", vertical="center")
-    for c_offset in range(4):
-        col_letter = get_column_letter(start_col + c_offset)
-        cur_width = ws.column_dimensions[col_letter].width or 0
-        if cur_width < 14:
-            ws.column_dimensions[col_letter].width = 14
-
-
 def _append_source_note(ws, end_col: int, note: str, height: int = 28) -> None:
     """Append a merged data-source footnote row right below the table."""
     row = ws.max_row + 1
@@ -144,7 +120,6 @@ def _save_single_header_xlsx(
     ws = wb.active
     ws.title = sheet_title
     _write_single_header_table(ws, title, headers, rows, widths, center_cols)
-    _append_right_trace_table(ws, 2, len(headers) + 2)
     if source_note:
         _append_source_note(ws, len(headers), source_note)
     wb.save(path)
@@ -175,8 +150,8 @@ def _export_total_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> 
         [10, 32, 16, 16, 16, 28],
         center_cols=(1,),
         source_note=(
-            "《水利工程设计概(估)算编制规定（工程部分）》（水总[2024]323号，第1～5部分汇总、预备费及建设期融资利息）"
-            "及《水利工程造价》实训指导书-2026ZWY。"
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号，第1～5部分汇总、预备费及建设期融资利息）"
+            "及《水利工程造价》实训指导书-2026ZWY.md（水利工程造价定额（2025版）/md_output）。"
         ),
     )
     return p
@@ -231,8 +206,8 @@ def _export_building_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) 
         rows,
         [10, 30, 10, 14, 14, 15, 22],
         source_note=(
-            "《水利工程造价》实训指导书-2026ZWY（工程量）；《水利建筑工程概算定额上册》、"
-            "《水利建筑工程概算定额下册》及《水利工程设计概(估)算编制规定（工程部分）》。"
+            "《水利工程造价》实训指导书-2026ZWY.md（工程量）；《水利建筑工程概算定额上册》.md、"
+            "《水利建筑工程概算定额下册》.md及《水利工程设计概(估)算编制规定（工程部分）》.md（md_output）。"
         ),
     )
     return p
@@ -287,7 +262,6 @@ def _save_equipment_schedule_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 34, 12, 10, 15, 15, 14, 14, 22])
-    _append_right_trace_table(ws, 2, 11)
     if source_note:
         _append_source_note(ws, 9, source_note)
     wb.save(path)
@@ -339,8 +313,8 @@ def _export_electromech_schedule(data: Dict[str, Any], out_dir: Path, prefix: st
         f"{prefix} 机电设备及安装工程概算表（{s.wage_zone} 海拔{s.altitude_m}m）",
         rows,
         source_note=(
-            "《水利工程造价》实训指导书-2026ZWY（设备清单及原价）；《水利设备安装工程概算定额》"
-            "及《水利工程设计概(估)算编制规定（工程部分）》（运杂费、安装费）。"
+            "《水利工程造价》实训指导书-2026ZWY.md（设备清单及原价）；《水利设备安装工程概算定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（运杂费、安装费，md_output）。"
         ),
     )
     return p
@@ -389,8 +363,8 @@ def _export_metal_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> 
         f"{prefix} 金属结构设备及安装工程概算表（{s.wage_zone} 海拔{s.altitude_m}m）",
         rows,
         source_note=(
-            "《水利工程造价》实训指导书-2026ZWY（设备清单及单价）及"
-            "《水利工程设计概(估)算编制规定（工程部分）》（运杂费、安装费率）。"
+            "《水利工程造价》实训指导书-2026ZWY.md（设备清单及单价）及"
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（运杂费、安装费率，md_output）。"
         ),
     )
     return p
@@ -425,8 +399,8 @@ def _export_temp_schedule(data: Dict[str, Any], out_dir: Path, prefix: str) -> P
         rows,
         [10, 30, 10, 12, 14, 15, 28],
         source_note=(
-            "《水利工程造价》实训指导书-2026ZWY（导流工程量及交通/供电/用房指标）；"
-            "《水利建筑工程概算定额上册》及《水利工程设计概(估)算编制规定（工程部分）》。"
+            "《水利工程造价》实训指导书-2026ZWY.md（导流工程量及交通/供电/用房指标）；"
+            "《水利建筑工程概算定额上册》.md及《水利工程设计概(估)算编制规定（工程部分）》.md（md_output）。"
         ),
     )
     return p
@@ -451,8 +425,8 @@ def _export_independent_schedule(data: Dict[str, Any], out_dir: Path, prefix: st
         rows,
         [10, 30, 10, 10, 12, 15, 30],
         source_note=(
-            "《水利工程设计概(估)算编制规定（工程部分）》（水总[2024]323号，独立费用及表5-1～表5-3）"
-            "及《水利工程造价》实训指导书-2026ZWY。"
+            "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号，独立费用及表5-1～表5-3）"
+            "及《水利工程造价》实训指导书-2026ZWY.md（md_output）。"
         ),
     )
     return p
@@ -533,7 +507,6 @@ def _save_unit_summary_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 32, 22, 12, 14, 13, 13, 14, 13, 13, 13, 13, 13])
-    _append_right_trace_table(ws, 2, 15)
     if source_note:
         _append_source_note(ws, 13, source_note)
     wb.save(path)
@@ -868,17 +841,16 @@ def _style_unit_sheet_with_machines(
         ws.row_dimensions[r_idx].height = 20
 
     _apply_col_widths(ws, [10, 28, 13, 15, 15, 16, 18, 13, 12, 11, 11, 12, 11, 11])
-    _append_right_trace_table(ws, header_row, 8)
     quota_book = (
-        "《水利设备安装工程概算定额》"
+        "《水利设备安装工程概算定额》.md"
         if table_title.startswith("安装")
-        else "《水利建筑工程概算定额上册》 / 《水利建筑工程概算定额下册》"
+        else "《水利建筑工程概算定额上册》.md / 《水利建筑工程概算定额下册》.md"
     )
     _append_source_note(
         ws,
         6,
-        f"{quota_book}（定额编号：{r['定额编号']}）、《水利工程施工机械台时费定额》"
-        "及《水利工程设计概(估)算编制规定（工程部分）》（表4-1、表4-3及取费标准）。",
+        f"{quota_book}（定额编号：{r['定额编号']}）、《水利工程施工机械台时费定额》.md"
+        "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及取费标准，md_output）。",
         height=34,
     )
 
@@ -918,8 +890,8 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
         f"{prefix} 建筑工程单价汇总表（{s.wage_zone} 海拔{s.altitude_m}m）",
         building_list,
         source_note=(
-            "《水利建筑工程概算定额上册》、《水利建筑工程概算定额下册》、《水利工程施工机械台时费定额》"
-            "及《水利工程设计概(估)算编制规定（工程部分）》（表4-1、表4-3及取费标准）。"
+            "《水利建筑工程概算定额上册》.md、《水利建筑工程概算定额下册》.md、《水利工程施工机械台时费定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及取费标准，md_output）。"
         ),
     )
     created.append(p_b_sum)
@@ -931,8 +903,8 @@ def _export_student_xlsx(data: Dict[str, Any], out_dir: Path) -> List[Path]:
         f"{prefix} 安装工程单价汇总表（{s.wage_zone} 海拔{s.altitude_m}m）",
         install_list,
         source_note=(
-            "《水利设备安装工程概算定额》、《水利工程施工机械台时费定额》"
-            "及《水利工程设计概(估)算编制规定（工程部分）》（表4-1、表4-3及安装工程费率）。"
+            "《水利设备安装工程概算定额》.md、《水利工程施工机械台时费定额》.md"
+            "及《水利工程设计概(估)算编制规定（工程部分）》.md（表4-1、表4-3及安装工程费率，md_output）。"
         ),
     )
     created.append(p_i_sum)
@@ -991,11 +963,11 @@ def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
         f"工资区：{s.wage_zone}    海拔高程：{s.altitude_m} m"
     )
     doc.add_paragraph(
-        "编制依据：统一参照水利工程造价定额（2025版）"
-        "《水利工程设计概(估)算编制规定（工程部分）》（水总[2024]323号）、"
-        "《水利建筑工程概算定额上册》、《水利建筑工程概算定额下册》、"
-        "《水利设备安装工程概算定额》、《水利工程施工机械台时费定额》"
-        "及《水利工程造价》实训指导书-2026ZWY。"
+        "编制依据：统一参照水利工程造价定额（2025版）/md_output 目录下"
+        "《水利工程设计概(估)算编制规定（工程部分）》.md（水总[2024]323号）、"
+        "《水利建筑工程概算定额上册》.md、《水利建筑工程概算定额下册》.md、"
+        "《水利设备安装工程概算定额》.md、《水利工程施工机械台时费定额》.md"
+        "及《水利工程造价》实训指导书-2026ZWY.md。"
     )
 
     doc.add_heading("一、人工预算单价与高海拔调整说明", level=2)
@@ -1071,8 +1043,8 @@ def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
     )
 
     doc.add_paragraph(
-        "数据来源说明：本文档全部基础参数、定额消耗量、机械台时费及费率均统一参照"
-        "水利工程造价定额（2025版）相关规范与定额数据。"
+        "数据来源说明：本文档全部基础参数、定额消耗量、机械台时费及费率均统一参照 "
+        "水利工程造价定额（2025版）/md_output 目录下的 Markdown 文本数据。"
     )
 
     doc.save(path)

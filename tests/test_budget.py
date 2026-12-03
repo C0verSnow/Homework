@@ -126,21 +126,8 @@ def test_export_all_files(tmp_path: Path):
                 assert len(wb.sheetnames) >= 1
                 ws_first = wb.active
                 src_val = str(ws_first.cell(ws_first.max_row, 1).value or "")
-                assert src_val.startswith("数据来源：")
-                assert ".md" not in src_val and "md_output" not in src_val
-                if suf == "总概算表.xlsx":
-                    assert [ws_first.cell(2, c).value for c in range(8, 12)] == ["编号", "一", "（一）", "1"]
-                    assert [ws_first.cell(3, c).value for c in range(8, 12)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(8, 12)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
-                elif suf in ("建筑工程概算表.xlsx", "施工临时工程概算表.xlsx", "独立费用概算表.xlsx"):
-                    assert [ws_first.cell(2, c).value for c in range(9, 13)] == ["编号", "一", "（一）", "1"]
-                    assert [ws_first.cell(3, c).value for c in range(9, 13)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(9, 13)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
-                elif suf in ("机电设备及安装工程概算表.xlsx", "金属结构设备及安装工程概算表.xlsx"):
-                    assert [ws_first.cell(2, c).value for c in range(11, 15)] == ["编号", "一", "（一）", "1"]
-                    assert [ws_first.cell(3, c).value for c in range(11, 15)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_first.cell(4, c).value for c in range(11, 15)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
-                elif suf == "建筑工程单价表.xlsx":
+                assert src_val.startswith("数据来源：") and "md_output" in src_val
+                if suf == "建筑工程单价表.xlsx":
                     assert "施工机械台时费表" not in wb.sheetnames
                     assert len(wb.sheetnames) == 18
                     ws = wb["混凝土衬砌(平洞C20三级配泵入仓)"]
@@ -150,9 +137,6 @@ def test_export_all_files(tmp_path: Path):
                     assert ws["D15"].value == "100m³"
                     headers = [ws.cell(17, c).value for c in range(1, 7)]
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
-                    assert [ws.cell(17, c).value for c in range(8, 12)] == ["编号", "一", "（一）", "1"]
-                    assert [ws.cell(18, c).value for c in range(8, 12)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws.cell(19, c).value for c in range(8, 12)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
                     total_row = ws.max_row - 1
                     assert ws.cell(total_row, 2).value == "单价合计"
                     assert str(ws.cell(total_row, 6).value).startswith("=ROUND(")
@@ -188,19 +172,12 @@ def test_export_all_files(tmp_path: Path):
                     assert ws_rate.cell(18, 4).value == f"=1.1*{mf:g}"
                 elif suf in ("建筑工程单价汇总表.xlsx", "安装工程单价汇总表.xlsx"):
                     ws_sum = wb.active
-                    assert [ws_sum.cell(2, c).value for c in range(15, 19)] == ["编号", "一", "（一）", "1"]
-                    assert [ws_sum.cell(3, c).value for c in range(15, 19)] == ["名称及规格", "直接费", "基本直接费", "人工费"]
-                    assert [ws_sum.cell(4, c).value for c in range(15, 19)] == ["数据来源", "xx书xx页", "xx书xx页", "xx书xx页"]
                     assert ws_sum.cell(4, 5).value == "=ROUND(SUM(F4:M4), 2)"
                     if suf == "安装工程单价汇总表.xlsx":
                         for r_idx, item in enumerate(budget["install_unit_prices"].values(), start=4):
                             assert ws_sum.cell(r_idx, 5).value == f"=ROUND(SUM(F{r_idx}:M{r_idx}), 2)"
                             assert ws_sum.cell(r_idx, 6).value == item["人工费"]
                             assert ws_sum.cell(r_idx, 13).value == item["税金"]
-            elif suf.endswith(".docx"):
-                doc = Document(fpath)
-                doc_text = "\n".join(p.text for p in doc.paragraphs)
-                assert ".md" not in doc_text and "md_output" not in doc_text
             else:
                 doc = Document(fpath)
                 assert len(doc.paragraphs) > 3

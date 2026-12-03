@@ -42,9 +42,6 @@
 - [1796295069] 读取 issue #11 要求并与用户对齐三项方案：输出目录与 24 份文件统一改用 `44`/`51` 序号前缀、全部 11 张 xlsx 表下方及 docx 同步标注 `md_output` 数据来源、单价表数量列显示格式改为 `0.00` 两位小数（底层公式精确值不变）；切出 `feat/issue-11` 分支。
 - [1796295069] 修改 `budget_data.py`（增加 `seq_no`）、`export_reports.py`（序号命名、`0.00` 两位小数显示格式、每张表下方 `_append_source_note` 标注 `md_output` 具体文件与定额编号）、`tests/test_budget.py` 与 `README.md`，通过 `ast.parse` 静态语法检查。
 - [1796295069] 推送 `feat/issue-11` 并创建 PR #12，远端 CI（run `47090057972`）全部通过；清理旧学号目录后下载最新 `budget-reports`（`44黄盈斌/`、`51冯宇浩/` 共 24 份文件）归档至 `doc/`，按四象限整理完成 `tasklist.md`，准备合并 PR #12 并关闭 issue #11。
-- [1796296882] 读取 issue #13 要求并与用户对齐三项方案：全部 11 个 xlsx 右侧均新增 3×4 独立溯源小表、完全按截图 3 行横排结构（`编号 / 一 / （一） / 1`、`名称及规格 / 直接费 / 基本直接费 / 人工费`、`数据来源 / xx书xx页`）、同步清理 xlsx 与 docx 中的 `.md` 后缀和 `md_output` 字样；切出 `feat/issue-13` 分支。
-- [1796296882] 修改 `export_reports.py`（新增 `_append_right_trace_table` 并在 11 张 xlsx 主表右侧空 1 列写入独立溯源小表，清理全部 `.md` 与 `md_output` 字样）、`tests/test_budget.py` 与 `README.md`，通过 `ast.parse` 静态语法检查。
-- [1796296882] 推送 `feat/issue-13` 并创建 PR #14，远端 CI（run `47095023863`）全部通过；下载最新 `budget-reports`（`44黄盈斌/`、`51冯宇浩/` 共 24 份文件）更新归档至 `doc/`，按四象限整理完成 `tasklist.md`，准备合并 PR #14 并关闭 issue #13。
 
 ## 没做：
 
