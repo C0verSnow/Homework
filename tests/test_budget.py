@@ -133,23 +133,43 @@ def test_export_all_files(tmp_path: Path):
                     assert ws["D15"].value == "100m³"
                     headers = [ws.cell(17, c).value for c in range(1, 7)]
                     assert headers == ["编号", "名称及规格", "单位", "数量", "单价（元）", "合计（元）"]
-                    expected_price = budget["building_unit_prices"]["混凝土衬砌(平洞C20三级配泵入仓)"]["单价"]
                     last_row = ws.max_row
                     assert ws.cell(last_row, 2).value == "单价合计"
-                    assert ws.cell(last_row, 6).value == expected_price
+                    assert str(ws.cell(last_row, 6).value).startswith("=ROUND(")
+                    assert ws.cell(last_row, 6).number_format == "#,##0.00"
                 elif suf == "石方工程、混凝土工程、模板工程、钻孔、灌浆工程单价表.xlsx":
                     expected_sheets = [k[:28].replace("/", "_") for k in TUNNEL_STANDALONE_QUOTA_KEYS]
                     assert wb.sheetnames == expected_sheets
                     for key in TUNNEL_STANDALONE_QUOTA_KEYS:
                         ws_t = wb[key[:28].replace("/", "_")]
                         assert ws_t["A1"].value == "施工机械台时费计算表"
-                        assert ws_t.cell(ws_t.max_row, 6).value == budget["building_unit_prices"][key]["单价"]
+                        assert str(ws_t.cell(ws_t.max_row, 6).value).startswith("=ROUND(")
                 elif suf == "安装工程单价表.xlsx":
                     assert len(wb.sheetnames) == 3
                     ws_bus = wb["母线(带形铜母线 750mm²)"]
                     assert ws_bus["A1"].value == "施工机械台时费计算表"
                     assert ws_bus["A8"].value == "安装工程单价表"
                     assert ws_bus["D11"].value == "100m/单相"
+                    lf = budget["labor_factor"]
+                    mf = budget["mech_factor"]
+                    # 安-02 工长数量公式应为 23.8 * 高海拔系数（1.4 已含在 23.8 中，不重复叠加）
+                    assert ws_bus.cell(17, 2).value == "工长"
+                    assert ws_bus.cell(17, 4).value == f"=ROUND(23.8*{lf:g}, 4)"
+                    assert str(ws_bus.cell(17, 6).value) == "=ROUND(D17*E17, 2)"
+                    assert str(ws_bus.cell(ws_bus.max_row, 6).value).startswith("=ROUND(")
+                    ws_rate = wb["发电电压设备 (15kV, 费率法)"]
+                    assert ws_rate.cell(14, 2).value == "人工费"
+                    assert ws_rate.cell(14, 4).value == f"=3.7*{lf:g}"
+                    assert ws_rate.cell(18, 2).value == "机械使用费"
+                    assert ws_rate.cell(18, 4).value == f"=1.1*{mf:g}"
+                elif suf in ("建筑工程单价汇总表.xlsx", "安装工程单价汇总表.xlsx"):
+                    ws_sum = wb.active
+                    assert ws_sum.cell(4, 5).value == "=ROUND(SUM(F4:M4), 2)"
+                    if suf == "安装工程单价汇总表.xlsx":
+                        for r_idx, item in enumerate(budget["install_unit_prices"].values(), start=4):
+                            assert ws_sum.cell(r_idx, 5).value == f"=ROUND(SUM(F{r_idx}:M{r_idx}), 2)"
+                            assert ws_sum.cell(r_idx, 6).value == item["人工费"]
+                            assert ws_sum.cell(r_idx, 13).value == item["税金"]
             else:
                 doc = Document(fpath)
                 assert len(doc.paragraphs) > 3

@@ -369,11 +369,13 @@ def _compute_quota_breakdown(
         "明细": {
             "base_divisor": div,
             "machine_names": machine_names,
+            "raw_labor_hrs": {grade: round(hrs / div, 6) for grade, hrs in quota["labor"].items()},
             "labor_items": labor_items,
             "material_items": material_items,
             "adj_mat": (adj_mat_pct, mat_base_cost, adj_mat_cost) if adj_mat_pct > 0 else None,
             "other_mat": (other_mat_pct, mat_base_cost, other_mat_cost) if other_mat_pct > 0 else None,
             "minor_mat": (minor_mat_pct, minor_base, minor_mat_cost) if minor_mat_pct > 0 else None,
+            "raw_machine_hrs": {m: round(hrs / div, 6) for m, hrs in quota["machines"].items()},
             "machine_items": machine_items,
             "adj_mech": (adj_mech_pct, mech_cost, adj_mech_cost) if adj_mech_pct > 0 else None,
             "other_mech": (other_mech_pct, mech_cost, other_mech_cost) if other_mech_pct > 0 else None,

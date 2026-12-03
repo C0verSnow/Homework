@@ -423,12 +423,16 @@ def _save_unit_summary_xlsx(
         ws.row_dimensions[r_idx].height = 20
 
     for r_idx, r in enumerate(unit_prices, start=4):
+        if "fixed_basic_direct" in r["明细"]:
+            total_formula = f"=ROUND({r['基本直接费']}+SUM(F{r_idx}:M{r_idx}), 2)"
+        else:
+            total_formula = f"=ROUND(SUM(F{r_idx}:M{r_idx}), 2)"
         vals = [
             r["单价编号"],
             r["名称"],
             r["定额编号"],
             r["单位"],
-            r["单价"],
+            total_formula,
             r["人工费"],
             r["材料费"],
             r["机械使用费"],
@@ -442,7 +446,8 @@ def _save_unit_summary_xlsx(
             cell = ws.cell(row=r_idx, column=c_idx, value=val)
             cell.font = BOLD_BODY_FONT if c_idx == 5 else BODY_FONT
             cell.border = BORDER
-            if isinstance(val, (int, float)):
+            is_num_or_formula = isinstance(val, (int, float)) or (isinstance(val, str) and val.startswith("="))
+            if is_num_or_formula:
                 cell.alignment = Alignment(horizontal="right", vertical="center")
                 cell.number_format = "#,##0.00"
             elif c_idx in (1, 3, 4):
@@ -545,75 +550,155 @@ def _write_top_machine_section(
     return 3 + len(machine_names)
 
 
-def _build_unit_detail_rows(r: Dict[str, Any]) -> List[tuple]:
-    """Build standard 6-column rows (编号, 名称及规格, 单位, 数量, 单价, 合计, is_summary)."""
+def _build_unit_detail_rows(
+    r: Dict[str, Any], start_row: int, labor_factor: float, mech_factor: float
+) -> List[tuple]:
+    """Build standard 6-column formula rows (编号, 名称及规格, 单位, 数量, 单价, 合计, is_summary)."""
     detail = r["明细"]
-    rows: List[tuple] = [
-        ("一", "直接费", "元", "", "", r["直接费"], True),
-        ("（一）", "基本直接费", "元", "", "", r["基本直接费"], True),
-    ]
+    rows: List[list] = []
+
+    def cur_row() -> int:
+        return start_row + len(rows)
+
+    r_direct = cur_row()
+    rows.append(["一", "直接费", "元", "", "", None, True])
+    r_basic = cur_row()
+    rows.append(["（一）", "基本直接费", "元", "", "", None, True])
+
+    r_labor = None
     if "fixed_basic_direct" in detail:
-        rows.append(("(1)", "按《编制规定》表4-5综合指标", f"元/{r['单位']}", 1, detail["fixed_basic_direct"], r["基本直接费"], False))
+        r_item = cur_row()
+        rows.append(["(1)", "按《编制规定》表4-5综合指标", f"元/{r['单位']}", 1, detail["fixed_basic_direct"], f"=ROUND(D{r_item}*E{r_item}, 2)", False])
+        rows[r_basic - start_row][5] = f"=ROUND(F{r_item}, 2)"
     elif "rate_based_origin" in detail:
         origin = detail["rate_based_origin"]
-        rows.extend([
-            ("1", "人工费", "%", round(detail["labor_pct"] * 100, 2), origin, r["人工费"], True),
-            ("2", "材料费", "元", "", "", r["材料费"], True),
-            ("(1)", "安装材料费", "%", round(detail["install_mat_pct"] * 100, 2), origin, detail["install_mat_cost"], False),
-            ("(2)", "装置性材料费", "%", round(detail["dev_mat_pct"] * 100, 2), origin, detail["dev_mat_cost"], False),
-            ("3", "机械使用费", "%", round(detail["mech_pct"] * 100, 2), origin, r["机械使用费"], True),
-        ])
+        r_labor = cur_row()
+        rows.append(["1", "人工费", "%", f"=3.7*{labor_factor:g}", origin, f"=ROUND(D{r_labor}/100*E{r_labor}, 2)", True])
+        r_mat = cur_row()
+        rows.append(["2", "材料费", "元", "", "", None, True])
+        r_m1 = cur_row()
+        rows.append(["(1)", "安装材料费", "%", round(detail["install_mat_pct"] * 100, 2), origin, f"=ROUND(D{r_m1}/100*E{r_m1}, 2)", False])
+        r_m2 = cur_row()
+        rows.append(["(2)", "装置性材料费", "%", round(detail["dev_mat_pct"] * 100, 2), origin, f"=ROUND(D{r_m2}/100*E{r_m2}, 2)", False])
+        rows[r_mat - start_row][5] = f"=ROUND(SUM(F{r_m1}:F{r_m2}), 2)"
+        r_mech = cur_row()
+        rows.append(["3", "机械使用费", "%", f"=1.1*{mech_factor:g}", origin, f"=ROUND(D{r_mech}/100*E{r_mech}, 2)", True])
+        rows[r_basic - start_row][5] = f"=ROUND(F{r_labor}+F{r_mat}+F{r_mech}, 2)"
     else:
-        rows.append(("1", "人工费", "元", "", "", r["人工费"], True))
-        for i, (grade, adj_hrs, wage, cost) in enumerate(detail["labor_items"], 1):
-            rows.append((f"({i})", grade, "工时", adj_hrs if adj_hrs > 0 else "", wage, cost if adj_hrs > 0 else "", False))
+        r_labor = cur_row()
+        rows.append(["1", "人工费", "元", "", "", None, True])
+        raw_labor = detail.get("raw_labor_hrs", {})
+        l_start = cur_row()
+        for i, (grade, adj_hrs, wage, _cost) in enumerate(detail["labor_items"], 1):
+            r_i = cur_row()
+            raw_h = raw_labor.get(grade, 0.0)
+            if adj_hrs > 0:
+                qty_val: Any = f"=ROUND({raw_h:g}*{labor_factor:g}, 4)"
+                tot_val: Any = f"=ROUND(D{r_i}*E{r_i}, 2)"
+            else:
+                qty_val = ""
+                tot_val = ""
+            rows.append([f"({i})", grade, "工时", qty_val, wage, tot_val, False])
+        l_end = cur_row() - 1
+        rows[r_labor - start_row][5] = f"=ROUND(SUM(F{l_start}:F{l_end}), 2)" if l_end >= l_start else 0
 
-        rows.append(("2", "材料费", "元", "", "", r["材料费"], True))
+        r_mat = cur_row()
+        rows.append(["2", "材料费", "元", "", "", None, True])
         m_idx = 1
-        for mat, m_unit, q_unit, eff_base, b in detail["material_items"]:
-            rows.append((f"({m_idx})", mat, m_unit, q_unit, eff_base, b, False))
+        m_base_start = cur_row()
+        for mat, m_unit, q_unit, eff_base, _b in detail["material_items"]:
+            r_i = cur_row()
+            rows.append([f"({m_idx})", mat, m_unit, q_unit, eff_base, f"=ROUND(D{r_i}*E{r_i}, 2)", False])
             m_idx += 1
+        m_base_end = cur_row() - 1
+        mat_base_formula: Any = f"=ROUND(SUM(F{m_base_start}:F{m_base_end}), 2)" if m_base_end >= m_base_start else 0
         if detail.get("adj_mat") is not None:
-            pct, base_amt, cost = detail["adj_mat"]
-            rows.append((f"({m_idx})", "主要材料调整费", "%", round(pct * 100, 2), base_amt, cost, False))
+            pct, _base_amt, _cost = detail["adj_mat"]
+            r_i = cur_row()
+            rows.append([f"({m_idx})", "主要材料调整费", "%", round(pct * 100, 2), mat_base_formula, f"=ROUND(D{r_i}/100*E{r_i}, 2)", False])
             m_idx += 1
         if detail.get("other_mat") is not None:
-            pct, base_amt, cost = detail["other_mat"]
-            rows.append((f"({m_idx})", "其他材料费", "%", round(pct * 100, 2), base_amt, cost, False))
+            pct, _base_amt, _cost = detail["other_mat"]
+            r_i = cur_row()
+            rows.append([f"({m_idx})", "其他材料费", "%", round(pct * 100, 2), mat_base_formula, f"=ROUND(D{r_i}/100*E{r_i}, 2)", False])
             m_idx += 1
+        r_minor_mat = None
         if detail.get("minor_mat") is not None:
-            pct, base_amt, cost = detail["minor_mat"]
-            rows.append((f"({m_idx})", "零星材料费", "%", round(pct * 100, 2), base_amt, cost, False))
+            pct, _base_amt, _cost = detail["minor_mat"]
+            r_minor_mat = cur_row()
+            rows.append([f"({m_idx})", "零星材料费", "%", round(pct * 100, 2), None, f"=ROUND(D{r_minor_mat}/100*E{r_minor_mat}, 2)", False])
+        m_all_end = cur_row() - 1
+        rows[r_mat - start_row][5] = f"=ROUND(SUM(F{m_base_start}:F{m_all_end}), 2)" if m_all_end >= m_base_start else 0
 
-        rows.append(("3", "机械使用费", "元", "", "", r["机械使用费"], True))
+        r_mech = cur_row()
+        rows.append(["3", "机械使用费", "元", "", "", None, True])
+        raw_mech = detail.get("raw_machine_hrs", {})
         mc_idx = 1
-        for m_name, m_unit, adj_hrs, m_rate, cost in detail["machine_items"]:
-            rows.append((f"({mc_idx})", m_name, m_unit, adj_hrs, m_rate, cost, False))
+        mc_base_start = cur_row()
+        for m_name, m_unit, _adj_hrs, m_rate, _cost in detail["machine_items"]:
+            r_i = cur_row()
+            raw_h = raw_mech.get(m_name, 0.0)
+            rows.append([f"({mc_idx})", m_name, m_unit, f"=ROUND({raw_h:g}*{mech_factor:g}, 4)", m_rate, f"=ROUND(D{r_i}*E{r_i}, 2)", False])
             mc_idx += 1
+        mc_base_end = cur_row() - 1
+        mech_base_formula: Any = f"=ROUND(SUM(F{mc_base_start}:F{mc_base_end}), 2)" if mc_base_end >= mc_base_start else 0
         if detail.get("adj_mech") is not None:
-            pct, base_amt, cost = detail["adj_mech"]
-            rows.append((f"({mc_idx})", "主要机械调整费", "%", round(pct * 100, 2), base_amt, cost, False))
+            pct, _base_amt, _cost = detail["adj_mech"]
+            r_i = cur_row()
+            rows.append([f"({mc_idx})", "主要机械调整费", "%", round(pct * 100, 2), mech_base_formula, f"=ROUND(D{r_i}/100*E{r_i}, 2)", False])
             mc_idx += 1
         if detail.get("other_mech") is not None:
-            pct, base_amt, cost = detail["other_mech"]
-            rows.append((f"({mc_idx})", "其他机械费", "%", round(pct * 100, 2), base_amt, cost, False))
+            pct, _base_amt, _cost = detail["other_mech"]
+            r_i = cur_row()
+            rows.append([f"({mc_idx})", "其他机械费", "%", round(pct * 100, 2), mech_base_formula, f"=ROUND(D{r_i}/100*E{r_i}, 2)", False])
+        mc_all_end = cur_row() - 1
+        rows[r_mech - start_row][5] = f"=ROUND(SUM(F{mc_base_start}:F{mc_all_end}), 2)" if mc_all_end >= mc_base_start else 0
 
-    ind_base_val = r["人工费"] if detail.get("indirect_on_labor") else r["直接费"]
-    rows.extend([
-        ("（二）", "其他直接费", "%", round(detail["other_direct_rate"] * 100, 2), r["基本直接费"], r["其他直接费"], True),
-        ("二", "间接费", "%", round(detail["indirect_rate"] * 100, 2), ind_base_val, r["间接费"], True),
-        ("三", "利润", "%", round(detail["profit_rate"] * 100, 2), round(r["直接费"] + r["间接费"], 2), r["利润"], True),
-        ("四", "材料补差", "元", "", "", r["材料补差"], True),
-    ])
-    for di, (mat, m_unit, q_unit, unit_diff, d) in enumerate(detail.get("mat_diff_items", []), 1):
-        rows.append((f"（{di}）", mat, m_unit, q_unit, unit_diff, d, False))
+        if r_minor_mat is not None:
+            rows[r_minor_mat - start_row][4] = f"=ROUND(F{r_labor}+F{r_mech}, 2)"
 
-    rows.extend([
-        ("五", "税金", "%", round(detail["tax_rate"] * 100, 2),
-         round(r["直接费"] + r["间接费"] + r["利润"] + r["材料补差"], 2), r["税金"], True),
-        ("六", "单价合计", f"元/{r['单位']}", "", "", r["单价"], True),
+        rows[r_basic - start_row][5] = f"=ROUND(F{r_labor}+F{r_mat}+F{r_mech}, 2)"
+
+    r_other_direct = cur_row()
+    rows.append(["（二）", "其他直接费", "%", round(detail["other_direct_rate"] * 100, 2), f"=F{r_basic}", f"=ROUND(D{r_other_direct}/100*E{r_other_direct}, 2)", True])
+    rows[r_direct - start_row][5] = f"=ROUND(F{r_basic}+F{r_other_direct}, 2)"
+
+    r_indirect = cur_row()
+    ind_base_ref = f"=F{r_labor}" if detail.get("indirect_on_labor") and r_labor is not None else f"=F{r_direct}"
+    rows.append(["二", "间接费", "%", round(detail["indirect_rate"] * 100, 2), ind_base_ref, f"=ROUND(D{r_indirect}/100*E{r_indirect}, 2)", True])
+
+    r_profit = cur_row()
+    rows.append(["三", "利润", "%", round(detail["profit_rate"] * 100, 2), f"=ROUND(F{r_direct}+F{r_indirect}, 2)", f"=ROUND(D{r_profit}/100*E{r_profit}, 2)", True])
+
+    r_mat_diff = cur_row()
+    rows.append(["四", "材料补差", "元", "", "", None, True])
+    d_start = cur_row()
+    for di, (mat, m_unit, q_unit, unit_diff, _d) in enumerate(detail.get("mat_diff_items", []), 1):
+        r_i = cur_row()
+        rows.append([f"（{di}）", mat, m_unit, q_unit, unit_diff, f"=ROUND(D{r_i}*E{r_i}, 2)", False])
+    d_end = cur_row() - 1
+    rows[r_mat_diff - start_row][5] = f"=ROUND(SUM(F{d_start}:F{d_end}), 2)" if d_end >= d_start else 0
+
+    r_tax = cur_row()
+    rows.append([
+        "五",
+        "税金",
+        "%",
+        round(detail["tax_rate"] * 100, 2),
+        f"=ROUND(F{r_direct}+F{r_indirect}+F{r_profit}+F{r_mat_diff}, 2)",
+        f"=ROUND(D{r_tax}/100*E{r_tax}, 2)",
+        True,
     ])
-    return rows
+    rows.append([
+        "六",
+        "单价合计",
+        f"元/{r['单位']}",
+        "",
+        "",
+        f"=ROUND(F{r_direct}+F{r_indirect}+F{r_profit}+F{r_mat_diff}+F{r_tax}, 2)",
+        True,
+    ])
+    return [tuple(row) for row in rows]
 
 
 def _style_unit_sheet_with_machines(
@@ -676,7 +761,12 @@ def _style_unit_sheet_with_machines(
         cell.border = BORDER
     ws.row_dimensions[header_row].height = 24
 
-    detail_rows = _build_unit_detail_rows(r)
+    detail_rows = _build_unit_detail_rows(
+        r,
+        start_row=header_row + 1,
+        labor_factor=data["labor_factor"],
+        mech_factor=data["mech_factor"],
+    )
     for r_idx, (code, item_name, unit, qty, price, total, is_summary) in enumerate(detail_rows, start=header_row + 1):
         row_vals = [code, item_name, unit, qty, price, total]
         for c_idx, val in enumerate(row_vals, start=1):
@@ -685,7 +775,8 @@ def _style_unit_sheet_with_machines(
             cell.border = BORDER
             if code in ("一", "六"):
                 cell.fill = SUBHEADER_FILL
-            if isinstance(val, (int, float)):
+            is_num_or_formula = isinstance(val, (int, float)) or (isinstance(val, str) and val.startswith("="))
+            if is_num_or_formula:
                 cell.alignment = Alignment(horizontal="right", vertical="center")
                 if c_idx == 4:
                     cell.number_format = "0.00" if unit == "%" else "0.0000"
