@@ -8,6 +8,7 @@ References consulted for openpyxl/python-docx formatting and Excel formula evalu
 
 import ast
 import copy
+from decimal import Decimal, ROUND_HALF_UP
 import re
 import shutil
 from pathlib import Path
@@ -235,9 +236,19 @@ def _eval_ast_node(node: ast.AST, eval_cell) -> Any:
             return total
         if fname == "ROUND":
             digits = int(args[1]) if len(args) > 1 else 0
-            return round(_to_number(args[0]), digits)
+            return _excel_round(_to_number(args[0]), digits)
         raise ValueError(f"Unsupported formula function: {fname}")
     raise ValueError(f"Unsupported AST node: {type(node).__name__}")
+
+
+def _excel_round(val: float, digits: int) -> float:
+    """Match Excel ROUND semantics (half away from zero) rather than Python banker's rounding."""
+    d = Decimal(str(val))
+    if digits >= 0:
+        quant = Decimal("1") if digits == 0 else Decimal("1." + "0" * digits)
+        return float(d.quantize(quant, rounding=ROUND_HALF_UP))
+    factor = Decimal(10) ** (-digits)
+    return float((d / factor).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * factor)
 
 
 def _to_number(val: Any) -> float:

@@ -692,6 +692,11 @@ def _write_top_machine_section(
     return 3 + len(machine_names)
 
 
+def _fmt_formula_num(val: float) -> str:
+    """Format a numeric literal for Excel formulas without %g 6-sig-fig truncation."""
+    return f"{val:.6f}".rstrip("0").rstrip(".") or "0"
+
+
 def _build_unit_detail_rows(
     r: Dict[str, Any], start_row: int, labor_factor: float, mech_factor: float
 ) -> List[tuple]:
@@ -735,7 +740,7 @@ def _build_unit_detail_rows(
             r_i = cur_row()
             raw_h = raw_labor.get(grade, 0.0)
             if adj_hrs > 0:
-                qty_val: Any = f"=ROUND({raw_h:g}*{labor_factor:g}, 4)"
+                qty_val: Any = f"=ROUND({_fmt_formula_num(raw_h)}*{labor_factor:g}, 4)"
                 tot_val: Any = f"=ROUND(D{r_i}*E{r_i}, 2)"
             else:
                 qty_val = ""
@@ -780,7 +785,7 @@ def _build_unit_detail_rows(
         for m_name, m_unit, _adj_hrs, m_rate, _cost in detail["machine_items"]:
             r_i = cur_row()
             raw_h = raw_mech.get(m_name, 0.0)
-            rows.append([f"({mc_idx})", m_name, m_unit, f"=ROUND({raw_h:g}*{mech_factor:g}, 4)", m_rate, f"=ROUND(D{r_i}*E{r_i}, 2)", False])
+            rows.append([f"({mc_idx})", m_name, m_unit, f"=ROUND({_fmt_formula_num(raw_h)}*{mech_factor:g}, 4)", m_rate, f"=ROUND(D{r_i}*E{r_i}, 2)", False])
             mc_idx += 1
         mc_base_end = cur_row() - 1
         mech_base_formula: Any = f"=ROUND(SUM(F{mc_base_start}:F{mc_base_end}), 2)" if mc_base_end >= mc_base_start else 0

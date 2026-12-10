@@ -12,6 +12,10 @@
 
 - [1796125345] 遇到的问题：在双层合并表头（如“单价（元）”跨两列）中通过 `ws.cell(row=2, column=col_idx).column_letter` 获取列名时，被合并右侧单元格属于 `MergedCell` 对象，没有 `column_letter` 属性会报错；通用解决步骤：统一使用 `openpyxl.utils.get_column_letter(col_idx)` 计算列字母，且只对合并区域左上角主单元格赋文本值。
 
+## 问题4及解决模板：Python 银行家舍入与 Excel ROUND 及 %g 截断导致 0.01 偏差
+
+- [1796889285] 遇到的问题：将 Excel 公式求值转写到 Word 时，Python 内置 `round()` 采用“四舍六入五留双”（银行家舍入），遇到恰好 `.xxx25`（如 `16.467*1.75=28.81725`）会舍成 `28.8172`，与真实 Excel 的 `ROUND`（远离零四舍五入得 `28.8173`）差 `0.01`；同时旧脚本用 `{raw_h:g}` 拼公式会把超过 6 位有效数字的定额量（如 `15.673875`）截成 `15.6739`；通用解决步骤：公式求值中的 `ROUND` 统一改用 `Decimal(str(val)).quantize(..., rounding=ROUND_HALF_UP)` 对齐 Excel 语义，公式数字字面量用 `f"{val:.6f}".rstrip("0").rstrip(".")` 替代 `%g`。
+
 ## 想做：
 
 ## 做完：
