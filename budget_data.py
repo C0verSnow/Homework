@@ -11,6 +11,7 @@ class StudentConfig:
     wage_zone: str
     altitude_m: int
     seq_no: str = ""
+    class_name: str = "24水工4班"
 
 
 @dataclass(frozen=True)

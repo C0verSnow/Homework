@@ -49,3 +49,6 @@
 ## 没做：
 
 ## 在做：
+
+- [1796888994] 读取 issue #16 与《水利工程造价》实训指导书-2026ZWY.doc，并与用户一次性对齐最终仅保留 2 个汇总文件、保留封面第一页并填入学生信息、自动去重及公式求值/宽表横向排版方案；切出 `feat/issue-16` 分支。
+- [1796888994] 在 GitHub 检索开源参考（`python-openxml/python-docx`、`vinci1it2000/formulas`、`bradbase/xlcalculator`），新增 `consolidate_reports.py` 并更新 `budget_data.py`、`export_reports.py`、`tests/test_budget.py` 与 `README.md`，通过 `ast.parse` 静态检查，准备提交 PR 触发远端 CI 验证并归档最新成果到 `doc/`。

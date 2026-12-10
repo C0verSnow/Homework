@@ -1,6 +1,8 @@
-"""Export formatted .xlsx tables and .docx supporting documents for each student."""
+"""Export consolidated 《水利工程造价》实训 .xlsx and .docx deliverables for each student."""
 
+import argparse
 import os
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -12,6 +14,12 @@ from openpyxl.utils import get_column_letter
 
 from budget_calc import compute_student_budget
 from budget_data import STUDENTS, TUNNEL_STANDALONE_QUOTA_KEYS
+from consolidate_reports import (
+    FINAL_DOCX_NAME,
+    FINAL_XLSX_NAME,
+    OTHER_DOCX_SUFFIX,
+    consolidate_student_dir,
+)
 
 THIN = Side(border_style="thin", color="000000")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
@@ -54,7 +62,7 @@ RIGHT_TRACE_SOURCES = {
 
 
 def _append_right_trace_table(ws, start_row: int, start_col: int, trace_kind: str = "general") -> None:
-    """Write an independent 3x4 traceability table with md_output book/page citations."""
+    """Write an independent 3x4 traceability table with book/page citations."""
     trace_rows = [*RIGHT_TRACE_HEADERS, ["数据来源", *RIGHT_TRACE_SOURCES[trace_kind]]]
     for r_offset, row_vals in enumerate(trace_rows):
         r_idx = start_row + r_offset
@@ -88,16 +96,48 @@ def _append_source_note(ws, end_col: int, note: str, height: int = 28) -> None:
     ws.row_dimensions[row].height = height
 
 
+def export_split_student_files(student: Any, student_dir: Path) -> List[Path]:
+    """Generate the intermediate split xlsx tables and 其他有关文件等资料.docx for one student."""
+    os.makedirs(student_dir, exist_ok=True)
+    data = compute_student_budget(student)
+    files = _export_student_xlsx(data, student_dir)
+    files.append(_export_student_docx(data, student_dir))
+    return files
+
+
 def export_all(base_output_dir: str = "output") -> List[Path]:
-    """Generate all xlsx and docx files for all students."""
+    """Generate consolidated 《水利工程造价》实训.xlsx and .docx for all students."""
     out_root = Path(base_output_dir)
     all_files: List[Path] = []
     for student in STUDENTS:
-        student_dir = out_root / _student_file_tag(student)
-        os.makedirs(student_dir, exist_ok=True)
-        data = compute_student_budget(student)
-        all_files.extend(_export_student_xlsx(data, student_dir))
-        all_files.append(_export_student_docx(data, student_dir))
+        tag = _student_file_tag(student)
+        student_dir = out_root / tag
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            export_split_student_files(student, tmp_path)
+            xlsx_path, docx_path = consolidate_student_dir(tmp_path, student_dir, student)
+            all_files.extend([xlsx_path, docx_path])
+    return all_files
+
+
+def export_from_doc(doc_root: str = "doc", base_output_dir: str = "output") -> List[Path]:
+    """Consolidate deliverables directly from existing per-student files in doc_root."""
+    src_root = Path(doc_root)
+    out_root = Path(base_output_dir)
+    all_files: List[Path] = []
+    for student in STUDENTS:
+        tag = _student_file_tag(student)
+        student_src = src_root / tag
+        student_out = out_root / tag
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fallback_other = None
+            if not (student_src / f"{tag}{OTHER_DOCX_SUFFIX}").exists():
+                data = compute_student_budget(student)
+                fallback_other = _export_student_docx(data, Path(tmp_dir))
+            xlsx_path, docx_path = consolidate_student_dir(
+                student_src, student_out, student, fallback_other_docx=fallback_other
+            )
+            all_files.extend([xlsx_path, docx_path])
     return all_files
 
 
@@ -1105,8 +1145,31 @@ def _export_student_docx(data: Dict[str, Any], out_dir: Path) -> Path:
     return path
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=f"Generate consolidated {FINAL_XLSX_NAME} and {FINAL_DOCX_NAME} deliverables."
+    )
+    parser.add_argument(
+        "--from-doc",
+        nargs="?",
+        const="doc",
+        default=None,
+        help="Consolidate directly from existing per-student files under this directory (default: doc).",
+    )
+    parser.add_argument(
+        "--output",
+        default="output",
+        help="Output root directory (default: output).",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    files = export_all()
+    args = _parse_args()
+    if args.from_doc is not None:
+        files = export_from_doc(args.from_doc, args.output)
+    else:
+        files = export_all(args.output)
     print(f"Generated {len(files)} files:")
     for f in files:
         print(f" - {f}")
