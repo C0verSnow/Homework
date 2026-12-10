@@ -49,10 +49,11 @@
 - [1796298998] 回退 PR #14 并重新打开 issue #13，切出 `feat/issue-13` 分支；依据 `水利工程造价定额（2025版）/md_output/《水利工程设计概(估)算编制规定（工程部分）》.md` 核对“直接费 / 基本直接费 / 人工费”对应页码（第66页费用构成、第79页表4-1人工预算单价、第86/87页建筑/安装单价编制公式）。
 - [1796298998] 修改 `export_reports.py`、`tests/test_budget.py` 与 `README.md`：清理全部 `.md` 与 `md_output` 字样，并在所有 11 个 `.xlsx` 右侧独立溯源小表 `数据来源` 行填入上述具体书名与页码/表号；通过 `ast.parse` 静态语法检查。
 - [1796298998] 推送 `feat/issue-13` 并创建 PR #15，远端 CI（run `47100647787`）全部通过；下载最新 `budget-reports`（24 份文件）归档至 `doc/`，按四象限整理完成 `tasklist.md` 随 PR #15 推送待合并。
+- [1796888744] 克隆 `C0verSnow/Homework` 到本地并切出 `feat/issue-16` 分支；读取 issue #16 与《水利工程造价》实训指导书-2026ZWY.doc，并与用户一次性对齐 3 项方案（每人目录只保留 2 个汇总文件、保留指导书第 1 页封面并填入 24水工4班/姓名/学号、自动去重跳过 5 项隧洞重复表、Word 自动对 Excel 公式求值且宽表切横向排版）。
+- [1796888994] 在 GitHub 检索同类开源参考（`python-openxml/python-docx`、`vinci1it2000/formulas`、`bradbase/xlcalculator`），新增 `consolidate_reports.py`，同步修改 `budget_data.py`（补 `class_name`）、`export_reports.py`（支持默认全量汇总与 `--from-doc` 目录汇总）、`tests/test_budget.py` 与 `README.md`，通过 `ast.parse` 静态检查后推送并创建 PR #17。
+- [1796889285] 排查远端 CI 单价公式 0.01/0.02 差异，发现 Python 二进制浮点噪声及银行家舍入与真实 Excel `ROUND` 差异及旧脚本 `%g` 截断问题，改用 `Decimal` + `ROUND_HALF_UP` 求值并修复 `%g` 格式化，沉淀为顶部问题4解决模板。
+- [1796889907] 远端 CI（run `48500624209`）全部通过；下载 `budget-reports` 校验 29 个 Sheet、55 张 Word 表、封面信息及横向分节无误，清理 `doc/` 下旧的 24 个分散文件并归档最新 4 个汇总文件，按四象限整理 `tasklist.md` 准备提交最终归档并合并 PR #17、关闭 issue #16。
 
 ## 没做：
 
 ## 在做：
-
-- [1796888994] 读取 issue #16 与《水利工程造价》实训指导书-2026ZWY.doc，并与用户一次性对齐最终仅保留 2 个汇总文件、保留封面第一页并填入学生信息、自动去重及公式求值/宽表横向排版方案；切出 `feat/issue-16` 分支。
-- [1796888994] 在 GitHub 检索开源参考（`python-openxml/python-docx`、`vinci1it2000/formulas`、`bradbase/xlcalculator`），新增 `consolidate_reports.py` 并更新 `budget_data.py`、`export_reports.py`、`tests/test_budget.py` 与 `README.md`，通过 `ast.parse` 静态检查，准备提交 PR 触发远端 CI 验证并归档最新成果到 `doc/`。
