@@ -185,22 +185,25 @@ def _eval_formula(expr: str, eval_cell) -> Any:
     transformed = _RANGE_RE.sub(r'_RANGE("\1", "\2")', expr.strip())
     transformed = _CELL_RE.sub(r'_CELL("\1")', transformed)
     tree = ast.parse(transformed, mode="eval")
-    return _eval_ast_node(tree.body, eval_cell)
+    res = _eval_ast_node(tree.body, eval_cell)
+    return float(res) if isinstance(res, Decimal) else res
 
 
 def _eval_ast_node(node: ast.AST, eval_cell) -> Any:
     if isinstance(node, ast.Constant):
+        if isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return Decimal(str(node.value))
         return node.value
     if isinstance(node, ast.UnaryOp):
-        operand = _to_number(_eval_ast_node(node.operand, eval_cell))
+        operand = _to_decimal(_eval_ast_node(node.operand, eval_cell))
         if isinstance(node.op, ast.UAdd):
             return +operand
         if isinstance(node.op, ast.USub):
             return -operand
         raise ValueError(f"Unsupported unary op: {type(node.op).__name__}")
     if isinstance(node, ast.BinOp):
-        left = _to_number(_eval_ast_node(node.left, eval_cell))
-        right = _to_number(_eval_ast_node(node.right, eval_cell))
+        left = _to_decimal(_eval_ast_node(node.left, eval_cell))
+        right = _to_decimal(_eval_ast_node(node.right, eval_cell))
         if isinstance(node.op, ast.Add):
             return left + right
         if isinstance(node.op, ast.Sub):
@@ -215,48 +218,49 @@ def _eval_ast_node(node: ast.AST, eval_cell) -> Any:
         args = [_eval_ast_node(a, eval_cell) for a in node.args]
         if fname == "_CELL":
             row, col = coordinate_to_tuple(args[0])
-            return _to_number(eval_cell(row, col))
+            return _to_decimal(eval_cell(row, col))
         if fname == "_RANGE":
             r1, c1 = coordinate_to_tuple(args[0])
             r2, c2 = coordinate_to_tuple(args[1])
-            vals: List[float] = []
+            vals: List[Decimal] = []
             for r in range(min(r1, r2), max(r1, r2) + 1):
                 for c in range(min(c1, c2), max(c1, c2) + 1):
                     v = eval_cell(r, c)
-                    if isinstance(v, (int, float)):
-                        vals.append(float(v))
+                    if isinstance(v, (int, float, Decimal)):
+                        vals.append(_to_decimal(v))
             return vals
         if fname == "SUM":
-            total = 0.0
+            total = Decimal("0")
             for item in args:
                 if isinstance(item, list):
-                    total += sum(item)
+                    total += sum(item, Decimal("0"))
                 else:
-                    total += _to_number(item)
+                    total += _to_decimal(item)
             return total
         if fname == "ROUND":
             digits = int(args[1]) if len(args) > 1 else 0
-            return _excel_round(_to_number(args[0]), digits)
+            return _excel_round(_to_decimal(args[0]), digits)
         raise ValueError(f"Unsupported formula function: {fname}")
     raise ValueError(f"Unsupported AST node: {type(node).__name__}")
 
 
-def _excel_round(val: float, digits: int) -> float:
-    """Match Excel ROUND semantics (half away from zero) rather than Python banker's rounding."""
-    d = Decimal(str(val))
+def _excel_round(val: Decimal, digits: int) -> Decimal:
+    """Match Excel ROUND semantics (decimal arithmetic, half away from zero)."""
     if digits >= 0:
         quant = Decimal("1") if digits == 0 else Decimal("1." + "0" * digits)
-        return float(d.quantize(quant, rounding=ROUND_HALF_UP))
+        return val.quantize(quant, rounding=ROUND_HALF_UP)
     factor = Decimal(10) ** (-digits)
-    return float((d / factor).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * factor)
+    return (val / factor).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * factor
 
 
-def _to_number(val: Any) -> float:
+def _to_decimal(val: Any) -> Decimal:
     if val is None or val == "":
-        return 0.0
+        return Decimal("0")
+    if isinstance(val, Decimal):
+        return val
     if isinstance(val, (int, float)):
-        return float(val)
-    return float(str(val).replace(",", ""))
+        return Decimal(str(val))
+    return Decimal(str(val).replace(",", ""))
 
 
 def _resolve_other_docx(
