@@ -20,9 +20,9 @@ EXPECTED_ROSTER: tuple[str, ...] = (
     "罗焕恒",
     "黄山",
     "黄盈斌",
-    "陈益山",
+    "陈益铖",
     "植秀坚",
-    "肖晟晟",
+    "肖晟昱",
 )
 
 # 难度加权系数：工程计算与 CAD 制图技术门槛略高于常规文字撰写与统稿校核
@@ -113,7 +113,7 @@ DELIVERABLE_MAPPING: list[dict[str, str]] = [
         "name": "《从化区城郊街黄场坑治理工程初步设计图册》",
         "requirement": "必含工程地理位置图、工程总体平面布置图、横断面设计图（200～400m 间隔 9～12 断面），附纵断面/大样/施工平面图",
         "lead": "黄盈斌 / 黄山 / 罗焕恒",
-        "contributors": "冯宇浩（地理位置图）、植秀坚（施工平面图）、陈益山（稳定简图）",
+        "contributors": "冯宇浩（地理位置图）、植秀坚（施工平面图）、陈益铖（稳定简图）",
     },
     {
         "id": "成果 3",
@@ -126,7 +126,7 @@ DELIVERABLE_MAPPING: list[dict[str, str]] = [
         "id": "成果 4",
         "name": "《工程设计概算书》（指导书标“非必须”，列为加分附件）",
         "requirement": "对接黄场坑实测工程量与指导书给定单价/省编规费率，核编建安、临时、独立与专项投资概算表",
-        "lead": "肖晟晟",
+        "lead": "肖晟昱",
         "contributors": "黄盈斌（工程量接口）、冯宇浩（总投资口径校核）",
     },
 ]
@@ -159,7 +159,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
         chapters="第1章 综合说明、第4章 工程任务和规模、第12章 结论与建议；全组报告统稿与格式终审",
         calculations="工程特性表全口径复核；防洪标准与过流改善降幅汇总校验；全组核心参数口径一致性核验",
         drawings_tables="《工程地理位置图》（奥维地图）、工程特性表、6周进度甘特图、答辩总汇报 PPT 框架",
-        reviewer_of="全组报告格式与核心口径（重点终审肖晟晟投资口径与植秀坚施工综合说明）",
+        reviewer_of="全组报告格式与核心口径（重点终审肖晟昱投资口径与植秀坚施工综合说明）",
         reviewed_by="植秀坚",
         hours_writing=23,
         hours_calculation=6,
@@ -175,7 +175,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
         chapters="第2章 水文（洪水/糙率/起推水位/桥涵壅水/水面线）、第3章 工程地质（地层/堤基分类/料场）",
         calculations="核验指导书水文表3~表7及 0+700 村庄段防洪高程复核；提炼地勘表3-13岩土力学参数与 B/C 类堤基分区表",
         drawings_tables="《工程总体平面布置图》（基于 1:500 现状 DWG 标注桩号、护岸分区、4座排水涵及桥3）、归槽/漫滩水面线对比图",
-        reviewer_of="陈益山（稳定计算岩土参数取值）、黄山（总布置桩号连续性）",
+        reviewer_of="陈益铖（稳定计算岩土参数取值）、黄山（总布置桩号连续性）",
         reviewed_by="黄山",
         hours_writing=21,
         hours_calculation=10,
@@ -192,7 +192,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
         calculations="24 个桩号清淤纵坡与河底高程校核；4.507 km 护岸左右岸分段统计；冲刷深度与护脚埋深计算（省指南附录 C）",
         drawings_tables="《河道清淤纵断面设计图》、《典型护岸结构大样图》（双层格宾 1.5×0.8+1×1+草皮、仿木桩、埋石砼）、桥涵构造示意图",
         reviewer_of="黄盈斌（横断面结构尺寸）、罗焕恒（总平面标注一致性）",
-        reviewed_by="陈益山",
+        reviewed_by="陈益铖",
         hours_writing=20,
         hours_calculation=13,
         hours_drawing=21,
@@ -207,7 +207,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
         chapters="第5章 5.7节 主要工程量汇总；附件《黄场坑治理工程量计算表》编制说明",
         calculations="参照 4-工程量计算表.xlsx，基于 CAD 横断面逐断面量测清淤/开挖/回填/草皮，按平均断面法汇总主体、4涵、1桥及临时工程量",
         drawings_tables="《黄场坑治理工程横断面设计图》（基于测量 DWG，按 200～300m 间隔绘 9～12 个典型控制断面）、《黄场坑治理工程量计算表.xlsx》",
-        reviewer_of="肖晟晟（概算工程量引用准确性）",
+        reviewer_of="肖晟昱（概算工程量引用准确性）",
         reviewed_by="黄山",
         hours_writing=11,
         hours_calculation=18,
@@ -217,7 +217,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
     ),
     MemberAssignment(
         seq=5,
-        name="陈益山",
+        name="陈益铖",
         student_id="________",
         role="岸坡稳定分析与结构安全计算负责人",
         chapters="第5章 岸坡稳定与结构安全计算专题节（规范依据、计算工况、公式推导、稳定结论与加固建议）",
@@ -240,7 +240,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
         calculations="枯水期施工导流与土袋围堰尺寸估算；土石方开挖/回填/5km 弃土平衡计算；施工工期与高峰强度排程",
         drawings_tables="《施工总平面布置图》（CAD，营造区/临时便道/料场弃渣方向/导流分段）、《施工总进度横道图》、土石方平衡表",
         reviewer_of="冯宇浩（综合说明施工章节）、黄盈斌（临时工程量合理性）",
-        reviewed_by="肖晟晟",
+        reviewed_by="肖晟昱",
         hours_writing=23,
         hours_calculation=8,
         hours_drawing=19,
@@ -249,7 +249,7 @@ MEMBERS: tuple[MemberAssignment, ...] = (
     ),
     MemberAssignment(
         seq=7,
-        name="肖晟晟",
+        name="肖晟昱",
         student_id="________",
         role="投资概算、环保水保与附属专题负责人",
         chapters="第7章 环境保护、第8章 水土保持、第9章 征地占地/劳动安全/节能简述、第11章 投资概算",
@@ -301,7 +301,7 @@ SCHEDULE_TASKS: list[dict[str, Any]] = [
     {
         "phase": "阶段二：稳定验算",
         "task": "坡式/墙式护岸抗滑抗倾及堤基渗透稳定公式计算书",
-        "owner": "陈益山",
+        "owner": "陈益铖",
         "start_week": 2,
         "end_week": 4,
         "color": "#C96A3B",
@@ -317,7 +317,7 @@ SCHEDULE_TASKS: list[dict[str, Any]] = [
     {
         "phase": "阶段三：造价环保",
         "task": "工程投资概算核编、环保水保及占地/安卫/节能章节撰写",
-        "owner": "肖晟晟",
+        "owner": "肖晟昱",
         "start_week": 4,
         "end_week": 5,
         "color": "#3E7B6D",
@@ -362,7 +362,7 @@ MILESTONES: list[dict[str, Any]] = [
 HANDOFF_INTERFACES: list[dict[str, str]] = [
     {
         "from_member": "罗焕恒",
-        "to_member": "陈益山",
+        "to_member": "陈益铖",
         "artifact": "地勘表 3-13 岩土参数表、B/C 类堤基分段及归槽/漫滩设计水位",
         "deadline": "第 1 周末",
         "check_point": "参数单位、c/φ/K 值与地勘原文逐项核对",
@@ -375,7 +375,7 @@ HANDOFF_INTERFACES: list[dict[str, str]] = [
         "check_point": "典型大样几何尺寸与横断面叠加线一致",
     },
     {
-        "from_member": "陈益山",
+        "from_member": "陈益铖",
         "to_member": "黄山",
         "artifact": "坡式/墙式护岸稳定安全系数与基础换填/反滤复核结论",
         "deadline": "第 3 周末",
@@ -383,14 +383,14 @@ HANDOFF_INTERFACES: list[dict[str, str]] = [
     },
     {
         "from_member": "黄盈斌",
-        "to_member": "植秀坚 / 肖晟晟",
+        "to_member": "植秀坚 / 肖晟昱",
         "artifact": "冻结版《黄场坑治理工程量计算表.xlsx》（清淤、土方、护岸、桥涵、临时）",
         "deadline": "第 4 周中",
-        "check_point": "供植秀坚做土石方平衡，供肖晟晟套算概算投资",
+        "check_point": "供植秀坚做土石方平衡，供肖晟昱套算概算投资",
     },
     {
         "from_member": "植秀坚",
-        "to_member": "肖晟晟",
+        "to_member": "肖晟昱",
         "artifact": "临时工程量（围堰/便道/营造区）、施工临时占地与弃渣场方案",
         "deadline": "第 4 周末",
         "check_point": "确保第四部分临时工程（63.27 万）与水保/占地章节闭合",
@@ -421,7 +421,7 @@ DISCREPANCY_NOTES: list[dict[str, str]] = [
         "topic": "造价编规版本差异",
         "detail": "指导书第一部分“编制依据”列有水总[2014]429号与部颁[2002]定额；附件 5 投资概算实际执行广东省粤水建管【2017】37 号《省编规》及 2017 省定额。",
         "convention": "投资概算计算统一执行指导书附件 5 的广东省 2017 编规、费率与给定基础单价（总投资参考 838.19 万元）。",
-        "owner": "肖晟晟",
+        "owner": "肖晟昱",
     },
     {
         "topic": "工程量参考表项目名差异",
@@ -473,7 +473,7 @@ RISK_MEASURES: list[dict[str, str]] = [
     {
         "risk": "岸坡稳定验算不满足安全系数引发返工",
         "impact": "中",
-        "mitigation": "陈益山第 2 周优先试算最不利断面（高差大、②-1细砂厚段），若不满足立即联动黄山调整坡比（1:1 改 1:1.5）或加深护脚换填。",
+        "mitigation": "陈益铖第 2 周优先试算最不利断面（高差大、②-1细砂厚段），若不满足立即联动黄山调整坡比（1:1 改 1:1.5）或加深护脚换填。",
     },
     {
         "risk": "全组 7 人文稿格式混乱、字数不达标或口径打架",
@@ -500,9 +500,9 @@ MEMBER_PLAIN_INTROS: dict[str, str] = {
     "罗焕恒": "管水文和地勘“打底数据”加画总平面图：把指导书里的水文表、地勘参数表整理成大家直接能用的表格，再在 1:500 现状图上画出整条河怎么治。",
     "黄山": "管“怎么治河”的核心设计方案：定清淤坡度、选护岸做法（重点是双层格宾+草皮）、算冲刷深度，把纵断面和结构大样图画出来给下游照着画横断面。",
     "黄盈斌": "管最硬核的横断面 CAD 图和算工程量：在实测断面图上隔 200～300 米画 9～12 个设计横断面，量出面积填进 Excel 算出全河要挖多少土、用多少格宾和草皮。",
-    "陈益山": "管岸坡安不安全的“硬核公式验算”：拿地勘土层参数套规范公式，算清楚护坡滑不滑、挡墙倒不倒、地基渗不渗水，出完整 Excel 计算书和受力简图。",
+    "陈益铖": "管岸坡安不安全的“硬核公式验算”：拿地勘土层参数套规范公式，算清楚护坡滑不滑、挡墙倒不倒、地基渗不渗水，出完整 Excel 计算书和受力简图。",
     "植秀坚": "管“工地怎么干活”和建成后怎么管：写施工方案、算围堰和弃土平衡、画施工总平面图和进度横道图，顺便写工程管理和防汛抢险章节。",
-    "肖晟晟": "管“花多少钱”和环保水保：拿黄盈斌的工程量套指导书单价算出 838.19 万总概算表，再把环保、水保、征地、安全节能这些专题章节写齐。",
+    "肖晟昱": "管“花多少钱”和环保水保：拿黄盈斌的工程量套指导书单价算出 838.19 万总概算表，再把环保、水保、征地、安全节能这些专题章节写齐。",
 }
 
 FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
@@ -564,7 +564,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".xlsx",
         filename="黄场坑水文水面线核验与地勘岩土参数表.xlsx",
         plain_desc="把指导书表 3～表 7 水文/水位数据和地勘表 3-13（素填土、细砂、粉质黏土、残积土的 c/φ/承载力/渗透系数）整理成干净表格，直接供下游算稳定。",
-        downstream="陈益山（稳定计算）、黄山（工程布置）",
+        downstream="陈益铖（稳定计算）、黄山（工程布置）",
         due_week=1,
         due_label="第 1 周末",
     ),
@@ -605,7 +605,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".xlsx",
         filename="黄场坑清淤高程护岸分段及冲刷深度计算表.xlsx",
         plain_desc="核对 24 个桩号的现状/设计河底高程与清淤深度、统计左右岸 4.507km 护岸分段表，并按广东设计指南附录 C 算出河床冲刷深度和护脚埋深。",
-        downstream="黄盈斌（画横断面）、陈益山（复核安全）",
+        downstream="黄盈斌（画横断面）、陈益铖（复核安全）",
         due_week=2,
         due_label="第 2 周中",
     ),
@@ -625,7 +625,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".dwg + .pdf",
         filename="04_黄场坑典型护岸结构及桥涵构造大样图.dwg",
         plain_desc="画清楚双层格宾垫（底层 1.5×0.8m、上层 1×1m）+ 1:1/1:1.5 草皮护坡、仿木桩、埋石砼挡墙标准断面大样，以及重建机耕桥（净宽 4m×净空 2m）和排水涵构造示意，导出 PDF。",
-        downstream="黄盈斌套画横断面 + 陈益山建稳定简图 + 收入图册",
+        downstream="黄盈斌套画横断面 + 陈益铖建稳定简图 + 收入图册",
         due_week=3,
         due_label="第 3 周末",
     ),
@@ -656,7 +656,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".xlsx",
         filename="黄场坑治理工程量计算表.xlsx",
         plain_desc="照着 4-工程量计算表.xlsx 的格式新建黄场坑真实版（千万别直接用模板里龙潭河的数据！），把 CAD 横断面量出的面积填进去，用平均断面法自动算出清淤、土方、格宾、草皮、4 涵、1 桥和临时工程量。",
-        downstream="植秀坚（土石方平衡）、肖晟晟（套概算）、作报告附件",
+        downstream="植秀坚（土石方平衡）、肖晟昱（套概算）、作报告附件",
         due_week=4,
         due_label="第 4 周中",
     ),
@@ -670,9 +670,9 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_week=5,
         due_label="第 5 周初",
     ),
-    # 5. 陈益山
+    # 5. 陈益铖
     FileDeliverable(
-        owner="陈益山",
+        owner="陈益铖",
         category="Excel表格 (.xlsx)",
         file_ext=".xlsx",
         filename="黄场坑岸坡稳定与结构安全计算书.xlsx",
@@ -682,7 +682,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_label="第 3 周末",
     ),
     FileDeliverable(
-        owner="陈益山",
+        owner="陈益铖",
         category="CAD图纸 (.dwg)",
         file_ext=".dwg + .png",
         filename="06_岸坡与挡墙稳定受力及滑弧计算简图.dwg",
@@ -692,7 +692,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_label="第 4 周初",
     ),
     FileDeliverable(
-        owner="陈益山",
+        owner="陈益铖",
         category="Word文档 (.docx)",
         file_ext=".docx",
         filename="第5章岸坡稳定分析与结构安全计算专题.docx",
@@ -708,7 +708,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".xlsx",
         filename="黄场坑施工土石方平衡与总进度横道图.xlsx",
         plain_desc="结合黄盈斌的开挖/清淤/回填量，算清楚挖出来的土多少能回填、多少按 5km 外运弃土，同时画出分月/分旬施工总进度横道图（导出图片插 Word）。",
-        downstream="肖晟晟（核对临时工程与水保弃渣）+ 插第 6 章",
+        downstream="肖晟昱（核对临时工程与水保弃渣）+ 插第 6 章",
         due_week=4,
         due_label="第 4 周末",
     ),
@@ -718,7 +718,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         file_ext=".dwg + .pdf",
         filename="07_黄场坑施工总平面布置图.dwg",
         plain_desc="在现状地形图上标出施工营造区、临时施工便道、枯水期土袋围堰分段、西南侧土料场与 5km 弃土外运方向，导出 A3 PDF 放进图册。",
-        downstream="收入初设图册 + 肖晟晟核对临时占地",
+        downstream="收入初设图册 + 肖晟昱核对临时占地",
         due_week=5,
         due_label="第 5 周初",
     ),
@@ -732,9 +732,9 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_week=5,
         due_label="第 5 周末",
     ),
-    # 7. 肖晟晟
+    # 7. 肖晟昱
     FileDeliverable(
-        owner="肖晟晟",
+        owner="肖晟昱",
         category="Excel表格 (.xlsx)",
         file_ext=".xlsx",
         filename="黄场坑工程总概算及分部概算表.xlsx",
@@ -744,7 +744,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_label="第 5 周初",
     ),
     FileDeliverable(
-        owner="肖晟晟",
+        owner="肖晟昱",
         category="Word文档 (.docx)",
         file_ext=".docx",
         filename="第7章环保_第8章水保_第9章占地安卫节能_第11章投资概算.docx",
@@ -754,7 +754,7 @@ FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
         due_label="第 5 周末",
     ),
     FileDeliverable(
-        owner="肖晟晟",
+        owner="肖晟昱",
         category="Word文档 (.docx)",
         file_ext=".docx + .pdf",
         filename="从化区城郊街黄场坑治理工程设计概算书（选做附件）.docx",

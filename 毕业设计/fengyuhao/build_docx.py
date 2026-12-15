@@ -127,7 +127,7 @@ except ImportError:
     )
 
 
-# 第 5 章允许由黄山、黄盈斌、陈益山三份分节文档按序合流
+# 第 5 章允许由黄山、黄盈斌、陈益铖三份分节文档按序合流
 _CH5_SPLIT_FILENAMES: tuple[str, ...] = (
     TEAM_INTERFACES[1].dropin_docx_filename,
     TEAM_INTERFACES[2].dropin_docx_filename,
