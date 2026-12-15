@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from pypdf import PdfReader
 
 from generate_report import BASE_DIR, generate_report
@@ -62,10 +63,12 @@ def test_generate_pdf_end_to_end(tmp_path: Path):
         assert text.strip(), f"第 {idx} 页提取文本为空，疑似空白溢出页"
 
     full_text = "\n".join(page_texts)
+    # Typst cjk-latin-spacing 与封面字距会在 pypdf 文本提取中插入视觉空格，校验内容前去空白归一化
+    compact_text = re.sub(r"\s+", "", full_text)
 
     # 校验 7 人全员名单与核心工程信息完整
     for name in EXPECTED_ROSTER:
-        assert name in full_text, f"PDF 缺失成员姓名：{name}"
+        assert name in compact_text, f"PDF 缺失成员姓名：{name}"
 
     required_tokens = (
         "广东水利电力职业技术学院",
@@ -82,7 +85,7 @@ def test_generate_pdf_end_to_end(tmp_path: Path):
         "签字",
     )
     for token in required_tokens:
-        assert token in full_text, f"PDF 缺失关键内容：{token}"
+        assert token in compact_text, f"PDF 缺失关键内容：{token}"
 
     # 校验无乱码占位符或模板泄漏
     forbidden_tokens = ("\ufffd", "sys.inputs", "TODO", "TBD", "None")
@@ -106,9 +109,11 @@ def test_archived_pdf_if_present(tmp_path: Path):
     fresh_reader = PdfReader(str(fresh_pdf))
 
     assert len(archived_reader.pages) == len(fresh_reader.pages)
-    archived_text = "\n".join(p.extract_text() or "" for p in archived_reader.pages)
+    archived_compact = re.sub(
+        r"\s+", "", "\n".join(p.extract_text() or "" for p in archived_reader.pages)
+    )
     for name in EXPECTED_ROSTER:
-        assert name in archived_text
+        assert name in archived_compact
 
 
 def _collect_pdf_base_fonts(reader: PdfReader) -> set[str]:

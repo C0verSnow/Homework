@@ -303,7 +303,7 @@
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
   #table(
-    columns: (0.75cm, 1.35cm, 2.35cm, 3.45cm, 3.15cm, 2.35cm, 1.26cm),
+    columns: (0.95cm, 1.35cm, 2.35cm, 3.25cm, 3.15cm, 2.35cm, 1.26cm),
     inset: (x: 4pt, y: 4.5pt),
     align: (center + horizon, center + horizon, left + horizon, left + horizon, left + horizon, left + horizon, center + horizon),
     fill: (x, y) => if y == 0 { navy } else if calc.odd(y) { white } else { tint-bg },
@@ -855,6 +855,7 @@
 // ============================================================
 // 第八章 团队分工责任确认与指导教师意见
 // ============================================================
+#pagebreak(weak: true)
 = 团队分工责任确认与指导教师意见
 
 == 小组成员责任承诺与签字确认
@@ -865,7 +866,7 @@
 #block(width: 100%, breakable: false)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.55em)
   #table(
-    columns: (0.8cm, 1.5cm, 2.3cm, 4.36cm, 1.4cm, 2.3cm, 2.0cm),
+    columns: (0.95cm, 1.5cm, 2.1cm, 4.11cm, 1.7cm, 2.3cm, 2.0cm),
     inset: (x: 4pt, y: 7pt),
     align: (center + horizon, center + horizon, center + horizon, left + horizon, center + horizon, center + horizon, center + horizon),
     fill: (x, y) => if y == 0 { navy } else if calc.odd(y) { white } else { tint-bg },
