@@ -1,4 +1,4 @@
-name: Budget CI
+name: Homework CI
 
 on:
   push:
@@ -8,8 +8,60 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-and-export:
+  graduation-report:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 毕业设计
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CJK fonts and PDF QA tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk poppler-utils
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install typst pypdf pytest
+
+      - name: Run unit & PDF integration tests
+        run: python -m pytest -v
+
+      - name: Generate graduation division report PDF and deliverables checklist MD
+        run: python generate_report.py --output output/分工责任报告.pdf --md-output output/各人员产出文件清单.md
+
+      - name: Verify PDF metadata, embedded CJK fonts, MD output, and render PNG previews
+        run: |
+          test -s output/各人员产出文件清单.md
+          pdfinfo output/分工责任报告.pdf
+          pdffonts output/分工责任报告.pdf
+          pdffonts output/分工责任报告.pdf | grep -E "Noto(Serif|Sans)CJK"
+          mkdir -p output/preview
+          pdftoppm -png -r 150 output/分工责任报告.pdf output/preview/page
+          ls -lh output/分工责任报告.pdf output/各人员产出文件清单.md output/preview/page-*.png
+
+      - name: Upload PDF, MD checklist, and page previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: graduation-division-report
+          path: |
+            毕业设计/output/分工责任报告.pdf
+            毕业设计/output/各人员产出文件清单.md
+            毕业设计/output/preview/
+
+  legacy-budget-ago:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ago
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,14 +76,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install openpyxl python-docx pytest
 
-      - name: Run unit & integration tests
+      - name: Run legacy budget tests
         run: python -m pytest -v
 
-      - name: Export xlsx and docx deliverables
+      - name: Export legacy budget deliverables
         run: python export_reports.py
 
-      - name: Upload generated reports
+      - name: Upload legacy budget reports
         uses: actions/upload-artifact@v4
         with:
-          name: budget-reports
-          path: output/
+          name: budget-reports-ago
+          path: ago/output/
