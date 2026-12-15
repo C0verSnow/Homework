@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from pypdf import PdfReader
 
-from generate_report import BASE_DIR, generate_report
+from generate_report import BASE_DIR, generate_deliverables_md, generate_report
 from report_data import EXPECTED_ROSTER, build_validated_payload
 
 
@@ -27,6 +27,7 @@ def test_payload_roster_and_coverage():
     assert len(payload["deliverables"]) == 4
     assert len(payload["discrepancy_notes"]) >= 4
     assert len(payload["handoff_interfaces"]) >= 5
+    assert len(payload["file_deliverables"]) >= 21
 
 
 def test_workload_balance_fairness():
@@ -114,6 +115,36 @@ def test_archived_pdf_if_present(tmp_path: Path):
     )
     for name in EXPECTED_ROSTER:
         assert name in archived_compact
+
+
+def test_generate_deliverables_md_end_to_end(tmp_path: Path):
+    out_md = tmp_path / "各人员产出文件清单.md"
+    generated = generate_deliverables_md(out_md)
+
+    assert generated == out_md.resolve()
+    assert out_md.exists()
+    content = out_md.read_text(encoding="utf-8")
+    assert len(content) > 2_000
+
+    for name in EXPECTED_ROSTER:
+        assert name in content, f"Markdown 清单缺失成员姓名：{name}"
+
+    for ext in (".docx", ".xlsx", ".dwg", ".pdf", ".pptx", ".png"):
+        assert ext in content, f"Markdown 清单缺失关键文件后缀：{ext}"
+
+    for heading in (
+        "先说大前提",
+        "逐人详细文件清单",
+        "按文件类型汇总",
+        "文件交接时间轴",
+        "每人必交个人打包清单",
+        "10000",
+    ):
+        assert heading in content, f"Markdown 清单缺失关键章节/内容：{heading}"
+
+    archived_md = BASE_DIR / "各人员产出文件清单.md"
+    if archived_md.exists():
+        assert archived_md.read_text(encoding="utf-8") == content
 
 
 def _collect_pdf_base_fonts(reader: PdfReader) -> set[str]:

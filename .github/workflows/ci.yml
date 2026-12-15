@@ -35,24 +35,26 @@ jobs:
       - name: Run unit & PDF integration tests
         run: python -m pytest -v
 
-      - name: Generate graduation division report PDF
-        run: python generate_report.py --output output/分工责任报告.pdf
+      - name: Generate graduation division report PDF and deliverables checklist MD
+        run: python generate_report.py --output output/分工责任报告.pdf --md-output output/各人员产出文件清单.md
 
-      - name: Verify PDF metadata, embedded CJK fonts, and render PNG previews
+      - name: Verify PDF metadata, embedded CJK fonts, MD output, and render PNG previews
         run: |
+          test -s output/各人员产出文件清单.md
           pdfinfo output/分工责任报告.pdf
           pdffonts output/分工责任报告.pdf
           pdffonts output/分工责任报告.pdf | grep -E "Noto(Serif|Sans)CJK"
           mkdir -p output/preview
           pdftoppm -png -r 150 output/分工责任报告.pdf output/preview/page
-          ls -lh output/preview/page-*.png
+          ls -lh output/分工责任报告.pdf output/各人员产出文件清单.md output/preview/page-*.png
 
-      - name: Upload PDF and page previews
+      - name: Upload PDF, MD checklist, and page previews
         uses: actions/upload-artifact@v4
         with:
           name: graduation-division-report
           path: |
             毕业设计/output/分工责任报告.pdf
+            毕业设计/output/各人员产出文件清单.md
             毕业设计/output/preview/
 
   legacy-budget-ago:

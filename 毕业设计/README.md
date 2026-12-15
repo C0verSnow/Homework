@@ -1,6 +1,9 @@
 # 24水工4班毕业设计分工责任报告（黄场坑治理工程）
 
-基于目录 `毕业设计指导书-24水工4班-2026.11.21/` 原始资料（《1-毕业设计指导书-24水工4班-2026.11.21.doc》、地勘与测量报告、工程量参考模板、学院排版格式规范及三村参考案例），使用 **Python + Typst** 自动生成 7 人均衡分工的正式 PDF 成果 [`毕业设计/分工责任报告.pdf`](分工责任报告.pdf)。
+基于目录 `毕业设计指导书-24水工4班-2026.11.21/` 原始资料（《1-毕业设计指导书-24水工4班-2026.11.21.doc》、地勘与测量报告、工程量参考模板、学院排版格式规范及三村参考案例），使用 **Python + Typst** 从同一份单一数据源自动生成：
+
+1. 正式排版版 [`毕业设计/分工责任报告.pdf`](分工责任报告.pdf)
+2. 面向组内直接照单执行的大白话版 [`毕业设计/各人员产出文件清单.md`](各人员产出文件清单.md)（逐人写明 `.docx`、`.xlsx`、`.dwg` CAD 图、`.pdf`、`.pptx` 等具体文件、用途与交接周次）
 
 ## 7 人分工与工作量均衡概览
 
@@ -24,15 +27,16 @@
 ├── README.md                  # 本文档
 ├── report_data.py             # 单一数据源、入口一次性校验与工作量均衡统计
 ├── report_template.typ        # Typst 中文工程报告模板（含矢量堆叠柱状图与 6 周甘特图）
-├── generate_report.py         # 主入口脚本：加载校验数据并调用 typst-py 编译 PDF
+├── generate_report.py         # 主入口脚本：加载校验数据并同步编译 PDF 与大白话文件清单 MD
 ├── tests/
-│   └── test_report.py         # 真实端到端测试（数据均衡断言 + pypdf 文本/字体/页数校验）
-└── 分工责任报告.pdf            # 远端 CI 编译并逐页视觉核验后归档的最终 PDF
+│   └── test_report.py         # 真实端到端测试（数据均衡断言 + pypdf 校验 + MD 清单校验）
+├── 分工责任报告.pdf            # 远端 CI 编译并逐页视觉核验后归档的最终 PDF
+└── 各人员产出文件清单.md        # 远端 CI 同步生成并归档的大白话版逐人产出文件清单
 ```
 
 ## 使用方式与远端 CI 流程
 
-- 生成报告命令（在 `毕业设计/` 目录下执行）：`python generate_report.py --output output/分工责任报告.pdf`
+- 生成报告命令（在 `毕业设计/` 目录下执行）：`python generate_report.py --output output/分工责任报告.pdf --md-output output/各人员产出文件清单.md`
 - 推送或提交 PR 后，GitHub Actions（`.github/workflows/ci.yml`）并行执行：
   1. `graduation-report`：安装 `fonts-noto-cjk` 与 `poppler-utils`，运行 `python -m pytest -v`、编译 PDF、核验 Noto CJK 字体嵌入并渲染 150 DPI 逐页 PNG 预览图，上传产物 `graduation-division-report`；
   2. `legacy-budget-ago`：保留 `ago/` 目录既有造价实训回归测试与导出流程。

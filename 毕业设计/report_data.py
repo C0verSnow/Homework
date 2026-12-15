@@ -483,6 +483,304 @@ RISK_MEASURES: list[dict[str, str]] = [
 ]
 
 
+@dataclass(frozen=True)
+class FileDeliverable:
+    owner: str
+    category: str
+    file_ext: str
+    filename: str
+    plain_desc: str
+    downstream: str
+    due_week: int
+    due_label: str
+
+
+MEMBER_PLAIN_INTROS: dict[str, str] = {
+    "冯宇浩": "当项目组长兼“大总管”：画地理位置图、写开头和结尾的大章节，最后把大家的东西攒一起按学院格式统稿排版，顺便做答辩 PPT 框架。",
+    "罗焕恒": "管水文和地勘“打底数据”加画总平面图：把指导书里的水文表、地勘参数表整理成大家直接能用的表格，再在 1:500 现状图上画出整条河怎么治。",
+    "黄山": "管“怎么治河”的核心设计方案：定清淤坡度、选护岸做法（重点是双层格宾+草皮）、算冲刷深度，把纵断面和结构大样图画出来给下游照着画横断面。",
+    "黄盈斌": "管最硬核的横断面 CAD 图和算工程量：在实测断面图上隔 200～300 米画 9～12 个设计横断面，量出面积填进 Excel 算出全河要挖多少土、用多少格宾和草皮。",
+    "陈益山": "管岸坡安不安全的“硬核公式验算”：拿地勘土层参数套规范公式，算清楚护坡滑不滑、挡墙倒不倒、地基渗不渗水，出完整 Excel 计算书和受力简图。",
+    "植秀坚": "管“工地怎么干活”和建成后怎么管：写施工方案、算围堰和弃土平衡、画施工总平面图和进度横道图，顺便写工程管理和防汛抢险章节。",
+    "肖晟晟": "管“花多少钱”和环保水保：拿黄盈斌的工程量套指导书单价算出 838.19 万总概算表，再把环保、水保、征地、安全节能这些专题章节写齐。",
+}
+
+FILE_DELIVERABLES: tuple[FileDeliverable, ...] = (
+    # 1. 冯宇浩
+    FileDeliverable(
+        owner="冯宇浩",
+        category="汇报演示/地图图件",
+        file_ext=".png / .jpg",
+        filename="01_黄场坑治理工程地理位置图.png",
+        plain_desc="用奥维地图截高清图并标出从化城郊街、黄场坑起终点（HCK0+000～HCK2+313）、白岗水汇入口、比例尺和指北针，既塞进报告也放进图册。",
+        downstream="全组共享（放进设计报告与图册第 1 张）",
+        due_week=2,
+        due_label="第 2 周末",
+    ),
+    FileDeliverable(
+        owner="冯宇浩",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑工程特性汇总表及6周进度甘特图.xlsx",
+        plain_desc="把全组统一口径（河长 2.313km、护岸 4.507km、4 座排水涵、1 座机耕桥、总投资 838.19 万等）和 6 周排期做成一个基准表，防止各章数据打架。",
+        downstream="全组 7 人对照核数",
+        due_week=1,
+        due_label="第 1 周末",
+    ),
+    FileDeliverable(
+        owner="冯宇浩",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第1章综合说明_第4章工程任务规模_第12章结论建议.docx",
+        plain_desc="写清楚为什么治黄场坑、保护多少人/多少农田、为什么是 Ⅴ 等 5 级工程和 0+700 村庄段 5 年一遇防洪标准，最后汇总全报告结论。",
+        downstream="自己统稿用 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周末",
+    ),
+    FileDeliverable(
+        owner="冯宇浩",
+        category="Word文档 (.docx)",
+        file_ext=".docx + .pdf",
+        filename="从化区城郊街黄场坑治理工程初步设计报告_小组统稿排版终版.docx",
+        plain_desc="把 7 个人主责章节合拢成完整底稿，按学院排版规范统一页边距、字体、目录、页眉页码和图表编号，并导出 PDF 方便打印检查。",
+        downstream="全组参照完成个人版 + 交校外专家辅导",
+        due_week=6,
+        due_label="第 6 周中",
+    ),
+    FileDeliverable(
+        owner="冯宇浩",
+        category="汇报演示/地图图件",
+        file_ext=".pptx",
+        filename="黄场坑治理工程毕业设计答辩汇报.pptx",
+        plain_desc="把工程概况、设计方案、稳定计算、工程量、施工布置和概算做成答辩 PPT 总框架，每人往里补自己负责的那几页。",
+        downstream="全组 7 人答辩预演与正式答辩",
+        due_week=6,
+        due_label="第 6 周末",
+    ),
+    # 2. 罗焕恒
+    FileDeliverable(
+        owner="罗焕恒",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑水文水面线核验与地勘岩土参数表.xlsx",
+        plain_desc="把指导书表 3～表 7 水文/水位数据和地勘表 3-13（素填土、细砂、粉质黏土、残积土的 c/φ/承载力/渗透系数）整理成干净表格，直接供下游算稳定。",
+        downstream="陈益山（稳定计算）、黄山（工程布置）",
+        due_week=1,
+        due_label="第 1 周末",
+    ),
+    FileDeliverable(
+        owner="罗焕恒",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .pdf",
+        filename="02_黄场坑治理工程总体平面布置图.dwg",
+        plain_desc="在实测 1:500 现状地形图 DWG 上画清治理起终点、左右岸 4.507km 护岸分段颜色/图例、4 座排水涵和重建机耕桥（桥 3）位置，同时导出一份 A3 PDF。",
+        downstream="黄山校核桩号 + 收入初设图册",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="罗焕恒",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx + .png",
+        filename="黄场坑归槽与漫滩水面线对比图.xlsx",
+        plain_desc="用 Excel 或 CAD 画出治理前后归槽、漫滩水面线及河底高程对比折线图，高清导出 PNG 插进第 2 章正文。",
+        downstream="插入第 2 章水文与第 4 章防洪效果分析",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="罗焕恒",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第2章水文_第3章工程地质.docx",
+        plain_desc="把水文洪峰流量（P=20% 26.0m³/s）、糙率、桥梁壅水、水面线降幅，以及地勘 6 个钻孔、B/C 类堤基评价、清淤土分级和料场距离写成完整两章。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    # 3. 黄山
+    FileDeliverable(
+        owner="黄山",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑清淤高程护岸分段及冲刷深度计算表.xlsx",
+        plain_desc="核对 24 个桩号的现状/设计河底高程与清淤深度、统计左右岸 4.507km 护岸分段表，并按广东设计指南附录 C 算出河床冲刷深度和护脚埋深。",
+        downstream="黄盈斌（画横断面）、陈益山（复核安全）",
+        due_week=2,
+        due_label="第 2 周中",
+    ),
+    FileDeliverable(
+        owner="黄山",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .pdf",
+        filename="03_黄场坑河道清淤纵断面设计图.dwg",
+        plain_desc="沿 HCK0+000～HCK2+313 画出实测河底线、设计清淤河底线、设计洪水位线及沿线桥涵位置，导出 A3 PDF 放进图册。",
+        downstream="黄盈斌对照标高 + 收入初设图册",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="黄山",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .pdf",
+        filename="04_黄场坑典型护岸结构及桥涵构造大样图.dwg",
+        plain_desc="画清楚双层格宾垫（底层 1.5×0.8m、上层 1×1m）+ 1:1/1:1.5 草皮护坡、仿木桩、埋石砼挡墙标准断面大样，以及重建机耕桥（净宽 4m×净空 2m）和排水涵构造示意，导出 PDF。",
+        downstream="黄盈斌套画横断面 + 陈益山建稳定简图 + 收入图册",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="黄山",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第5章工程布置及建筑物_5.1至5.6节.docx",
+        plain_desc="写清楚工程总体布置、全河段清淤方案、几种护岸方案优缺点比选、双层格宾细部参数，以及 4 座排水涵和 1 座机耕桥的重建设计说明。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    # 4. 黄盈斌
+    FileDeliverable(
+        owner="黄盈斌",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .pdf",
+        filename="05_黄场坑治理工程横断面设计图（9至12个控制断面）.dwg",
+        plain_desc="打开测量报告里的断面图 DWG，沿 2.313km 每隔 200～300 米挑 9～12 个控制断面，把清淤线、双层格宾护脚和 1:1/1:1.5 护坡画上去，标注高程坡比并导出 A3 PDF 图册。",
+        downstream="自己量测算量 + 黄山校核尺寸 + 收入初设图册",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="黄盈斌",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑治理工程量计算表.xlsx",
+        plain_desc="照着 4-工程量计算表.xlsx 的格式新建黄场坑真实版（千万别直接用模板里龙潭河的数据！），把 CAD 横断面量出的面积填进去，用平均断面法自动算出清淤、土方、格宾、草皮、4 涵、1 桥和临时工程量。",
+        downstream="植秀坚（土石方平衡）、肖晟晟（套概算）、作报告附件",
+        due_week=4,
+        due_label="第 4 周中",
+    ),
+    FileDeliverable(
+        owner="黄盈斌",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第5章5.7节主要工程量汇总及计算说明.docx",
+        plain_desc="写清楚断面选取原则、平均断面法怎么算量，并把主体建筑、穿河建筑物和临时工程的主要工程量汇总表放进 Word。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    # 5. 陈益山
+    FileDeliverable(
+        owner="陈益山",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑岸坡稳定与结构安全计算书.xlsx",
+        plain_desc="套 GB 50286 和广东指南附录 D 公式，建三个计算表：①双层格宾+草皮坡式护岸抗滑稳定；②右岸埋石砼挡墙抗滑/抗倾/承载力；③细砂管涌和黏土流土渗流比降验算，保留完整公式过程。",
+        downstream="黄山复核断面安全 + 写进第 5 章专题",
+        due_week=3,
+        due_label="第 3 周末",
+    ),
+    FileDeliverable(
+        owner="陈益山",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .png",
+        filename="06_岸坡与挡墙稳定受力及滑弧计算简图.dwg",
+        plain_desc="用 CAD 画 2～3 张清晰的受力分析与圆弧滑动面简图（标注水位、土层分界、水压力、土压力和滑弧圆心），导出高清 PNG 插进正文。",
+        downstream="插入第 5 章稳定专题 + 收入报告附图",
+        due_week=4,
+        due_label="第 4 周初",
+    ),
+    FileDeliverable(
+        owner="陈益山",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第5章岸坡稳定分析与结构安全计算专题.docx",
+        plain_desc="把规范公式、各工况条件、地勘表 3-13 取值依据、每步计算结果表和安全系数判定结论写成完整图文专题（指导书明确要求必须用公式，不能只给结论）。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    # 6. 植秀坚
+    FileDeliverable(
+        owner="植秀坚",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑施工土石方平衡与总进度横道图.xlsx",
+        plain_desc="结合黄盈斌的开挖/清淤/回填量，算清楚挖出来的土多少能回填、多少按 5km 外运弃土，同时画出分月/分旬施工总进度横道图（导出图片插 Word）。",
+        downstream="肖晟晟（核对临时工程与水保弃渣）+ 插第 6 章",
+        due_week=4,
+        due_label="第 4 周末",
+    ),
+    FileDeliverable(
+        owner="植秀坚",
+        category="CAD图纸 (.dwg)",
+        file_ext=".dwg + .pdf",
+        filename="07_黄场坑施工总平面布置图.dwg",
+        plain_desc="在现状地形图上标出施工营造区、临时施工便道、枯水期土袋围堰分段、西南侧土料场与 5km 弃土外运方向，导出 A3 PDF 放进图册。",
+        downstream="收入初设图册 + 肖晟晟核对临时占地",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    FileDeliverable(
+        owner="植秀坚",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第6章施工组织设计_第10章工程管理设计.docx",
+        plain_desc="写清楚枯水期导流围堰、清淤/开挖/双层格宾绑扎/草皮铺设/桥涵施工方法、施工交通与总布置，以及建成后的管理机构、保护范围和防汛抢险物料方案。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周末",
+    ),
+    # 7. 肖晟晟
+    FileDeliverable(
+        owner="肖晟晟",
+        category="Excel表格 (.xlsx)",
+        file_ext=".xlsx",
+        filename="黄场坑工程总概算及分部概算表.xlsx",
+        plain_desc="对接黄盈斌的工程量和指导书附件 5 的广东省 2017 编规费率与单价，带公式算出建筑 554.89 万、临时 63.27 万、独立费 75.87 万、预备费 34.70 万、专项 109.47 万（总投资 838.19 万）。",
+        downstream="冯宇浩核对总口径 + 放入第 11 章及附件",
+        due_week=5,
+        due_label="第 5 周初",
+    ),
+    FileDeliverable(
+        owner="肖晟晟",
+        category="Word文档 (.docx)",
+        file_ext=".docx",
+        filename="第7章环保_第8章水保_第9章占地安卫节能_第11章投资概算.docx",
+        plain_desc="写清楚施工期废水/扬尘/噪声/弃渣环保措施、5.30 万水土保持防治方案、104.17 万占地及劳动安全节能要点，以及完整投资概算编制说明与表格。",
+        downstream="交冯宇浩统稿 + 全组共享参考",
+        due_week=5,
+        due_label="第 5 周末",
+    ),
+    FileDeliverable(
+        owner="肖晟晟",
+        category="Word文档 (.docx)",
+        file_ext=".docx + .pdf",
+        filename="从化区城郊街黄场坑治理工程设计概算书（选做附件）.docx",
+        plain_desc="把概算编制依据、人工/材料/风水电基础单价、费率表和总概算/分部概算表整理成独立附件（指导书标非必须，但做完属于大加分项）。",
+        downstream="作为整组加分附件一并提交",
+        due_week=5,
+        due_label="第 5 周末",
+    ),
+)
+
+PERSONAL_SUBMISSION_PACK: tuple[dict[str, str], ...] = (
+    {
+        "filename": "学号_姓名_从化区城郊街黄场坑治理工程初步设计报告.docx（+ 导出 .pdf）",
+        "desc": "每人必须单交一份！正文不少于 10000 字，严格按学院排版规范排好扉页、成绩评语页、摘要、目录、正文、参考文献、致谢和附录；自己主责的章写深写透，别的章基于小组共享成果用自己的话概括，千万别整段复制队友文字。",
+    },
+    {
+        "filename": "学号_姓名_从化区城郊街黄场坑治理工程初步设计图册.pdf（+ 个人主责 .dwg 原稿）",
+        "desc": "至少包含地理位置图、总体平面布置图、横断面设计图（可合订全组定稿图册并注明本人制图/校核贡献），自己画的 CAD 原文件 .dwg 同步留底备查。",
+    },
+    {
+        "filename": "学号_姓名_工程量计算表.xlsx（及个人主责计算书 .xlsx）",
+        "desc": "附上小组定稿的《黄场坑治理工程量计算表.xlsx》作为报告附件；如果你负责稳定计算、冲刷计算、土石方平衡或概算，把自己的 Excel 计算表也一并放进个人文件夹。",
+    },
+)
+
+
 def build_validated_payload() -> dict[str, Any]:
     """入口一次性校验全部基础数据并计算 7 人工作量均衡指标。"""
     _validate_roster_and_schedule()
@@ -523,6 +821,9 @@ def build_validated_payload() -> dict[str, Any]:
         "formatting_checklist": FORMATTING_CHECKLIST,
         "dual_track_rules": DUAL_TRACK_RULES,
         "risk_measures": RISK_MEASURES,
+        "member_plain_intros": MEMBER_PLAIN_INTROS,
+        "file_deliverables": [asdict(f) for f in FILE_DELIVERABLES],
+        "personal_submission_pack": list(PERSONAL_SUBMISSION_PACK),
     }
 
 
@@ -555,6 +856,20 @@ def _validate_roster_and_schedule() -> None:
     for ms in MILESTONES:
         if not (1 <= ms["week"] <= total_weeks):
             raise ValueError(f"里程碑周次越界：{ms['code']} ({ms['week']})")
+
+    deliverable_counts = {name: 0 for name in EXPECTED_ROSTER}
+    for fd in FILE_DELIVERABLES:
+        if fd.owner not in name_set:
+            raise ValueError(f"产出文件负责人不在名单内：{fd.owner} ({fd.filename})")
+        if not (1 <= fd.due_week <= total_weeks):
+            raise ValueError(f"产出文件截止周次越界：{fd.filename} ({fd.due_week})")
+        deliverable_counts[fd.owner] += 1
+
+    for name, cnt in deliverable_counts.items():
+        if cnt < 3:
+            raise ValueError(f"{name} 的产出文件数过少（{cnt}），应至少 3 项")
+    if set(MEMBER_PLAIN_INTROS.keys()) != name_set:
+        raise ValueError("MEMBER_PLAIN_INTROS 未与 7 人名单完全一致")
 
 
 def _compute_workload_summary(member_rows: list[dict[str, Any]]) -> dict[str, Any]:

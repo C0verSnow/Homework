@@ -214,11 +214,13 @@
   text(font: font-serif, size: 10pt, fill: ink)[#it]
 }
 
+#block(width: 100%, below: 12pt)[
+  #set par(first-line-indent: 0pt, justify: false)
+  #align(center, text(font: font-sans, size: 15pt, weight: "bold", fill: navy)[目　　录])
+]
+
 #outline(
-  title: align(center, block(below: 12pt)[
-    #set par(first-line-indent: 0pt)
-    #text(font: font-sans, size: 15pt, weight: "bold", fill: navy)[目　　录]
-  ]),
+  title: none,
   indent: 1.6em,
   depth: 2,
 )
