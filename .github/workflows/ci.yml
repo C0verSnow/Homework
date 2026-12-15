@@ -87,3 +87,179 @@ jobs:
         with:
           name: budget-reports-ago
           path: ago/output/
+
+  fengyuhao-deliverables:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 毕业设计/fengyuhao
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install LibreOffice, CJK fonts, and PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-cjk \
+            fonts-noto-core \
+            fonts-liberation \
+            fonts-crosextra-carlito \
+            fonts-crosextra-caladea \
+            fontconfig \
+            libreoffice-writer \
+            libreoffice-calc \
+            libreoffice-impress \
+            poppler-utils
+
+      - name: Configure fontconfig CJK aliases and verify font matching
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.config/fontconfig
+          cat <<'EOF' > ~/.config/fontconfig/fonts.conf
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <alias>
+              <family>SimSun</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>宋体</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>NSimSun</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>新宋体</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>FangSong</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>仿宋</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>KaiTi</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>楷体</family>
+              <prefer><family>Noto Serif CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>SimHei</family>
+              <prefer><family>Noto Sans CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>黑体</family>
+              <prefer><family>Noto Sans CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>Microsoft YaHei</family>
+              <prefer><family>Noto Sans CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>微软雅黑</family>
+              <prefer><family>Noto Sans CJK SC</family></prefer>
+            </alias>
+            <alias>
+              <family>Times New Roman</family>
+              <prefer>
+                <family>Liberation Serif</family>
+                <family>Caladea</family>
+              </prefer>
+            </alias>
+            <alias>
+              <family>Arial</family>
+              <prefer>
+                <family>Liberation Sans</family>
+                <family>Carlito</family>
+              </prefer>
+            </alias>
+            <match target="font">
+              <edit mode="assign" name="antialias"><bool>true</bool></edit>
+              <edit mode="assign" name="hinting"><bool>true</bool></edit>
+              <edit mode="assign" name="hintstyle"><const>hintslight</const></edit>
+            </match>
+          </fontconfig>
+          EOF
+          fc-cache -fv
+          fc-match "SimSun" | tee /dev/stderr | grep -qiE "Noto ?Serif ?CJK"
+          fc-match "宋体" | tee /dev/stderr | grep -qiE "Noto ?Serif ?CJK"
+          fc-match "SimHei" | tee /dev/stderr | grep -qiE "Noto ?Sans ?CJK"
+          fc-match "黑体" | tee /dev/stderr | grep -qiE "Noto ?Sans ?CJK"
+          fc-match "Times New Roman"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate all native Office deliverables and 300 DPI figures
+        run: python3 generate_all.py
+
+      - name: Convert DOCX, PPTX, and XLSX deliverables to PDF via headless LibreOffice
+        run: |
+          set -euo pipefail
+          mkdir -p output/pdf
+          idx=0
+          for src in output/*.docx output/*.pptx output/*.xlsx; do
+            idx=$((idx + 1))
+            lo_profile="/tmp/lo_profile_${idx}"
+            rm -rf "${lo_profile}"
+            soffice \
+              -env:UserInstallation="file://${lo_profile}" \
+              --headless --nologo --nodefault --nofirststartwizard --norestore \
+              --convert-to pdf \
+              --outdir output/pdf \
+              "${src}"
+            rm -rf "${lo_profile}"
+          done
+          ls -lh output/pdf/*.pdf
+
+      - name: Verify embedded CJK fonts and render 150 DPI visual QA previews
+        run: |
+          set -euo pipefail
+          mkdir -p output/previews
+          for pdf in output/pdf/*.pdf; do
+            echo "=== pdffonts: ${pdf} ==="
+            pdffonts "${pdf}"
+            pdffonts "${pdf}" | grep -qiE "Noto(Serif|Sans)CJK"
+            stem="$(basename "${pdf}" .pdf)"
+            preview_dir="output/previews/${stem}"
+            mkdir -p "${preview_dir}"
+            pages="$(pdfinfo "${pdf}" | awk '/^Pages:/ {print $2}')"
+            if [ "${pages}" -le 24 ]; then
+              pdftoppm -png -r 150 "${pdf}" "${preview_dir}/page"
+            else
+              mid=$((pages / 2))
+              mid_end=$((mid + 5))
+              tail_start=$((pages - 5))
+              pdftoppm -png -r 150 -f 1 -l 8 "${pdf}" "${preview_dir}/head"
+              pdftoppm -png -r 150 -f "${mid}" -l "${mid_end}" "${pdf}" "${preview_dir}/mid"
+              pdftoppm -png -r 150 -f "${tail_start}" -l "${pages}" "${pdf}" "${preview_dir}/tail"
+            fi
+          done
+          find output/previews -name "*.png" | sort | head -n 60
+
+      - name: Run end-to-end and PDF verification tests
+        env:
+          FENGYUHAO_PDF_DIR: output/pdf
+        run: python -m pytest -v tests/test_fengyuhao.py
+
+      - name: Upload fengyuhao deliverables, PDFs, and previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: fengyuhao-deliverables
+          path: 毕业设计/fengyuhao/output/
