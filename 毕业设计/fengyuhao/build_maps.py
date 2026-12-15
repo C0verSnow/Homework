@@ -274,7 +274,7 @@ def _draw_location_map(output_path: Path, basemap_path: Path | None) -> None:
         width_ratios=[1.72, 1.0],
         left=0.065,
         right=0.975,
-        top=0.905,
+        top=0.872,
         bottom=0.065,
         wspace=0.055,
     )
@@ -293,7 +293,7 @@ def _draw_location_map(output_path: Path, basemap_path: Path | None) -> None:
     # 主图顶标题与外图框
     fig.text(
         0.52,
-        0.955,
+        0.962,
         f"{PROJECT_META['project_name']}地理位置图",
         ha="center",
         va="center",
@@ -303,7 +303,7 @@ def _draw_location_map(output_path: Path, basemap_path: Path | None) -> None:
     )
     fig.text(
         0.52,
-        0.924,
+        0.930,
         (
             f"治理范围：HCK0+000～HCK2+313（全长 {PROJECT_META['governed_length_km']:.3f} km）  |  "
             f"承泄河道：{PROJECT_META['receiving_river']}  |  "
@@ -961,18 +961,18 @@ def _draw_waterline_chart(output_path: Path) -> None:
         gridspec_kw={"height_ratios": [1.38, 1.0], "hspace": 0.14},
         facecolor="white",
     )
-    fig.subplots_adjust(left=0.075, right=0.965, top=0.905, bottom=0.09)
+    fig.subplots_adjust(left=0.075, right=0.965, top=0.865, bottom=0.09)
 
     fig.suptitle(
         f"{PROJECT_META['project_name']}治理前后水面线及水位降幅对比图",
         fontsize=15.5,
         fontweight="bold",
         color=PALETTE["navy"],
-        y=0.962,
+        y=0.966,
     )
     fig.text(
         0.52,
-        0.924,
+        0.928,
         (
             f"设计洪水采{PROJECT_META['flood_method_adopted']}  |  "
             f"河道综合糙率：{HYDROLOGY_DATA['roughness_before']:.3f} → {HYDROLOGY_DATA['roughness_after']:.3f}  |  "
@@ -1167,7 +1167,7 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
         width_ratios=[1.08, 1.05],
         left=0.105,
         right=0.975,
-        top=0.865,
+        top=0.822,
         bottom=0.105,
         wspace=0.26,
     )
@@ -1187,11 +1187,11 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
         fontsize=15.5,
         fontweight="bold",
         color=PALETTE["navy"],
-        y=0.955,
+        y=0.958,
     )
     fig.text(
         0.54,
-        0.905,
+        0.910,
         (
             f"工程总投资：{grand_total:.2f} 万元（广东2017省编规）  |  "
             f"护岸总长：{rev_stats['total_m']:.0f} m（左岸 {rev_stats['left_m']:.0f} m + 右岸 {rev_stats['right_m']:.0f} m）"

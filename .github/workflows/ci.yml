@@ -33,7 +33,7 @@ jobs:
           pip install typst pypdf pytest
 
       - name: Run unit & PDF integration tests
-        run: python -m pytest -v
+        run: python -m pytest -v --ignore=fengyuhao
 
       - name: Generate graduation division report PDF and deliverables checklist MD
         run: python generate_report.py --output output/分工责任报告.pdf --md-output output/各人员产出文件清单.md

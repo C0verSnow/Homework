@@ -682,7 +682,7 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
             min_widths[col_idx] = 10.5
         max_widths[col_idx] = 18.0 if col_idx in (7, 11) else 16.0
     _autofit_sheet(ws, min_widths=min_widths, max_widths=max_widths, base_row_h=19.5, line_h=14.5)
-    _configure_landscape_print(ws, title_rows="1:1")
+    _configure_landscape_print(ws, title_rows=None)
 
 
 def _build_revetment_budget_sheet(wb: Workbook) -> None:
@@ -959,7 +959,7 @@ def _build_revetment_budget_sheet(wb: Workbook) -> None:
         min_widths={1: 10.0, 2: 12.0, 3: 32.0, 4: 15.0, 5: 15.0, 6: 15.0, 7: 16.0, 8: 22.0, 9: 38.0},
         max_widths={1: 12.0, 2: 14.0, 3: 40.0, 4: 17.0, 5: 17.0, 6: 17.0, 7: 18.0, 8: 28.0, 9: 46.0},
     )
-    _configure_landscape_print(ws, title_rows="1:1")
+    _configure_landscape_print(ws, title_rows=None)
 
 
 def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
@@ -1117,7 +1117,7 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         min_widths={1: 11.0, 2: 18.0, 3: 24.0, 4: 24.0, 5: 34.0, 6: 34.0, 7: 13.0, 8: 15.0, 9: 32.0},
         max_widths={1: 13.0, 2: 22.0, 3: 28.0, 4: 28.0, 5: 40.0, 6: 40.0, 7: 15.0, 8: 18.0, 9: 38.0},
     )
-    _configure_landscape_print(ws, title_rows="1:4")
+    _configure_landscape_print(ws, title_rows="1:2")
 
 
 def _style_cell(
@@ -1279,7 +1279,7 @@ def _autofit_sheet(
         ws.row_dimensions[row_idx].height = round(max(base_row_h, max_lines * effective_line_h + 6.0), 1)
 
 
-def _configure_landscape_print(ws: Worksheet, *, title_rows: str = "1:1") -> None:
+def _configure_landscape_print(ws: Worksheet, *, title_rows: str | None = "1:1") -> None:
     """配置 A4 横向适应单页宽打印；openpyxl 必须同时开启 fitToPage 才生效。"""
     ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
@@ -1287,7 +1287,8 @@ def _configure_landscape_print(ws: Worksheet, *, title_rows: str = "1:1") -> Non
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
     ws.print_options.horizontalCentered = True
-    ws.print_title_rows = title_rows
+    if title_rows:
+        ws.print_title_rows = title_rows
     ws.page_margins = PageMargins(left=0.4, right=0.4, top=0.5, bottom=0.5, header=0.2, footer=0.2)
     ws.views.sheetView[0].showGridLines = True
 

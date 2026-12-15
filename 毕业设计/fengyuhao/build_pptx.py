@@ -202,10 +202,10 @@ def _slide_02_outline_and_team(slide) -> None:
         [STUDENT_INFO.name, "组长 / 统筹与统稿", "第1、4、12章 + 特性表/区位图/PPT", "植秀坚"],
     ]
     for iface in TEAM_INTERFACES:
-        rows.append([iface.member_name, iface.role[:12], iface.chapters[:18], iface.reviewer])
+        rows.append([iface.member_name, iface.role, iface.chapters, iface.reviewer])
     _add_styled_table(
         slide, MARGIN_X + left_w + gap, CONTENT_TOP, right_w, 5.55,
-        headers, rows, col_widths=[1.05, 2.05, 3.55, 1.03], font_pt=10.5,
+        headers, rows, col_widths=[0.95, 2.25, 3.58, 0.90], font_pt=9.5,
     )
 
 
@@ -423,11 +423,11 @@ def _slide_09_geology_params(slide) -> None:
             phi_str,
             f"{layer.permeability_cm_s:.2e}",
             layer.bearing_capacity_kpa,
-            f"{layer.seepage_type}；{layer.note[:14]}",
+            f"{layer.seepage_type}；{layer.note}",
         ])
     _add_styled_table(
         slide, MARGIN_X, CONTENT_TOP + 0.88, CONTENT_W, 3.25,
-        headers, rows, col_widths=[0.75, 1.35, 1.00, 0.90, 0.85, 1.50, 1.45, 4.43], font_pt=10.0,
+        headers, rows, col_widths=[0.75, 1.35, 0.95, 0.85, 0.80, 1.45, 1.40, 4.68], font_pt=9.5,
     )
 
     # 底部3段堤基分类卡片
@@ -689,29 +689,29 @@ def _slide_18_discrepancy_ledger(slide) -> None:
     _add_header(slide, "09 质量管控", "原始资料 7 处跨文件差异核查与全组统一口径台账")
     headers = ["#", "差异主题", "原始资料冲突点", "本项目统一执行口径", "责任人"]
     rows = [
-        [str(d.seq), d.topic, d.source_conflict[:44], d.unified_convention[:46], d.owner]
+        [str(d.seq), d.topic, d.source_conflict, d.unified_convention, d.owner]
         for d in DISCREPANCIES
     ]
     _add_styled_table(
         slide, MARGIN_X, CONTENT_TOP, CONTENT_W, 5.55,
-        headers, rows, col_widths=[0.45, 1.95, 4.10, 4.38, 1.35], font_pt=9.5,
+        headers, rows, col_widths=[0.42, 1.85, 4.30, 4.46, 1.20], font_pt=8.5,
     )
 
 
 def _slide_19_schedule_and_qa(slide) -> None:
     _add_header(slide, "09 协同统稿", "6 周 7 人协同进度计划与学院规范排版质控")
     gap = 0.28
-    left_w = 7.35
+    left_w = 7.55
     right_w = CONTENT_W - left_w - gap
 
     headers = ["周次", "阶段任务", "主责人", "核心里程碑"]
     rows = [
-        [f"W{t.start_week}–W{t.end_week}", t.task[:20], t.owner[:10], t.milestone[:16]]
+        [f"W{t.start_week}–W{t.end_week}", t.task, t.owner, t.milestone]
         for t in GANTT_SCHEDULE
     ]
     _add_styled_table(
         slide, MARGIN_X, CONTENT_TOP, left_w, 5.55,
-        headers, rows, col_widths=[0.85, 3.15, 1.35, 2.00], font_pt=9.5,
+        headers, rows, col_widths=[0.78, 3.42, 1.35, 2.00], font_pt=8.5,
     )
 
     rx = MARGIN_X + left_w + gap

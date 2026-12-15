@@ -201,7 +201,7 @@ def _build_core_chapters_docx(target_path: Path, figure_dir: Path) -> None:
         college=STUDENT_INFO.college,
         graduation_year=STUDENT_INFO.graduation_year,
         doc_kind="毕业设计小组共享核心章节",
-        title=f"{PROJECT_META['report_title']}\n（第1、4、12章 主责定稿）",
+        title=f"{PROJECT_META['project_name']}\n初步设计报告（第1、4、12章）",
         subtitle="第1章 综合说明 · 第4章 工程任务和规模 · 第12章 结论与建议",
         info_rows=(
             ("专业班级：", f"{STUDENT_INFO.class_name}（{STUDENT_INFO.major}）"),
@@ -263,7 +263,7 @@ def _build_full_report_docx(
         college=STUDENT_INFO.college,
         graduation_year=STUDENT_INFO.graduation_year,
         doc_kind="毕业设计说明书",
-        title=PROJECT_META["report_title"],
+        title=f"{PROJECT_META['project_name']}\n初步设计报告",
         subtitle=subtitle,
         info_rows=cover_info,
         footer_date=PROJECT_META["report_date"],

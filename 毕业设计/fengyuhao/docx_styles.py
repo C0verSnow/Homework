@@ -563,7 +563,7 @@ def add_cover_page(
     tbl = doc.add_table(rows=len(info_rows), cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    widths = [4.0, 7.6]
+    widths = [3.8, 9.2]
     _configure_table_layout_and_grid(tbl, widths)
     _clear_all_table_borders(tbl)
     for r_idx, (label, val) in enumerate(info_rows):
@@ -613,7 +613,7 @@ def add_grading_page(
     tbl = doc.add_table(rows=6, cols=4)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    widths = [3.2, 4.13, 3.2, 4.13]
+    widths = [2.8, 5.26, 2.8, 3.80]
     _configure_table_layout_and_grid(tbl, widths)
     _apply_box_borders(tbl, sz="6", color="000000")
 
