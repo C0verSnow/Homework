@@ -71,17 +71,21 @@
 #set heading(numbering: zh-numbering)
 
 #show heading.where(level: 1): it => {
-  v(10pt, weak: true)
-  block(
-    width: 100%,
-    sticky: true,
-    below: 10pt,
-    stroke: (bottom: 1.2pt + navy),
-    inset: (bottom: 5pt),
-  )[
-    #set par(first-line-indent: 0pt, justify: false)
-    #text(font: font-sans, size: 14pt, weight: "bold", fill: navy)[#it]
-  ]
+  if it.numbering == none {
+    it
+  } else {
+    v(10pt, weak: true)
+    block(
+      width: 100%,
+      sticky: true,
+      below: 10pt,
+      stroke: (bottom: 1.2pt + navy),
+      inset: (bottom: 5pt),
+    )[
+      #set par(first-line-indent: 0pt, justify: false)
+      #text(font: font-sans, size: 14pt, weight: "bold", fill: navy)[#it]
+    ]
+  }
 }
 
 #show heading.where(level: 2): it => {
@@ -179,7 +183,7 @@
         [#text(font: font-serif, size: 11.5pt)[第 1 周～第 #meta.total_weeks 周（合计 #summary.total_hours 标准工时，人均 #summary.mean_hours 工时）]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[指导教师：]],
-        [#text(font: font-serif, size: 11.5pt)[#meta.advisor_display]],
+        [#text(font: font-serif, size: 11.5pt)[　]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[编制日期：]],
         [#text(font: font-serif, size: 11.5pt)[#meta.report_date]],
@@ -302,6 +306,7 @@
 #table-caption("表 2-1  24水工4班毕业设计 7 人核心分工与交叉互审总表")
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
+  #set table.cell(breakable: false)
   #table(
     columns: (0.95cm, 1.35cm, 2.35cm, 3.25cm, 3.15cm, 2.35cm, 1.26cm),
     inset: (x: 4pt, y: 4.5pt),
@@ -393,7 +398,7 @@
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
   #table(
-    columns: (1.45cm, 1.35cm, 1.35cm, 1.55cm, 1.45cm, 1.4cm, 1.45cm, 1.45cm, 1.55cm, 1.66cm),
+    columns: (1.65cm, 1.3cm, 1.3cm, 1.5cm, 1.4cm, 1.35cm, 1.45cm, 1.45cm, 1.55cm, 1.71cm),
     inset: (x: 3.5pt, y: 4.5pt),
     align: (center + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon),
     fill: (x, y) => if y == 0 { navy } else if y == data.members.len() + 1 { callout-bg } else if calc.odd(y) { white } else { tint-bg },
@@ -462,7 +467,7 @@
     #align(center)[
       #text(font: font-sans, size: 8pt, fill: muted)[#card.at(0)]
       #v(2pt)
-      #text(font: font-sans, size: 11pt, weight: "bold", fill: navy)[#card.at(1)]
+      #text(font: font-sans, size: 9.8pt, weight: "bold", fill: navy)[#card.at(1)]
       #v(1pt)
       #text(size: 7.5pt, fill: steel)[#card.at(2)]
     ]
@@ -573,6 +578,7 @@
 // ============================================================
 // 第四章 成员个人详细职责与验收标准
 // ============================================================
+#pagebreak(weak: true)
 = 成员个人详细职责与验收标准
 
 为确保每名成员拿表即可直接开工，本章逐人明确主责报告章节、核心工程计算、CAD 图件/表格交付物、交叉互审关系及阶段验收标准。
@@ -584,22 +590,23 @@
     stroke: 0.7pt + border-gray,
     radius: 4pt,
     clip: true,
-    below: 8pt,
+    below: 7pt,
   )[
-    #set par(first-line-indent: 0pt, justify: false, leading: 0.58em)
+    #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
     // 卡片顶栏
-    #block(width: 100%, fill: navy, inset: (x: 9pt, y: 5.5pt))[
+    #block(width: 100%, fill: navy, inset: (x: 8pt, y: 5pt))[
       #grid(
         columns: (1fr, auto),
+        column-gutter: 8pt,
         align: (left + horizon, right + horizon),
-        text(font: font-sans, size: 9.8pt, weight: "bold", fill: white)[成员 #m.seq：#m.name　|　#m.role],
-        text(font: font-sans, size: 8.5pt, fill: rgb("#D8E6F5"))[核定 #m.total_hours h（占比 #m.share_pct%，加权 #m.weighted_score 分）],
+        text(font: font-sans, size: 9pt, weight: "bold", fill: white)[成员 #m.seq：#m.name　|　#m.role],
+        text(font: font-sans, size: 8pt, fill: rgb("#D8E6F5"))[#(m.total_hours)h | #m.share_pct% | 加权 #m.weighted_score 分],
       )
     ]
     // 卡片明细
     #table(
-      columns: (2.35cm, 1fr),
-      inset: (x: 8pt, y: 4.5pt),
+      columns: (2.6cm, 1fr),
+      inset: (x: 7.5pt, y: 4.2pt),
       align: (left + top, left + top),
       fill: (x, y) => if x == 0 { tint-bg } else { white },
       stroke: (x, y) => (
@@ -629,6 +636,7 @@
 // ============================================================
 // 第五章 6 周协同进度计划与专业接口管理
 // ============================================================
+#pagebreak(weak: true)
 = 6 周协同进度计划与专业接口管理
 
 == 6 周协同进度甘特图与阶段里程碑
@@ -670,7 +678,7 @@
   )
 ]
 #figure-caption("图 5-1  黄场坑治理工程毕业设计 6 周协同进度甘特图")
-
+#v(6pt)
 #table-caption("表 5-1  毕业设计四大关键里程碑控制表")
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.58em)
@@ -706,6 +714,7 @@
 #table-caption("表 5-2  跨专业上下游数据与图件交接接口清单")
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
+  #set table.cell(breakable: false)
   #table(
     columns: (1.5cm, 1.85cm, 5.55cm, 1.65cm, 1fr),
     inset: (x: 4.5pt, y: 4.5pt),
@@ -748,7 +757,7 @@
 #block(width: 100%)[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.56em)
   #table(
-    columns: (2.35cm, 5.15cm, 4.95cm, 2.21cm),
+    columns: (2.55cm, 4.95cm, 4.95cm, 2.21cm),
     inset: (x: 4.5pt, y: 5pt),
     align: (left + horizon, left + horizon, left + horizon, center + horizon),
     fill: (x, y) => if y == 0 { navy } else if calc.odd(y) { white } else { warn-bg },
@@ -809,6 +818,7 @@
 // ============================================================
 // 第七章 双轨提交机制、质量控制与排版规范
 // ============================================================
+#pagebreak(weak: true)
 = 双轨提交机制、质量控制与排版规范
 
 == “小组共享 + 个人独立报告”双轨执行细则
