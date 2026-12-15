@@ -31,15 +31,21 @@
 ├── tests/
 │   └── test_report.py         # 真实端到端测试（数据均衡断言 + pypdf 校验 + MD 清单校验）
 ├── 分工责任报告.pdf            # 远端 CI 编译并逐页视觉核验后归档的最终 PDF
-└── 各人员产出文件清单.md        # 远端 CI 同步生成并归档的大白话版逐人产出文件清单
+├── 各人员产出文件清单.md        # 远端 CI 同步生成并归档的大白话版逐人产出文件清单
+└── fengyuhao/                 # 冯宇浩（项目组长）全套毕业设计交付流水线与终版归档（详见 fengyuhao/README.md）
 ```
+
+## 冯宇浩组长全套交付入口（`毕业设计/fengyuhao/`）
+
+独立子目录 [`毕业设计/fengyuhao/`](fengyuhao/README.md) 包含冯宇浩名下全部 5 份小组共享文件、个人独立提交版（≥ 10,000 字）初步设计报告及 2 张 300 DPI 配套统计图的自动生成脚本与 CI 验证归档成品（位于 `fengyuhao/output/`），支持队友定稿 `.docx` 放入 `fengyuhao/chapters/` 一键热插拔合流。
 
 ## 使用方式与远端 CI 流程
 
 - 生成报告命令（在 `毕业设计/` 目录下执行）：`python generate_report.py --output output/分工责任报告.pdf --md-output output/各人员产出文件清单.md`
 - 推送或提交 PR 后，GitHub Actions（`.github/workflows/ci.yml`）并行执行：
-  1. `graduation-report`：安装 `fonts-noto-cjk` 与 `poppler-utils`，运行 `python -m pytest -v`、编译 PDF、核验 Noto CJK 字体嵌入并渲染 150 DPI 逐页 PNG 预览图，上传产物 `graduation-division-report`；
-  2. `legacy-budget-ago`：保留 `ago/` 目录既有造价实训回归测试与导出流程。
+  1. `graduation-report`：安装 `fonts-noto-cjk` 与 `poppler-utils`，运行 `python -m pytest -v --ignore=fengyuhao`、编译 PDF、核验 Noto CJK 字体嵌入并渲染 150 DPI 逐页 PNG 预览图，上传产物 `graduation-division-report`；
+  2. `fengyuhao-deliverables`：在 `毕业设计/fengyuhao` 生成全部原生 Office 文件与 300 DPI 图件，经 Ubuntu 无头 LibreOffice 导出 PDF、核验中文字体嵌入、渲染 150 DPI 预览图并跑通端到端测试；
+  3. `legacy-budget-ago`：保留 `ago/` 目录既有造价实训回归测试与导出流程。
 
 ## 借鉴的开源项目
 
