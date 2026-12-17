@@ -289,7 +289,7 @@ jobs:
             https://github.com/LibreDWG/libredwg/releases/download/0.15/libredwg-0.15.tar.xz
           tar -xf libredwg.tar.xz
           cd libredwg-0.15
-          ./configure --disable-bindings --prefix=/usr/local
+          ./configure CFLAGS="-O0" --disable-bindings --prefix=/usr/local
           make -j"$(nproc)"
           sudo make install
           sudo ldconfig

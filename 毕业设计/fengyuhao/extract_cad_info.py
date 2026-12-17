@@ -89,9 +89,16 @@ def cgcs2000_gk3_to_wgs84(
 
 
 def decode_cad_text(raw: str) -> str:
-    """清理 DXF MTEXT/TEXT 转义码与常见编码残余。"""
+    """清理 DXF MTEXT/TEXT 转义码、恢复 surrogateescape 字节并统一为干净 UTF-8。"""
     if not raw:
         return ""
+    # 若字符串包含 surrogateescape 字节（如 UTF-8/GB18030 混编），先还原原始字节再按 UTF-8 / GB18030 解码
+    if any(0xDC80 <= ord(ch) <= 0xDCFF for ch in raw):
+        raw_bytes = raw.encode("utf-8", errors="surrogateescape")
+        try:
+            raw = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            raw = raw_bytes.decode("gb18030", errors="replace")
     s = plain_text(raw)
     # 处理 \U+XXXX
     s = re.sub(r"\\U\+([0-9A-Fa-f]{4})", lambda m: chr(int(m.group(1), 16)), s)
@@ -104,8 +111,9 @@ def decode_cad_text(raw: str) -> str:
             return m.group(0)
 
     s = re.sub(r"\\M\+[1-5]([0-9A-Fa-f]{4})", _mif_sub, s)
-    # 去除常见 %% 符号与多余空白
     s = s.replace("%%c", "φ").replace("%%C", "φ").replace("%%d", "°").replace("%%p", "±")
+    # 彻底剔除任何残留孤立代理项，保证 UTF-8 落盘绝不报错
+    s = s.encode("utf-8", errors="replace").decode("utf-8", errors="replace")
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -163,7 +171,10 @@ def _extract_poly_pts(ent: Any) -> list[tuple[float, float]]:
 
 
 def analyze_dxf(dxf_path: Path, is_plan: bool) -> dict[str, Any]:
-    doc = ezdxf.readfile(str(dxf_path), encoding="gb18030")
+    try:
+        doc = ezdxf.readfile(str(dxf_path), encoding="utf-8", errors="surrogateescape")
+    except Exception:
+        doc = ezdxf.readfile(str(dxf_path), encoding="gb18030", errors="surrogateescape")
     msp = doc.modelspace()
 
     entity_counts: Counter[str] = Counter()
@@ -404,7 +415,7 @@ def main() -> None:
                 try:
                     fb = fallback_scan_libredwg_json(jpath)
                     (out_dir / f"{tag}_libredwg_scan.json").write_text(
-                        json.dumps(fb, ensure_ascii=False, indent=2), encoding="utf-8"
+                        json.dumps(fb, ensure_ascii=False, indent=2), encoding="utf-8", errors="replace"
                     )
                     summary_lines.append(
                         f"- LibreDWG JSON 扫描：texts={fb['texts_count']}, long_polys={len(fb['long_polylines'])}"
@@ -427,12 +438,12 @@ def main() -> None:
             ]
             result["polylines_meta"] = polys_meta
             (out_dir / f"{tag}_summary.json").write_text(
-                json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+                json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8", errors="replace"
             )
             polys_with_verts = [p for p in polys_full if "wgs84_vertices" in p]
             if polys_with_verts:
                 (out_dir / f"{tag}_polylines_vertices.json").write_text(
-                    json.dumps(polys_with_verts[:15], ensure_ascii=False, indent=2), encoding="utf-8"
+                    json.dumps(polys_with_verts[:15], ensure_ascii=False, indent=2), encoding="utf-8", errors="replace"
                 )
 
             summary_lines.append(f"- 实体统计：`{result['entity_counts']}`")
@@ -468,7 +479,7 @@ def main() -> None:
             for h in station_hits[:40]:
                 summary_lines.append(f"  - `{h['text']}` layer=`{h['layer']}` cgcs=({h.get('cgcs_x')},{h.get('cgcs_y')}) wgs=({h.get('lat')},{h.get('lon')})")
 
-    (out_dir / "summary.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
+    (out_dir / "summary.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8", errors="replace")
     print(f"[OK] Wrote extraction summary to {out_dir / 'summary.md'}")
 
 
