@@ -29,14 +29,19 @@ if str(ROOT_DIR) not in sys.path:
 from build_docx import build_all_docx
 from generate_all import generate_all
 from project_data import (
+    DREDGING_TABLE_1,
     FORMATTING_SPEC,
+    GEOLOGY_DATA,
+    HYDROLOGY_DATA,
     OUTPUT_FILES,
+    PROJECT_META,
     STUDENT_INFO,
     TEAM_INTERFACES,
     validate_project_data,
 )
 
 EXCEL_ERROR_TOKENS = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "Err:")
+FORBIDDEN_TOKENS = ("2026届", "0.2～0.5", "0.2~0.5", "唯一取值依据", "陈益山", "肖晟晟")
 EXPECTED_EXCEL_SHEETS = (
     "工程特性汇总表",
     "6周协同进度甘特图",
@@ -57,7 +62,10 @@ def test_validate_project_data_summary() -> None:
     stats = validate_project_data()
     assert stats["student_id"] == "2413100114"
     assert stats["student_name"] == "冯宇浩"
-    assert stats["station_count"] == 24
+    assert stats["graduation_year"] == "2027届"
+    assert stats["advisor_name"] == "黄亚梅"
+    assert stats["station_count"] == 13
+    assert stats["waterline_ref_station_count"] == 24
     assert stats["revetment_stats"]["left_m"] == pytest.approx(2279.0)
     assert stats["revetment_stats"]["right_m"] == pytest.approx(2228.0)
     assert stats["revetment_stats"]["total_m"] == pytest.approx(4507.0)
@@ -71,8 +79,38 @@ def test_validate_project_data_summary() -> None:
     assert stats["budget_stats"]["grand_total_wan"] == pytest.approx(838.19)
     assert stats["borehole_count"] == 6
     assert stats["control_point_count"] == 5
-    assert stats["discrepancy_count"] == 7
+    assert stats["centerline_vertex_count"] == 376
+    assert abs(stats["centerline_arc_length_m"] - 2313.06) < 2.0
+    assert stats["discrepancy_count"] == 9
     assert stats["reference_count"] == 18
+
+
+def test_new_dredging_scheme_and_geology_contract() -> None:
+    assert PROJECT_META["governed_length_km"] == pytest.approx(2.313)
+    assert GEOLOGY_DATA["total_drilling_m"] == pytest.approx(142.50)
+
+    assert len(DREDGING_TABLE_1) == 13
+    assert DREDGING_TABLE_1[0].design_bed_m == pytest.approx(39.86)
+    assert DREDGING_TABLE_1[-1].design_bed_m == pytest.approx(46.17)
+    for idx, row in enumerate(DREDGING_TABLE_1, start=1):
+        assert 0.85 - 1e-6 <= row.dredging_depth_m <= 1.25 + 1e-6, f"清疏深度越界：{row.station}={row.dredging_depth_m}"
+        if 1 < idx < len(DREDGING_TABLE_1):
+            assert int(round(row.chainage_m)) % 10 == 0, f"中间桩号非10的整数倍：{row.station}"
+            assert "." not in row.station, f"中间桩号含小数：{row.station}"
+
+    ws_sum = HYDROLOGY_DATA["waterline_summary"]
+    assert ws_sum["channel_p20_max_drop_m"] == pytest.approx(1.25)
+    assert ws_sum["channel_p10_max_drop_m"] == pytest.approx(1.38)
+
+    zk5 = next(b for b in GEOLOGY_DATA["boreholes_table_1_2"] if b.code == "ZK5")
+    assert zk5.spt_count is None, f"ZK5 标贯次数应为空白（None），实际：{zk5.spt_count}"
+
+    fine_sand = next(sl for sl in GEOLOGY_DATA["soil_layers_table_3_13"] if sl.layer_code == "②-1")
+    assert fine_sand.friction_coeff == pytest.approx(0.45)
+    assert "0.40" in fine_sand.special_friction_note
+
+    luo = next(r for r in TEAM_INTERFACES if r.member_name == "罗焕恒")
+    assert luo.student_id == "2413070331"
 
 
 def test_excel_deliverable(generated_outputs: tuple[Path, dict[str, Path]]) -> None:
@@ -85,21 +123,50 @@ def test_excel_deliverable(generated_outputs: tuple[Path, dict[str, Path]]) -> N
     assert tuple(wb.sheetnames) == EXPECTED_EXCEL_SHEETS
 
     formulas: list[str] = []
+    all_text_parts: list[str] = []
     for ws in wb.worksheets:
         assert ws.sheet_properties.pageSetUpPr.fitToPage is True, f"{ws.title} 未启用 fitToPage"
         assert ws.page_setup.fitToWidth == 1, f"{ws.title} fitToWidth 应为 1"
         for row in ws.iter_rows(values_only=True):
             for val in row:
-                if not isinstance(val, str):
+                if val is None:
                     continue
-                if val.startswith("="):
-                    formulas.append(val.upper())
-                for err in EXCEL_ERROR_TOKENS:
-                    assert err not in val, f"{ws.title} 存在非法错误字样 {err}: {val}"
+                text_val = str(val)
+                all_text_parts.append(text_val)
+                if isinstance(val, str):
+                    if val.startswith("="):
+                        formulas.append(val.upper())
+                    for err in EXCEL_ERROR_TOKENS:
+                        assert err not in val, f"{ws.title} 存在非法错误字样 {err}: {val}"
 
     assert any("SUM(" in f for f in formulas), "Excel 缺少真实 =SUM(...) 公式"
     assert any("AVERAGE(" in f for f in formulas), "Excel 缺少真实 =AVERAGE(...) 公式"
     assert any("MAX(" in f for f in formulas), "Excel 缺少真实 =MAX(...) 公式"
+    assert any("MIN(" in f for f in formulas), "Excel 缺少真实 =MIN(...) 公式"
+    assert any("MOD(" in f for f in formulas), "Excel 缺少中间桩号 10 倍数 =MOD(...) 核验公式"
+
+    # Sheet 3 解耦校验：包含 13 断面新方案子表 A 与 24 断面原水面线子表 B
+    ws_hydro = wb["清淤与水面线核验表"]
+    hydro_text = "\n".join(str(v) for row in ws_hydro.iter_rows(values_only=True) for v in row if v is not None)
+    for token in ("子表A", "子表B", "暂定分段纵坡方案", "39.86", "46.17", "40.71", "1.25", "1.38"):
+        assert token in hydro_text, f"Sheet 3 缺少关键核验内容：{token}"
+
+    # Sheet 5 校验：ZK5 标贯单元格必须为空白（None），且包含全部 6 名队友同步配合事项
+    ws_disc = wb["跨文件差异与接口台账"]
+    zk5_found = False
+    for row in ws_disc.iter_rows(values_only=True):
+        if len(row) >= 7 and row[1] == "ZK5":
+            zk5_found = True
+            assert row[6] is None, f"Sheet 5 中 ZK5 标贯单元格应为空白，实际：{row[6]!r}"
+    assert zk5_found, "Sheet 5 未找到 ZK5 钻孔核验行"
+
+    xlsx_text = "\n".join(all_text_parts)
+    _assert_required_new_tokens(xlsx_text, "Excel 工作簿", require_luo_id=True)
+    for base_kw in ("2.313", "4507", "26.0", "31.5", "142.50", "838.19"):
+        assert base_kw in re.sub(r"\s+", "", xlsx_text), f"Excel 缺少保留基础数据：{base_kw}"
+    for rec in TEAM_INTERFACES:
+        assert rec.sync_action_item in xlsx_text, f"Excel 缺少队友 {rec.member_name} 的同步配合事项"
+    _assert_no_forbidden_content(xlsx_text, "Excel 工作簿")
 
 
 def test_png_figures(generated_outputs: tuple[Path, dict[str, Path]]) -> None:
@@ -151,9 +218,35 @@ def test_docx_formatting_and_content(generated_outputs: tuple[Path, dict[str, Pa
     for ch_no in range(1, 13):
         assert re.search(rf"第{ch_no}章", compact_text), f"个人版报告缺少第 {ch_no} 章"
 
-    # 核心工程口径命中校验
-    for kw in ("2413100114", "冯宇浩", "推理公式法", "漫滩水面线", "4507", "838.19", "白岗水", "26.0", "31.5", "43.24"):
+    # 核心工程口径命中校验（含保留基础数据与新方案必填字段）
+    for kw in (
+        "2413100114",
+        "冯宇浩",
+        "推理公式法",
+        "漫滩水面线",
+        "2.313",
+        "4507",
+        "838.19",
+        "白岗水",
+        "26.0",
+        "31.5",
+        "142.50",
+        "43.24",
+    ):
         assert kw in compact_text, f"个人版报告缺少核心口径关键词：{kw}"
+    _assert_required_new_tokens(full_text, "个人版 Word 报告", require_luo_id=True)
+    _assert_no_forbidden_content(full_text, "个人版 Word 报告")
+
+    # 同步检查小组统稿与核心三章 Word 零残留与口径闭合
+    group_doc = Document(str(results["group_merged_docx"]))
+    group_text = _extract_docx_all_text(group_doc)
+    _assert_required_new_tokens(group_text, "小组统稿 Word 报告", require_luo_id=True)
+    _assert_no_forbidden_content(group_text, "小组统稿 Word 报告")
+
+    core_doc = Document(str(results["chapters_1_4_12_docx"]))
+    core_text = _extract_docx_all_text(core_doc)
+    _assert_required_new_tokens(core_text, "核心三章 Word 报告", require_luo_id=False)
+    _assert_no_forbidden_content(core_text, "核心三章 Word 报告")
 
     # 摘要字数 <= 500 字校验
     abstract_text = _extract_abstract_text(doc)
@@ -217,8 +310,31 @@ def test_pptx_deliverable(generated_outputs: tuple[Path, dict[str, Path]]) -> No
                         all_text_parts.append(cell.text)
 
     pptx_text = "\n".join(all_text_parts)
-    for kw in ("冯宇浩", "2413100114", "黄场坑", "推理公式法", "漫滩水面线", "4507", "838.19", "白岗水", "26.0", "31.5", "43.24"):
-        assert kw in pptx_text, f"答辩 PPT 缺少核心口径关键词：{kw}"
+    pptx_compact = re.sub(r"\s+", "", pptx_text)
+    for kw in (
+        "冯宇浩",
+        "2413100114",
+        "黄场坑",
+        "推理公式法",
+        "2.313",
+        "4507",
+        "838.19",
+        "白岗水",
+        "26.0",
+        "31.5",
+        "142.50",
+        "43.24",
+    ):
+        assert kw in pptx_compact, f"答辩 PPT 缺少核心口径关键词：{kw}"
+    _assert_required_new_tokens(pptx_text, "答辩 PPTX", require_luo_id=True)
+    _assert_no_forbidden_content(pptx_text, "答辩 PPTX")
+
+    # 重点核验 P10（索引 9）完整展示 13 个控制断面（1 行表头 + 13 行数据）
+    p10_tables = [shape.table for shape in prs.slides[9].shapes if shape.has_table]
+    assert len(p10_tables) == 1, "P10 应包含 1 张 13 断面完整清疏表"
+    assert len(p10_tables[0].rows) == 14, f"P10 清疏表应为 14 行（表头+13断面），实际 {len(p10_tables[0].rows)}"
+    p10_text = "\n".join(cell.text for row in p10_tables[0].rows for cell in row.cells)
+    assert "HCK0+000" in p10_text and "HCK2+313" in p10_text
 
 
 def test_ci_converted_pdfs() -> None:
@@ -229,15 +345,16 @@ def test_ci_converted_pdfs() -> None:
     pdf_dir = Path(pdf_dir_env)
     assert pdf_dir.is_dir(), f"FENGYUHAO_PDF_DIR 不存在：{pdf_dir}"
 
+    # 允许终版 PDF 保留 [待...] 占位符，但严禁出现旧口径/错别字/公式错误及误填答辩组长签字
     pdf_expectations = (
-        ("personal_report_docx", 15, ("冯宇浩", "2413100114", "838.19")),
-        ("group_merged_docx", 15, ("黄场坑", "推理公式法", "838.19")),
-        ("chapters_1_4_12_docx", 5, ("黄场坑", "4507", "838.19")),
-        ("defense_pptx", 20, ("冯宇浩", "黄场坑", "838.19")),
-        ("characteristics_xlsx", 5, ("黄场坑", "838.19")),
+        ("personal_report_docx", 15, ("冯宇浩", "2413100114", "2.313", "4507", "26.0", "31.5", "142.50", "838.19"), True),
+        ("group_merged_docx", 15, ("黄场坑", "推理公式法", "2.313", "4507", "838.19"), True),
+        ("chapters_1_4_12_docx", 5, ("黄场坑", "2.313", "4507", "838.19"), False),
+        ("defense_pptx", 20, ("冯宇浩", "黄场坑", "2.313", "4507", "26.0", "31.5", "142.50", "838.19"), True),
+        ("characteristics_xlsx", 5, ("黄场坑", "2.313", "4507", "26.0", "31.5", "142.50", "838.19"), True),
     )
 
-    for key, min_pages, required_tokens in pdf_expectations:
+    for key, min_pages, required_tokens, require_luo_id in pdf_expectations:
         pdf_name = Path(OUTPUT_FILES[key].filename).with_suffix(".pdf").name
         pdf_path = pdf_dir / pdf_name
         assert pdf_path.is_file() and pdf_path.stat().st_size > 10_000, f"缺少或空 PDF：{pdf_path}"
@@ -253,14 +370,50 @@ def test_ci_converted_pdfs() -> None:
             assert token in extracted_compact, f"{pdf_name} 抽字未命中关键词：{token}"
         for err in EXCEL_ERROR_TOKENS:
             assert err not in extracted, f"{pdf_name} 存在公式/转换错误字串：{err}"
+        _assert_required_new_tokens(extracted, pdf_name, require_luo_id=require_luo_id)
+        _assert_no_forbidden_content(extracted, pdf_name)
 
 
 # ---------------------------------------------------------------------------
-# Word 文本与字数提取辅助函数
+# 口径核验与 Word 文本提取辅助函数
 # ---------------------------------------------------------------------------
+
+def _assert_required_new_tokens(text: str, label: str, *, require_luo_id: bool) -> None:
+    compact = re.sub(r"\s+", "", text)
+    required = ["2027届", "黄亚梅", "0.85～1.25", "0.40", "1:1"]
+    if require_luo_id:
+        required.append("2413070331")
+    for tok in required:
+        assert tok in compact, f"{label} 缺少新方案必含字段：{tok}"
+    assert re.search(r"1\.25\s*m", text), f"{label} 缺少 1.25 m 口径值"
+
+
+def _assert_no_forbidden_content(text: str, label: str) -> None:
+    compact = re.sub(r"\s+", "", text)
+    for bad in FORBIDDEN_TOKENS:
+        assert bad not in compact, f"{label} 残留禁止旧口径/错字：{bad}"
+
+    # 针对 P=20%（5年一遇）语境，严禁将 P=10% 的最大降幅 1.38 m 误写到 P=20%
+    p20_bug_pattern = re.compile(r"(?:P=20%|5年一遇)[^。；\n]{0,40}?(?:最大降幅|最大降)1\.38m")
+    for match in p20_bug_pattern.finditer(compact):
+        snippet = match.group(0)
+        if "P=10%" not in snippet and "10年一遇" not in snippet and "P10" not in snippet:
+            raise AssertionError(f"{label} 在 P=20% 语境中疑似残留最大降幅 1.38 m 误写：{snippet}")
+
+    # 答辩组长签字旁严禁出现指导教师姓名黄亚梅
+    assert not re.search(r"答辩组长签字[:：]?[^。\n]{0,12}黄亚梅", compact), (
+        f"{label} 在答辩组长签字旁误填了指导教师姓名黄亚梅"
+    )
+
 
 def _extract_docx_all_text(doc: Document) -> str:
-    parts = [p.text for p in doc.paragraphs if p.text]
+    parts: list[str] = []
+    for sec in doc.sections:
+        for hdr in (sec.header, sec.first_page_header):
+            for p in hdr.paragraphs:
+                if p.text:
+                    parts.append(p.text)
+    parts.extend(p.text for p in doc.paragraphs if p.text)
     for table in doc.tables:
         for row in table.rows:
             for cell in row.cells:

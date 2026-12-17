@@ -20,12 +20,26 @@ def test_payload_roster_and_coverage():
     assert tuple(m["name"] for m in members) == EXPECTED_ROSTER
     assert len(members) == 7
 
-    # 所有成员学号统一留空横线，不出现半填不一致
-    assert all("_" in m["student_id"] for m in members)
+    meta = payload["meta"]
+    assert meta["academic_year"] == "2027 届"
+    assert "2027 届" in meta["header_text"]
+    assert meta["advisor_display"] == "黄亚梅"
+
+    # 已知 3 人填写实号，其余 4 人统一保留占位下划线
+    expected_known_ids = {
+        "冯宇浩": "2413100114",
+        "罗焕恒": "2413070331",
+        "黄盈斌": "2413070120",
+    }
+    for member in members:
+        if member["name"] in expected_known_ids:
+            assert member["student_id"] == expected_known_ids[member["name"]]
+        else:
+            assert "_" in member["student_id"]
     assert all(m["reviewed_by"] != m["name"] for m in members)
     assert len(payload["engineering_indicators"]) >= 6
     assert len(payload["deliverables"]) == 4
-    assert len(payload["discrepancy_notes"]) >= 4
+    assert len(payload["discrepancy_notes"]) >= 6
     assert len(payload["handoff_interfaces"]) >= 5
     assert len(payload["file_deliverables"]) >= 21
 
@@ -74,11 +88,25 @@ def test_generate_pdf_end_to_end(tmp_path: Path):
     required_tokens = (
         "广东水利电力职业技术学院",
         "水利工程学院",
+        "2027届",
+        "黄亚梅",
+        "2413100114",
+        "2413070331",
+        "2413070120",
         "24水工4班",
         "从化区城郊街黄场坑治理工程",
         "2.313",
         "4.507",
         "838.19",
+        "0.85～1.25",
+        "1.25",
+        "1:1",
+        "39.86",
+        "46.17",
+        "40.71",
+        "ZK5",
+        "0.45",
+        "0.40",
         "分工责任报告",
         "工作量",
         "甘特图",
@@ -88,10 +116,24 @@ def test_generate_pdf_end_to_end(tmp_path: Path):
     for token in required_tokens:
         assert token in compact_text, f"PDF 缺失关键内容：{token}"
 
-    # 校验无乱码占位符或模板泄漏
+    # 校验零旧口径、错字与模板泄漏，且第 8 章审核签字框仍保持空白手签横线
     forbidden_tokens = ("\ufffd", "sys.inputs", "TODO", "TBD", "None")
     for bad in forbidden_tokens:
         assert bad not in full_text, f"PDF 出现异常泄漏字符：{bad!r}"
+
+    forbidden_compact_tokens = (
+        "2026届",
+        "陈益山",
+        "肖晟晟",
+        "0.2～0.5",
+        "0.2~0.5",
+        "唯一取值依据",
+        "9～12个控制",
+        "24个桩号",
+        "指导教师签字：黄亚梅",
+    )
+    for bad in forbidden_compact_tokens:
+        assert bad not in compact_text, f"PDF 残留旧口径或错误签字填充：{bad!r}"
 
     # 校验已真实嵌入 Noto CJK 中文字体
     embedded_fonts = _collect_pdf_base_fonts(reader)
@@ -139,8 +181,22 @@ def test_generate_deliverables_md_end_to_end(tmp_path: Path):
         "文件交接时间轴",
         "每人必交个人打包清单",
         "10000",
+        "2027",
+        "黄亚梅",
+        "0.85～1.25",
+        "1.25",
+        "1:1",
+        "39.86",
+        "40.71",
+        "ZK5",
+        "0.45",
+        "0.40",
     ):
         assert heading in content, f"Markdown 清单缺失关键章节/内容：{heading}"
+
+    compact_md = re.sub(r"\s+", "", content)
+    for bad in ("2026届", "陈益山", "肖晟晟", "0.2～0.5", "唯一取值依据"):
+        assert bad not in compact_md, f"Markdown 清单残留旧口径：{bad!r}"
 
     archived_md = BASE_DIR / "各人员产出文件清单.md"
     if archived_md.exists():

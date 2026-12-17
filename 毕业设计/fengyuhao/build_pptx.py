@@ -25,6 +25,7 @@ try:
     from project_data import (
         BUDGET_TABLE,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         FORMATTING_SPEC,
         GANTT_SCHEDULE,
@@ -43,6 +44,7 @@ except ImportError:
     from .project_data import (
         BUDGET_TABLE,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         FORMATTING_SPEC,
         GANTT_SCHEDULE,
@@ -167,16 +169,16 @@ def _slide_01_cover(slide) -> None:
     )
     _add_textbox(
         slide, 1.40, 3.30, 10.85, 0.50,
-        f"河道治理 {PROJECT_META['governed_length_km']:.3f} km  |  生态护岸 {PROJECT_META['revetment_total_km']:.3f} km  |  "
-        f"设计概算 {PROJECT_META['total_investment_wan']:.2f} 万元（{PROJECT_META['engineering_grade']}工程）",
-        size_pt=15, bold=True, color_hex=ACCENT, ea_font=EA_TITLE_FONT,
+        f"河道治理 {PROJECT_META['governed_length_km']:.3f} km（13断面清疏 {PROJECT_META['dredging_depth_range_m']}）  |  "
+        f"生态护岸 {PROJECT_META['revetment_total_km']:.3f} km（优先1:1）  |  参考概算 {PROJECT_META['total_investment_wan']:.2f} 万元",
+        size_pt=14.5, bold=True, color_hex=ACCENT, ea_font=EA_TITLE_FONT,
     )
     _add_rect(slide, 1.40, 3.96, 10.85, 0.03, fill_hex=BORDER_LIGHT)
 
     info_lines = [
         f"汇 报 人：{STUDENT_INFO.name}（学号 {STUDENT_INFO.student_id}）",
         f"专业班级：{STUDENT_INFO.major}  {STUDENT_INFO.class_name}（{STUDENT_INFO.role}）",
-        f"指导教师：{STUDENT_INFO.advisor_placeholder}　　　答辩日期：{PROJECT_META['report_date']}",
+        f"指导教师：{STUDENT_INFO.advisor_name}　　　答辩日期：{PROJECT_META['report_date']}",
     ]
     _add_bullets(slide, 1.40, 4.22, 10.85, 2.15, info_lines, size_pt=16, bullet="", space_after_pt=12, color_hex=TEXT_DARK)
 
@@ -184,28 +186,28 @@ def _slide_01_cover(slide) -> None:
 def _slide_02_outline_and_team(slide) -> None:
     _add_header(slide, "01 总体概览", "汇报提纲与 7 人项目组分工矩阵")
     gap = 0.30
-    left_w = 4.25
+    left_w = 4.10
     right_w = CONTENT_W - left_w - gap
 
     _add_card(slide, MARGIN_X, CONTENT_TOP, left_w, 5.55, title="五大汇报模块（共 22 页）", border_hex=PRIMARY)
     outline_items = [
         "一、工程背景、地理位置与任务规模（P3–P6）",
-        "二、水文推理法、漫滩水面线与地质（P7–P9）",
-        "三、清淤、三型式护岸与桥涵布置（P10–P12）",
-        "四、队友专题占位、施工管理与概算（P13–P17）",
-        "五、差异台账、6周协同、结论与展望（P18–P22）",
+        "二、水文推理法、水面线复核与地质（P7–P9）",
+        "三、13断面清疏、1:1护岸与桥涵布置（P10–P12）",
+        "四、队友专题占位、施工管理与参考概算（P13–P17）",
+        "五、9处差异台账、6周协同、结论与配合（P18–P22）",
     ]
-    _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.62, left_w - 0.36, 4.75, outline_items, size_pt=13.5, space_after_pt=14)
+    _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.62, left_w - 0.36, 4.75, outline_items, size_pt=13.0, space_after_pt=13)
 
-    headers = ["成员", "职责分工", "负责章节 / 热插拔接口", "互审人"]
+    headers = ["成员", "学号", "职责分工", "负责章节 / 热插拔接口", "互审"]
     rows = [
-        [STUDENT_INFO.name, "组长 / 统筹与统稿", "第1、4、12章 + 特性表/区位图/PPT", "植秀坚"],
+        [STUDENT_INFO.name, STUDENT_INFO.student_id, "组长 / 统筹统稿", "第1、4、12章 + 特性表/区位图/PPT", "植秀坚"],
     ]
     for iface in TEAM_INTERFACES:
-        rows.append([iface.member_name, iface.role, iface.chapters, iface.reviewer])
+        rows.append([iface.member_name, iface.student_id, iface.role, iface.chapters, iface.reviewer])
     _add_styled_table(
         slide, MARGIN_X + left_w + gap, CONTENT_TOP, right_w, 5.55,
-        headers, rows, col_widths=[0.95, 2.25, 3.58, 0.90], font_pt=9.5,
+        headers, rows, col_widths=[0.85, 1.18, 2.00, 3.05, 0.75], font_pt=9.0,
     )
 
 
@@ -256,11 +258,11 @@ def _slide_04_location_map(slide, out_dir: Path) -> None:
     bullets = [
         f"坐标系：{SURVEY_CONTROL_POINTS['coordinate_system']}。",
         f"高程基准：{SURVEY_CONTROL_POINTS['elevation_datum']}，成图比例 {SURVEY_CONTROL_POINTS['map_scale']}。",
-        f"控制点网：布设 {pts[0].code}～{pts[-1].code} 共 {len(pts)} 座十字钢钉，高程 {pts[0].elev_m:.3f}～{pts[-1].elev_m:.3f} m。",
-        f"起止范围：起点 HCK0+000（涵洞1上游，距{PROJECT_META['receiving_river']}汇口 {HYDROLOGY_DATA['outlet_culvert']['distance_to_baigang_m']:.2f} m）至终点 HCK2+313。",
-        "关键构筑物：沿线含 5 座桥梁（重点重建桥3）、4 座重建排水涵及 0+700 村庄段。",
+        f"实测河道轴线：提取自现状 CAD {len(SURVEY_CONTROL_POINTS['river_centerline_cgcs'])} 个实测顶点（弧长 {SURVEY_CONTROL_POINTS['river_centerline_arc_length_m']:.2f} m），叠加高清卫星底图。",
+        f"控制点网：布设 {pts[0].code}～{pts[-1].code} 共 {len(pts)} 座十字钢钉（高程 {pts[0].elev_m:.3f}～{pts[-1].elev_m:.3f} m）；桥3 距 T10 仅 {SURVEY_CONTROL_POINTS['bridge3_to_t10_distance_m']:.1f} m，出图已引线避让。",
+        "关键构筑物：起点 HCK0+000 至 HCK2+313 含 5 座桥梁（重建桥3）、4 处现状实测排水涵管点位（待总平面最终核号）及 0+700 村庄段。",
     ]
-    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.58, info_w - 0.32, 4.82, bullets, size_pt=12.0, space_after_pt=10)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.58, info_w - 0.32, 4.82, bullets, size_pt=11.5, space_after_pt=9)
 
 
 def _slide_05_tasks_standards(slide) -> None:
@@ -294,25 +296,30 @@ def _slide_05_tasks_standards(slide) -> None:
     _add_bullets(slide, MARGIN_X + 0.18, y2 + 0.58, col_w - 0.36, h2 - 0.70, t_items, size_pt=13.0, space_after_pt=10)
 
     rx = MARGIN_X + col_w + gap
-    _add_card(slide, rx, y2, col_w, h2, title="分段防洪设防口径与河道规划原则", border_hex=ACCENT)
+    _add_card(slide, rx, y2, col_w, h2, title="分段防洪口径、桩号规则与设计红线", border_hex=ACCENT)
     s_items = [
-        f"村庄段标准：{PROJECT_META['flood_standard_village']}。",
-        f"农田段标准：{PROJECT_META['flood_standard_farmland']}。",
-        "河线布置：维持自然蜿蜒河势，不裁弯取直、不侵占行洪断面，保留生态缓冲带。",
-        f"边坡选型：优先采用 {PROJECT_META['preferred_slope_ratio']}，满足稳定与绿化双重要求。",
+        f"村庄段 / 农田段：{PROJECT_META['flood_standard_village']}；{PROJECT_META['flood_standard_farmland']}。",
+        f"断面桩号规则：{PROJECT_META['station_rounding_rule']}。",
+        f"边坡选型要求：{PROJECT_META['preferred_slope_ratio']}。",
+        f"核心设计红线：{PROJECT_META['design_redline_note']}。",
     ]
-    _add_bullets(slide, rx + 0.18, y2 + 0.58, col_w - 0.36, h2 - 0.70, s_items, size_pt=13.0, space_after_pt=10)
+    _add_bullets(slide, rx + 0.18, y2 + 0.56, col_w - 0.36, h2 - 0.66, s_items, size_pt=11.8, space_after_pt=8)
 
 
 def _slide_06_scale_kpis(slide, stats: dict[str, Any]) -> None:
-    _add_header(slide, "02 工程规模", "工程总规模与核心特性指标一览")
+    _add_header(slide, "02 工程规模", "工程总规模与新 13 断面核心特性指标一览")
     rev = stats["revetment_stats"]
     kpis = [
-        ("治理与清淤总长", f"{PROJECT_META['governed_length_km']:.3f} km", f"HCK0+000～HCK2+313（共 {stats['station_count']} 个断面）", PRIMARY),
-        ("护岸工程总长度", f"{PROJECT_META['revetment_total_km']:.3f} km", f"左岸 {rev['left_m']:.0f} m + 右岸 {rev['right_m']:.0f} m = {rev['total_m']:.0f} m", SECONDARY),
-        ("重建排水涵数量", f"{PROJECT_META['culvert_rebuild_count']} 座", "统一按指导书执行（纠偏地勘3座笔误）", PRIMARY),
+        (
+            "治理与清疏总长",
+            f"{PROJECT_META['governed_length_km']:.3f} km",
+            f"{stats['station_count']} 断面（约200 m间距），清疏 {PROJECT_META['dredging_depth_range_m']}，设计底 39.86～46.17 m（均坡2.73‰）",
+            PRIMARY,
+        ),
+        ("护岸工程总长度", f"{PROJECT_META['revetment_total_km']:.3f} km", f"左岸 {rev['left_m']:.0f} m + 右岸 {rev['right_m']:.0f} m = {rev['total_m']:.0f} m（护坡优先1:1）", SECONDARY),
+        ("重建排水涵数量", f"{PROJECT_META['culvert_rebuild_count']} 座", "统一按指导书执行（纠偏地勘3座笔误；细砂基底f=0.40）", PRIMARY),
         ("拆除重建机耕桥", f"{PROJECT_META['bridge_rebuild_count']} 座", f"{PROJECT_META['bridge_rebuild_name']} 扩至 {PROJECT_META['bridge_rebuild_new_size']}", ACCENT),
-        ("工程设计总投资", f"{stats['budget_stats']['grand_total_wan']:.2f} 万元", f"主体 {stats['budget_stats']['main_wan']:.2f} 万 + 专项 {stats['budget_stats']['special_wan']:.2f} 万", SUCCESS),
+        ("指导书参考概算", f"{stats['budget_stats']['grand_total_wan']:.2f} 万元", f"主体 {stats['budget_stats']['main_wan']:.2f} 万 + 专项 {stats['budget_stats']['special_wan']:.2f} 万（仅供参考，新概算待重算）", SUCCESS),
         ("设计洪水主口径", f"{stats['flood_stats']['adopted_p20_m3s']:.1f} / {stats['flood_stats']['adopted_p10_m3s']:.1f}", "m³/s（推理公式法 P=20% / P=10%）", SECONDARY),
     ]
     cols, rows_n = 3, 2
@@ -325,9 +332,9 @@ def _slide_06_scale_kpis(slide, stats: dict[str, Any]) -> None:
         cy = CONTENT_TOP + r * (card_h + gap_y)
         _add_rect(slide, cx, cy, card_w, card_h, fill_hex=CARD_BG, border_hex=BORDER_LIGHT)
         _add_rect(slide, cx, cy, card_w, 0.10, fill_hex=color)
-        _add_textbox(slide, cx + 0.18, cy + 0.22, card_w - 0.36, 0.36, label, size_pt=13.5, bold=True, color_hex=TEXT_MUTED, ea_font=EA_TITLE_FONT)
-        _add_textbox(slide, cx + 0.18, cy + 0.64, card_w - 0.36, 0.72, val, size_pt=28, bold=True, color_hex=color, ea_font=EA_TITLE_FONT)
-        _add_textbox(slide, cx + 0.18, cy + 1.44, card_w - 0.36, 0.52, sub, size_pt=11.0, color_hex=TEXT_DARK)
+        _add_textbox(slide, cx + 0.18, cy + 0.20, card_w - 0.36, 0.34, label, size_pt=13.0, bold=True, color_hex=TEXT_MUTED, ea_font=EA_TITLE_FONT)
+        _add_textbox(slide, cx + 0.18, cy + 0.58, card_w - 0.36, 0.68, val, size_pt=27, bold=True, color_hex=color, ea_font=EA_TITLE_FONT)
+        _add_textbox(slide, cx + 0.18, cy + 1.32, card_w - 0.36, 0.68, sub, size_pt=10.5, color_hex=TEXT_DARK)
 
     bar_y = CONTENT_TOP + 2 * card_h + gap_y + 0.24
     _add_rect(slide, MARGIN_X, bar_y, CONTENT_W, 0.88, fill_hex=PRIMARY)
@@ -337,8 +344,8 @@ def _slide_06_scale_kpis(slide, stats: dict[str, Any]) -> None:
     _add_textbox(
         slide, MARGIN_X + 0.22, bar_y + 0.14, CONTENT_W - 0.44, 0.62,
         f"核心结构组成：双层格宾+草皮 {rev['gabion_m']:.0f} m（{gabion_pct:.2f}%） + 埋石砼挡墙 {rev['rubble_concrete_m']:.0f} m（{wall_pct:.2f}%） + "
-        f"仿木桩护岸 {rev['imitation_pile_m']:.0f} m（{pile_pct:.2f}%）；执行{PROJECT_META['budget_standard']}。",
-        size_pt=12.5, bold=True, color_hex=WHITE, ea_font=EA_TITLE_FONT,
+        f"仿木桩护岸 {rev['imitation_pile_m']:.0f} m（{pile_pct:.2f}%）；护坡优先 1:1 且须经岸坡稳定计算达标。",
+        size_pt=12.0, bold=True, color_hex=WHITE, ea_font=EA_TITLE_FONT,
     )
 
 
@@ -379,8 +386,8 @@ def _slide_07_hydrology_flood(slide, stats: dict[str, Any]) -> None:
 
 
 def _slide_08_waterline_check(slide, out_dir: Path) -> None:
-    _add_header(slide, "03 水面线复核", "治理前后水面线对比与 0+700 村庄段达标判定")
-    img_w = 7.65
+    _add_header(slide, "03 水面线复核", "原参考水面线对比、降幅区分与箱涵接顺警示")
+    img_w = 7.55
     gap = 0.28
     info_w = CONTENT_W - img_w - gap
     chart_path = out_dir / OUTPUT_FILES["waterline_chart_png"].filename
@@ -388,77 +395,87 @@ def _slide_08_waterline_check(slide, out_dir: Path) -> None:
 
     ws = HYDROLOGY_DATA["waterline_summary"]
     rx = MARGIN_X + img_w + gap
-    _add_card(slide, rx, CONTENT_TOP, info_w, 5.55, title="主口径（漫滩表7）+ 对照（归槽表6）", border_hex=SUCCESS)
+    _add_card(slide, rx, CONTENT_TOP, info_w, 5.55, title="原参考口径核验与新方案接顺警示", border_hex=ACCENT)
     bullets = [
-        f"防洪达标主判定（漫滩表7）：{ws['village_station']} P=20% 设计水位 {ws['village_floodplain_p20_design_m']:.2f} m，低于右岸民房地面 {ws['village_house_ground_min_m']:.2f}～{ws['village_house_ground_max_m']:.2f} m，安全富余 {ws['village_freeboard_min_m']:.2f} m，满足 5 年一遇！",
-        f"漫滩降幅特征：P=20% 全段均降 {ws['floodplain_p20_avg_drop_m']:.2f} m，最大降 {ws['floodplain_p20_max_drop_m']:.2f} m（HCK2+202）。",
-        f"归槽降幅对照（表6）：P=20%/10% 均降 {ws['channel_p20_avg_drop_m']:.2f}/{ws['channel_p10_avg_drop_m']:.2f} m，最大降 {ws['channel_max_drop_m']:.2f} m（桥3扩孔处）。",
-        f"糙率改善：清淤+生态护岸使综合糙率由 {HYDROLOGY_DATA['roughness_before']:.3f} 降至 {HYDROLOGY_DATA['roughness_after']:.3f}。",
+        f"村庄防洪原参考（漫滩表7）：{ws['village_station']} P=20% 设计水位 {ws['village_floodplain_p20_design_m']:.2f} m，低于民房 {ws['village_house_ground_min_m']:.2f}～{ws['village_house_ground_max_m']:.2f} m（富余 {ws['village_freeboard_min_m']:.2f} m）。",
+        f"归槽降幅区分（表6原参考）：P=20% 均降 {ws['channel_p20_avg_drop_m']:.2f} m（最大 {ws['channel_p20_max_drop_m']:.2f} m）；P=10% 均降 {ws['channel_p10_avg_drop_m']:.2f} m（最大 {ws['channel_p10_max_drop_m']:.2f} m），严禁混用。",
+        f"漫滩降幅与糙率：P=20% 均降 {ws['floodplain_p20_avg_drop_m']:.2f} m、最大降 {ws['floodplain_p20_max_drop_m']:.2f} m；综合糙率由 {HYDROLOGY_DATA['roughness_before']:.3f} 降至 {HYDROLOGY_DATA['roughness_after']:.3f}。",
+        f"【接顺适用性警示】：新方案起点设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f} m 低于下游箱涵（涵洞1）进口底板 {DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f} m（低 0.85 m），原水面线不可直接套用，待罗焕恒复核更新。",
     ]
-    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.58, info_w - 0.32, 4.82, bullets, size_pt=12.0, space_after_pt=10)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.56, info_w - 0.32, 4.86, bullets, size_pt=11.0, space_after_pt=8)
 
 
 def _slide_09_geology_params(slide) -> None:
     _add_header(slide, "04 工程地质", "勘察钻孔成果、表 3-13 岩土参数与 B/C 类堤基划分")
     sei = GEOLOGY_DATA["seismic"]
-    _add_rect(slide, MARGIN_X, CONTENT_TOP, CONTENT_W, 0.72, fill_hex=SOFT_BLUE, border_hex=SECONDARY)
+    _add_rect(slide, MARGIN_X, CONTENT_TOP, CONTENT_W, 0.78, fill_hex=SOFT_BLUE, border_hex=SECONDARY)
     _add_textbox(
-        slide, MARGIN_X + 0.18, CONTENT_TOP + 0.12, CONTENT_W - 0.36, 0.50,
+        slide, MARGIN_X + 0.18, CONTENT_TOP + 0.08, CONTENT_W - 0.36, 0.62,
         f"勘察概要（{GEOLOGY_DATA['survey_unit']}，{GEOLOGY_DATA['report_date']}）：钻孔 {GEOLOGY_DATA['borehole_count']} 孔（ZK1～ZK6），"
-        f"总进尺 {GEOLOGY_DATA['total_drilling_m']:.2f} m，标贯 {GEOLOGY_DATA['total_spt_count']} 次；地下水埋深 {GEOLOGY_DATA['groundwater_depth_m']}；"
-        f"抗震 {sei['pga_g']:.2f}g / {sei['basic_intensity']}（{sei['design_requirement']}）。",
-        size_pt=11.5, bold=True, color_hex=PRIMARY,
+        f"总进尺 {GEOLOGY_DATA['total_drilling_m']:.2f} m，标贯 {GEOLOGY_DATA['total_spt_count']} 次（ZK5原表空白，不填0）；"
+        f"抗震 {sei['pga_g']:.2f}g / {sei['basic_intensity']}。\n"
+        "参数口径：表3-13建议值为设计重要参考，须结合规范与工况综合复核；②-1细砂基底摩擦系数通用 0.45、排水涵专项 0.40。",
+        size_pt=10.5, bold=True, color_hex=PRIMARY,
     )
 
-    headers = ["层号", "岩土名称", "天然密度", "c (kPa)", "φ (°)", "渗透系数(cm/s)", "承载力fak(kPa)", "渗透变形/工程评价"]
+    headers = ["层号", "岩土名称", "密度", "c(kPa)", "φ(°)", "摩擦f", "渗透(cm/s)", "fak(kPa)", "渗透变形 / 工程评价"]
     rows = []
     for layer in GEOLOGY_DATA["soil_layers_table_3_13"]:
-        c_str = f"{layer.cohesion_kpa:.2f}" if layer.cohesion_kpa is not None else "—"
-        phi_str = f"{layer.friction_deg:.2f}" if layer.friction_deg is not None else "—"
+        c_str = f"{layer.cohesion_kpa:.1f}" if layer.cohesion_kpa is not None else "—"
+        phi_str = f"{layer.friction_deg:.1f}" if layer.friction_deg is not None else "—"
+        f_str = "0.45 / 0.40*" if layer.layer_code == "②-1" else f"{layer.friction_coeff:.2f}"
         rows.append([
             layer.layer_code,
             layer.layer_name,
             f"{layer.density_g_cm3:.2f}",
             c_str,
             phi_str,
+            f_str,
             f"{layer.permeability_cm_s:.2e}",
             layer.bearing_capacity_kpa,
             f"{layer.seepage_type}；{layer.note}",
         ])
     _add_styled_table(
-        slide, MARGIN_X, CONTENT_TOP + 0.88, CONTENT_W, 3.25,
-        headers, rows, col_widths=[0.75, 1.35, 0.95, 0.85, 0.80, 1.45, 1.40, 4.68], font_pt=9.5,
+        slide, MARGIN_X, CONTENT_TOP + 0.90, CONTENT_W, 3.22,
+        headers, rows, col_widths=[0.65, 1.25, 0.68, 0.72, 0.65, 0.95, 1.20, 1.15, 4.98], font_pt=8.5,
     )
 
     # 底部3段堤基分类卡片
     fcs = GEOLOGY_DATA["foundation_classes"]
     gap = 0.24
     cw = (CONTENT_W - gap * 2) / 3
-    fy = CONTENT_TOP + 4.30
-    fh = 1.25
+    fy = CONTENT_TOP + 4.26
+    fh = 1.29
     for idx, fc in enumerate(fcs):
         cx = MARGIN_X + idx * (cw + gap)
         accent_c = SUCCESS if fc["class"].startswith("B") else ACCENT
         _add_rect(slide, cx, fy, cw, fh, fill_hex=CARD_BG, border_hex=accent_c)
-        _add_textbox(slide, cx + 0.14, fy + 0.08, cw - 0.28, 0.34, f"{fc['class']}：{fc['segment']}", size_pt=11.5, bold=True, color_hex=accent_c, ea_font=EA_TITLE_FONT)
-        _add_textbox(slide, cx + 0.14, fy + 0.44, cw - 0.28, 0.74, f"持力层：{fc['bearing_layer']}。{fc['note']}", size_pt=10.5, color_hex=TEXT_DARK)
+        _add_textbox(slide, cx + 0.14, fy + 0.08, cw - 0.28, 0.34, f"{fc['class']}：{fc['segment']}", size_pt=11.0, bold=True, color_hex=accent_c, ea_font=EA_TITLE_FONT)
+        _add_textbox(slide, cx + 0.14, fy + 0.42, cw - 0.28, 0.80, f"持力层：{fc['bearing_layer']}。{fc['note']}", size_pt=10.0, color_hex=TEXT_DARK)
 
 
 def _slide_10_dredging_scale(slide) -> None:
-    _add_header(slide, "05 清淤整治", "河道全段清淤特征（表 1）与卡口治理效果")
-    gap = 0.30
-    left_w = 6.75
+    _add_header(slide, "05 清疏整治", "河道 13 断面新清疏方案（0.85～1.25 m，暂定分段纵坡）")
+    gap = 0.28
+    left_w = 7.15
     right_w = CONTENT_W - left_w - gap
 
-    # 从 24 个桩号中精选 10 个关键控制桩号展示（起终点、桥3段、最大清淤点等）
-    key_seqs = {1, 2, 4, 5, 8, 9, 13, 17, 23, 24}
-    sample_rows = [r for r in DREDGING_TABLE_1 if r.seq in key_seqs]
-    headers = ["序号", "控制桩号", "现状河底(m)", "设计河底(m)", "清淤深度(m)"]
+    headers = ["序", "控制桩号", "现状底(m)", "设计底(m)", "清疏深(m)", "分段坡(‰)"]
     rows = [
-        [str(r.seq), r.station, f"{r.existing_bed_m:.2f}", f"{r.design_bed_m:.2f}", f"{r.dredging_depth_m:.2f}"]
-        for r in sample_rows
+        [
+            str(r.seq),
+            r.station,
+            f"{r.existing_bed_m:.2f}",
+            f"{r.design_bed_m:.2f}",
+            f"{r.dredging_depth_m:.2f}",
+            f"{r.segment_slope_permille:.2f}" if r.segment_slope_permille is not None else "—",
+        ]
+        for r in DREDGING_TABLE_1
     ]
-    _add_styled_table(slide, MARGIN_X, CONTENT_TOP, left_w, 5.55, headers, rows, col_widths=[0.75, 1.75, 1.45, 1.45, 1.35], font_pt=10.5)
+    _add_styled_table(
+        slide, MARGIN_X, CONTENT_TOP, left_w, 5.55,
+        headers, rows, col_widths=[0.55, 1.55, 1.25, 1.25, 1.25, 1.30], font_pt=9.0,
+    )
 
     depths = [r.dredging_depth_m for r in DREDGING_TABLE_1]
     avg_d = sum(depths) / len(depths)
@@ -466,18 +483,18 @@ def _slide_10_dredging_scale(slide) -> None:
     b3 = next(b for b in HYDROLOGY_DATA["bridges_table_5"] if b.name == "桥3")
 
     rx = MARGIN_X + left_w + gap
-    _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="清淤设计原则与卡口疏浚成效", border_hex=PRIMARY)
+    _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="13 断面新方案要点与接顺警示", border_hex=PRIMARY)
     bullets = [
-        f"清淤全长 {PROJECT_META['dredging_length_km']:.3f} km（24个实测断面），平均清淤深 {avg_d:.2f} m，最大 {max_row.dredging_depth_m:.2f} m（{max_row.station}）。",
-        f"纵坡控制：维持现状平均河底坡降 {HYDROLOGY_DATA['river_slope_permille']:.2f}‰，避免过深下切诱发②-1细砂淘刷。",
-        f"卡口疏浚联动：拆除重建{b3.name}（{b3.station}）后，P=20% 桥前壅水由 {b3.p20_existing_m:.2f} m 降至 {b3.p20_design_m:.2f} m，P=10% 由 {b3.p10_existing_m:.2f} m 降至 {b3.p10_design_m:.2f} m。",
-        "口径说明：表1与表6/7在 HCK0+101～HCK1+802 存在 0.08～0.21 m 河底差，清淤施工设计统一以表1为主基准。",
+        f"断面与深度：全长 {PROJECT_META['dredging_length_km']:.3f} km，布设 {DREDGING_SCHEME_META['section_count']} 个控制断面（约 {DREDGING_SCHEME_META['nominal_spacing_m']} m 间距），清疏深度 {PROJECT_META['dredging_depth_range_m']}（均深 {avg_d:.2f} m，最大 {max_row.dredging_depth_m:.2f} m 位于 {max_row.station}）。",
+        f"桩号与高程：除起终点外，中间 11 个桩号统一取 10 的整数倍、不带小数；设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f}～{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m（总平均纵坡 {DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰，全程单调无倒坡）。",
+        f"暂定说明：{DREDGING_SCHEME_META['placeholder_tag']}；扩建卡口 {b3.name} 后 P=20% 壅水由 {b3.p20_existing_m:.2f} m 降至 {b3.p20_design_m:.2f} m。",
+        f"箱涵接顺警示：起点设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f} m 低于下游涵洞 1 进口底板 {DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f} m（低 0.85 m），须由罗焕恒复核接顺并更新水面线。",
     ]
-    _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.58, right_w - 0.36, 4.82, bullets, size_pt=12.5, space_after_pt=11)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.56, right_w - 0.32, 4.86, bullets, size_pt=11.0, space_after_pt=8)
 
 
 def _slide_11_revetment_layout(slide, stats: dict[str, Any]) -> None:
-    _add_header(slide, "05 护岸布置", "护岸工程总体布置与三型式 10 段明细（总长 4.507 km）")
+    _add_header(slide, "05 护岸布置", "护岸总体布置与 10 段明细（总长 4.507 km，优先 1:1 坡比）")
     rev = stats["revetment_stats"]
     gap = 0.28
     left_w = 4.35
@@ -489,18 +506,18 @@ def _slide_11_revetment_layout(slide, stats: dict[str, Any]) -> None:
         f"形式一（主推，{rev['gabion_m']:.0f} m / 82.4%）：{PROJECT_META['gabion_spec']}，透水柔韧、适应细砂地基。",
         f"形式三（{rev['rubble_concrete_m']:.0f} m / 11.5%）：右岸 K1+187～K1+702 埋石砼挡墙，解决局部高边坡及用地受限。",
         f"形式二（{rev['imitation_pile_m']:.0f} m / 6.1%）：仿木桩生态护岸，布置于桥梁及 0+700 村庄亲水过渡段。",
-        f"边坡比选：优先采用 {PROJECT_META['preferred_slope_ratio']}。",
+        f"坡比要求：{PROJECT_META['preferred_slope_ratio']}。",
     ]
-    _add_bullets(slide, MARGIN_X + 0.16, CONTENT_TOP + 0.58, left_w - 0.32, 4.82, bullets, size_pt=12.0, space_after_pt=10)
+    _add_bullets(slide, MARGIN_X + 0.16, CONTENT_TOP + 0.56, left_w - 0.32, 4.86, bullets, size_pt=11.5, space_after_pt=9)
 
-    headers = ["段", "岸别", "起止桩号", "长(m)", "护岸结构型式", "边坡"]
+    headers = ["段", "岸别", "起止桩号", "长(m)", "护岸结构型式", "边坡设计要求"]
     rows = [
         [str(seg.seq), seg.bank, seg.station_range, f"{seg.length_m:.0f}", seg.structure_type, seg.slope_ratio]
         for seg in REVETMENT_TABLE_2
     ]
     _add_styled_table(
         slide, MARGIN_X + left_w + gap, CONTENT_TOP, right_w, 5.55,
-        headers, rows, col_widths=[0.55, 0.75, 1.90, 0.85, 2.45, 1.10], font_pt=10.0,
+        headers, rows, col_widths=[0.45, 0.65, 1.75, 0.70, 2.20, 1.85], font_pt=9.0,
     )
 
 
@@ -534,53 +551,52 @@ def _slide_12_bridges_culverts(slide) -> None:
 
     _add_card(slide, rx, CONTENT_TOP + 2.90, right_w, 2.65, title=f"重建排水涵 {PROJECT_META['culvert_rebuild_count']} 座（农田排涝）", border_hex=PRIMARY)
     c_items = [
-        f"数量口径：统一执行指导书重建 {PROJECT_META['culvert_rebuild_count']} 座（纠偏地勘误记3座）。",
-        "功能要求：配套出口消能防冲与单向拍门/防倒灌措施，畅通沿线农田排水。",
-        "接口衔接：具体桩号与结构配筋待黄山总平面与构造大样图冻结后复核。",
+        f"数量与参数：统一执行重建 {PROJECT_META['culvert_rebuild_count']} 座（纠偏地勘3座笔误）；②-1细砂基底摩擦系数按地勘 4.2 节专项取 0.40（护岸通用取 0.45）。",
+        "功能与接顺：配套出口消能防冲与防倒灌措施；同步关注起点 39.86 m 与下游涵洞1底板 40.71 m 接顺复核。",
+        "点位接口：已锚定 4 处现状 CAD 实测河岸涵管点位，最终拟重建编号及配筋待黄山总平面图冻结。",
     ]
-    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 3.46, right_w - 0.32, 1.98, c_items, size_pt=11.5, space_after_pt=8)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 3.44, right_w - 0.32, 2.02, c_items, size_pt=11.0, space_after_pt=7)
 
 
 def _slide_13_placeholder_cross_sections(slide) -> None:
-    _add_header(slide, "06 队友补页占位", "【队友补页】典型横断面设计与主要工程量统计（黄山 / 黄盈斌）")
+    _add_header(slide, "06 队友补页占位", "【队友补页】13 断面横断面设计与工程量统计（黄山 / 黄盈斌）")
     gap = 0.30
     left_w = 6.20
     right_w = CONTENT_W - left_w - gap
 
     _add_placeholder_box(
         slide, MARGIN_X, CONTENT_TOP, left_w, 5.55,
-        "【待替换插图区】\n04_典型护岸结构大样图 / 05_控制横断面设计图（9～12断面）",
-        "负责人：黄山（大样）/ 黄盈斌（横断面CAD）\n定稿后插入清淤开挖线、双层格宾垫（1.5×0.8+1×1）与1:1.5草皮坡面截图",
+        "【待替换插图区】\n03_清淤纵断面图 / 04_护岸大样图 / 05_控制横断面图（13个断面）",
+        "负责人：黄山（纵断面/大样）/ 黄盈斌（横断面CAD）\n按200 m间距（中间桩号取10的整数倍）、清疏0.85～1.25 m与优先1:1草皮护坡更新图纸",
     )
 
     rx = MARGIN_X + left_w + gap
-    _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="主要工程量汇总待定稿核对项", border_hex=ACCENT, bg_hex=WARN_BG)
+    _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="新方案工程量与同步配合待定稿项", border_hex=ACCENT, bg_hex=WARN_BG)
     items = [
-        "【严禁照抄】：原目录 4-工程量计算表.xlsx 为“龙潭河”样例，严禁引用其数字！",
-        "【待黄盈斌定稿核对】河道清淤土方量（万m³）：按24断面平均断面法量测汇总。",
-        "【待黄盈斌定稿核对】护岸基础土方开挖与回填量（m³）及弃土外运量。",
-        "【待黄盈斌定稿核对】双层格宾石笼（m³）、反滤土工布（m²）、草皮护坡（m²）工程量。",
-        "【待黄盈斌定稿核对】仿木桩（根/m）、埋石砼挡墙（m³）及4涵1桥砼/钢筋量。",
+        "【核心红线】：严禁照抄目录“龙潭河”样例或指导书参考表，设计高程与工程量须自行计算！",
+        "【待黄山同步配合】按 200 m 间距（中间桩号取 10 的整数倍）重画清淤纵断面图，同步更新护岸（优先 1:1 坡比）及冲刷设计。",
+        "【待黄盈斌定稿核对】按 200 m 间距（13 断面，中间桩号取 10 倍数）和 1:1 坡比切横断面图并重新计算清疏土方量。",
+        "【待黄盈斌定稿核对】双层格宾石笼、反滤土工布、草皮护坡、仿木桩、埋石砼挡墙及 4 涵 1 桥工程量。",
         "合流方式：定稿文档存入 chapters/ 对应文件，一键重跑即可刷新终稿与本页。",
     ]
-    _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.58, right_w - 0.36, 4.82, items, size_pt=12.0, space_after_pt=10)
+    _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.56, right_w - 0.36, 4.86, items, size_pt=11.5, space_after_pt=9)
 
 
 def _slide_14_placeholder_stability(slide) -> None:
-    _add_header(slide, "06 队友补页占位", "【队友补页】岸坡抗滑稳定与渗流安全验算（陈益铖）")
+    _add_header(slide, "06 队友补页占位", "【队友补页】优先 1:1 岸坡稳定与渗流安全验算（陈益铖）")
     gap = 0.30
     left_w = 5.75
     right_w = CONTENT_W - left_w - gap
 
-    _add_card(slide, MARGIN_X, CONTENT_TOP, left_w, 5.55, title="控制地质条件与待填安全系数 K 指标", border_hex=ACCENT, bg_hex=WARN_BG)
+    _add_card(slide, MARGIN_X, CONTENT_TOP, left_w, 5.55, title="控制地质条件与 1:1 岸坡稳定验算重点", border_hex=ACCENT, bg_hex=WARN_BG)
     items = [
         "主要验算对象：C类②-1细砂堤基（0+000～1+070、1+220～2+313）与B类③残积黏土段（1+070～1+220）。",
-        "规范依据：《堤防工程设计规范》GB 50286-2013、《水工挡土墙设计规范》SL 379-2007（5级建筑物）。",
-        "【待陈益铖定稿核对】正常运用/洪水骤降工况下 1:1.5 与 1:1 坡式护岸最小抗滑稳定安全系数 K。",
-        "【待陈益铖定稿核对】右岸 518 m 埋石砼挡墙抗滑稳定 Kc、抗倾稳定 K0 与基底应力核验。",
+        "参数选用原则：表3-13岩土建议值作设计重要参考并按规范工况复核；②-1细砂基底摩擦系数通用 0.45、排水涵专项 0.40。",
+        "【待陈益铖同步配合】按 1:1 坡比做岸坡抗滑稳定计算及基础埋深验算，确保安全系数 K 满足 GB 50286-2013 规范要求。",
+        "【待陈益铖定稿核对】右岸 518 m 埋石砼挡墙抗滑稳定 Kc、抗倾稳定 K0 与基底应力核验（SL 379-2007）。",
         "【待陈益铖定稿核对】②-1细砂管涌允许水力比降（0.15）与反滤层防渗安全校验。",
     ]
-    _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.58, left_w - 0.36, 4.82, items, size_pt=12.0, space_after_pt=10)
+    _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.56, left_w - 0.36, 4.86, items, size_pt=11.5, space_after_pt=9)
 
     rx = MARGIN_X + left_w + gap
     _add_placeholder_box(
@@ -615,7 +631,7 @@ def _slide_15_construction_org(slide) -> None:
         f"块石与砂石料：{bm['stone_sand_gravel']}。",
         f"弃土外运：清淤弃渣按指导书附件5规定外运距离 {bm['spoil_haul_distance_km']:.1f} km，严禁堆放行洪断面内。",
         f"施工交通：依托城郊街既有村道衔接临时施工便道，第4部分施工临时工程投资 {p4_sub:.2f} 万元（含导流 {p4_div:.2f} 万、便道 {p4_road:.2f} 万）。",
-        "【待植秀坚定稿补页】：07_施工总平面布置图与土石方调配平衡表。",
+        "【待植秀坚同步配合】：按 13 断面新方案重新做土石方平衡、弃渣调配及施工组织设计（07_施工总平面布置图）。",
     ]
     _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.58, col_w - 0.36, 4.82, right_items, size_pt=12.0, space_after_pt=10)
 
@@ -665,7 +681,7 @@ def _slide_16_management_env_water(slide) -> None:
 
 
 def _slide_17_budget_analysis(slide, out_dir: Path, stats: dict[str, Any]) -> None:
-    _add_header(slide, "08 投资概算", "设计概算构成（广东 2017 省编规 838.19 万元）与合理性")
+    _add_header(slide, "08 投资概算", "指导书参考概算构成（838.19 万元，新方案待重算）")
     img_w = 7.35
     gap = 0.28
     info_w = CONTENT_W - img_w - gap
@@ -675,18 +691,18 @@ def _slide_17_budget_analysis(slide, out_dir: Path, stats: dict[str, Any]) -> No
     bs = stats["budget_stats"]
     rn = BUDGET_TABLE["rounding_notes"]
     rx = MARGIN_X + img_w + gap
-    _add_card(slide, rx, CONTENT_TOP, info_w, 5.55, title="投资结构与原表严谨校核", border_hex=PRIMARY)
+    _add_card(slide, rx, CONTENT_TOP, info_w, 5.55, title="参考投资结构与新方案重算提示", border_hex=PRIMARY)
     bullets = [
         f"编制标准：{BUDGET_TABLE['standard']}，价格水平 {BUDGET_TABLE['price_level_date']}。",
-        f"总投资 {bs['grand_total_wan']:.2f} 万元：一至五部分 {bs['p1_to_p5_wan']:.2f} 万 + 预备费 {bs['reserve_wan']:.2f} 万（5%）= 主体 {bs['main_wan']:.2f} 万；专项 {bs['special_wan']:.2f} 万。",
-        f"单公里指标：折合治理河长约 {bs['grand_total_wan'] / PROJECT_META['governed_length_km']:.1f} 万元/km，符合广东中小河流治理造价区间。",
-        f"原表纠偏与尾差说明：补全施工房屋建筑截断值 {rn['temp_housing_recovered_wan']:.2f} 万元；建安与独立费存在 {rn['construction_sum_diff_wan']:+.2f}/{rn['independent_sum_diff_wan']:+.2f} 万元原表四舍五入尾差，总投资严格闭合。",
+        f"参考总投资 {bs['grand_total_wan']:.2f} 万元：一至五部分 {bs['p1_to_p5_wan']:.2f} 万 + 预备费 {bs['reserve_wan']:.2f} 万 = 主体 {bs['main_wan']:.2f} 万；专项 {bs['special_wan']:.2f} 万。",
+        f"【重要口径】：{PROJECT_META['budget_reference_note']}。",
+        f"原表核验：补全施工房屋建筑截断值 {rn['temp_housing_recovered_wan']:.2f} 万元；建安与独立费存在 {rn['construction_sum_diff_wan']:+.2f}/{rn['independent_sum_diff_wan']:+.2f} 万元四舍五入尾差，参考总投资严格闭合。",
     ]
-    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.58, info_w - 0.32, 4.82, bullets, size_pt=11.5, space_after_pt=9)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.56, info_w - 0.32, 4.86, bullets, size_pt=11.0, space_after_pt=8)
 
 
 def _slide_18_discrepancy_ledger(slide) -> None:
-    _add_header(slide, "09 质量管控", "原始资料 7 处跨文件差异核查与全组统一口径台账")
+    _add_header(slide, "09 质量管控", f"原始资料 {len(DISCREPANCIES)} 处跨文件差异核查与全组统一口径台账")
     headers = ["#", "差异主题", "原始资料冲突点", "本项目统一执行口径", "责任人"]
     rows = [
         [str(d.seq), d.topic, d.source_conflict, d.unified_convention, d.owner]
@@ -694,7 +710,7 @@ def _slide_18_discrepancy_ledger(slide) -> None:
     ]
     _add_styled_table(
         slide, MARGIN_X, CONTENT_TOP, CONTENT_W, 5.55,
-        headers, rows, col_widths=[0.42, 1.85, 4.30, 4.46, 1.20], font_pt=8.5,
+        headers, rows, col_widths=[0.38, 1.75, 4.35, 4.60, 1.15], font_pt=7.8,
     )
 
 
@@ -711,18 +727,18 @@ def _slide_19_schedule_and_qa(slide) -> None:
     ]
     _add_styled_table(
         slide, MARGIN_X, CONTENT_TOP, left_w, 5.55,
-        headers, rows, col_widths=[0.78, 3.42, 1.35, 2.00], font_pt=8.5,
+        headers, rows, col_widths=[0.78, 3.42, 1.35, 2.00], font_pt=8.2,
     )
 
     rx = MARGIN_X + left_w + gap
     _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="冯宇浩统稿 8 段式与排版硬核查", border_hex=SECONDARY)
     qa_items = [
-        f"版面基准：{FORMATTING_SPEC.paper_size}，上下 {FORMATTING_SPEC.margin_top_cm} cm、左右 {FORMATTING_SPEC.margin_left_cm} cm，页眉 {FORMATTING_SPEC.header_distance_cm} cm、页脚 {FORMATTING_SPEC.footer_distance_cm} cm。",
-        f"字体行距：正文小四宋体（{FORMATTING_SPEC.body_pt:.0f} pt）{FORMATTING_SPEC.line_spacing_multiple} 倍行距、首行缩进2字符；章题小三黑体（{FORMATTING_SPEC.chapter_pt:.0f} pt）。",
+        f"届别与师资：封面与正文页眉统一为 {STUDENT_INFO.graduation_year}，指导教师 {STUDENT_INFO.advisor_name}（评语页签字栏保持下划线留空）。",
+        f"版面基准：{FORMATTING_SPEC.paper_size}，上下 {FORMATTING_SPEC.margin_top_cm} cm、左右 {FORMATTING_SPEC.margin_left_cm} cm；正文小四宋体 {FORMATTING_SPEC.line_spacing_multiple} 倍行距。",
         f"字数门槛：个人版正文 ≥ {FORMATTING_SPEC.min_body_words:,} 字，中文摘要 ≤ {FORMATTING_SPEC.max_abstract_words} 字，关键词 {FORMATTING_SPEC.keyword_count_min}～{FORMATTING_SPEC.keyword_count_max} 个。",
         "热插拔机制：支持 chapters/ 目录放入 6 名队友 .docx 自动替换并统一样式，搭配 GitHub Actions CI + LibreOffice 自动转 PDF 质检。",
     ]
-    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.58, right_w - 0.32, 4.82, qa_items, size_pt=11.5, space_after_pt=10)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.56, right_w - 0.32, 4.86, qa_items, size_pt=11.0, space_after_pt=9)
 
 
 def _slide_20_conclusions_benefits(slide, stats: dict[str, Any]) -> None:
@@ -731,20 +747,20 @@ def _slide_20_conclusions_benefits(slide, stats: dict[str, Any]) -> None:
     rev = stats["revetment_stats"]
     cards = [
         (
-            "一、防洪排涝全面达标", PRIMARY,
-            f"全段清淤 {PROJECT_META['governed_length_km']:.3f} km 并拆除重建卡口桥 3 后，漫滩主口径下 0+700 村庄段 5 年一遇设计水位降至 {ws['village_floodplain_p20_design_m']:.2f} m，低于现状民房 {ws['village_freeboard_min_m']:.2f} m，归槽最大水位降幅达 {ws['channel_max_drop_m']:.2f} m，防洪安全可靠。",
+            "一、13 断面新清疏方案与降幅核验", PRIMARY,
+            f"全段 {PROJECT_META['governed_length_km']:.3f} km 采用 13 个控制断面（约 200 m 间距、清疏深度 {PROJECT_META['dredging_depth_range_m']}、设计河底 39.86～46.17 m、均坡 2.73‰）并扩建桥 3；原参考归槽 P=20% 均降 {ws['channel_p20_avg_drop_m']:.2f} m（最大 {ws['channel_p20_max_drop_m']:.2f} m）、P=10% 最大 {ws['channel_p10_max_drop_m']:.2f} m；起点 39.86 m 低于箱涵底板 40.71 m 待复核接顺。",
         ),
         (
-            "二、结构生态协调可行", SECONDARY,
-            f"针对 C 类细砂堤基特点，因地制宜布设双层格宾+草皮 {rev['gabion_m']:.0f} m（优先 1:1.5 缓坡）、埋石砼挡墙 {rev['rubble_concrete_m']:.0f} m 及仿木桩 {rev['imitation_pile_m']:.0f} m，兼顾抗冲稳定、柔性透水与农村水系生态景观。",
+            "二、优先 1:1 护坡与细砂地基防护", SECONDARY,
+            f"针对 C 类②-1细砂堤基（摩擦系数通用 0.45、排水涵专项 0.40），布设双层格宾+草皮 {rev['gabion_m']:.0f} m、埋石砼挡墙 {rev['rubble_concrete_m']:.0f} m 及仿木桩 {rev['imitation_pile_m']:.0f} m（总长 {rev['total_m']:.0f} m），护坡优先按 1:1 设计并须经岸坡稳定计算达标。",
         ),
         (
-            "三、投资规模经济合理", SUCCESS,
-            f"按粤水建管【2017】37 号编规估算总投资 {stats['budget_stats']['grand_total_wan']:.2f} 万元（主体 {stats['budget_stats']['main_wan']:.2f} 万 + 专项 {stats['budget_stats']['special_wan']:.2f} 万），直接保护人口 {PROJECT_META['protected_population_wan']:.1f} 万人及耕地 {PROJECT_META['protected_farmland_wan_mu']:.2f} 万亩，社会公益效益显著。",
+            "三、参考投资与社会公益效益", SUCCESS,
+            f"按粤水建管【2017】37 号编规指导书参考总投资 {stats['budget_stats']['grand_total_wan']:.2f} 万元（仅作参考，新概算及弃土费待肖晟昱重算），直接保护人口 {PROJECT_META['protected_population_wan']:.1f} 万人及耕地 {PROJECT_META['protected_farmland_wan_mu']:.2f} 万亩，防洪与乡村振兴效益显著。",
         ),
         (
-            "四、资料口径闭环可控", ACCENT,
-            f"全面梳理并统一 7 处原始资料跨文件差异，建立单一数据源驱动的 Excel/Word/PPT/图件全自动流水线与 CI 质检体系，保障全组 7 人成果数出同源、逻辑自洽。",
+            "四、9 处口径差异闭环与自动质控", ACCENT,
+            f"全面梳理并统一 {len(DISCREPANCIES)} 处跨文件差异（含 ZK5 标贯空白、P=20%/10% 归槽降幅区分、箱涵接顺警示与设计红线），建立单一数据源驱动的 Excel/Word/PPT/图件全自动流水线与远端 CI 质检体系。",
         ),
     ]
     gap_x, gap_y = 0.28, 0.26
@@ -755,30 +771,30 @@ def _slide_20_conclusions_benefits(slide, stats: dict[str, Any]) -> None:
         cx = MARGIN_X + c * (cw + gap_x)
         cy = CONTENT_TOP + r * (ch + gap_y)
         _add_card(slide, cx, cy, cw, ch, title=title, border_hex=color)
-        _add_textbox(slide, cx + 0.20, cy + 0.62, cw - 0.40, ch - 0.76, body, size_pt=12.5, color_hex=TEXT_DARK)
+        _add_textbox(slide, cx + 0.18, cy + 0.56, cw - 0.36, ch - 0.68, body, size_pt=11.5, color_hex=TEXT_DARK)
 
 
 def _slide_21_pending_and_next_steps(slide) -> None:
-    _add_header(slide, "10 下阶段建议", "现阶段待完善项与下阶段施工图及合流工作建议")
+    _add_header(slide, "10 下阶段协同", "6 名队友新方案同步配合事项与下阶段工作建议")
     gap = 0.30
     col_w = (CONTENT_W - gap) / 2
 
-    _add_card(slide, MARGIN_X, CONTENT_TOP, col_w, 5.55, title="6 名队友定稿合流待补关键项", border_hex=ACCENT)
+    _add_card(slide, MARGIN_X, CONTENT_TOP, col_w, 5.55, title="6 名队友新方案同步配合事项", border_hex=ACCENT)
     pending_items = [
-        f"{iface.member_name}（{iface.due_label}）：{iface.placeholder_items}。"
+        f"{iface.member_name}（{iface.due_label}）：{iface.sync_action_item}"
         for iface in TEAM_INTERFACES
     ]
-    _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.58, col_w - 0.36, 4.82, pending_items, size_pt=11.5, space_after_pt=9)
+    _add_bullets(slide, MARGIN_X + 0.16, CONTENT_TOP + 0.54, col_w - 0.32, 4.90, pending_items, size_pt=10.5, space_after_pt=7)
 
     rx = MARGIN_X + col_w + gap
-    _add_card(slide, rx, CONTENT_TOP, col_w, 5.55, title="施工图阶段与交付前人工收尾建议", border_hex=PRIMARY)
+    _add_card(slide, rx, CONTENT_TOP, col_w, 5.55, title="关键复核与交付前人工收尾建议", border_hex=PRIMARY)
     next_items = [
-        "施工图细化：复核②-1细砂段换填深度、反滤级配及4座排水涵精确桩号与出口消能。",
-        "度汛与监测：严格安排枯水期导流施工，加强 0+700 村庄段与桥3施工期水位监测。",
-        "热插拔一键合流：收齐队友 .docx 放入 chapters/ 目录，推送触发 CI 自动重编并导出 PDF。",
-        "人工终检四步：Windows Word Ctrl+A→F9 刷新自动目录、补签扉页/评语、按需叠加奥维卫星底图（--basemap）、汇总全套 CAD 图册装订。",
+        "首要接顺复核：罗焕恒复核起点 39.86 m 低于下游箱涵底板 40.71 m 的接顺方案并重算水面线，同步提供 13 断面原表替换暂定分段纵坡表。",
+        "图算稳定闭环：黄山/黄盈斌按 200 m 间距（中间桩号取 10 倍数）与 1:1 坡比出图算量；陈益铖完成 1:1 岸坡稳定与基础埋深验算。",
+        "施组概算闭环：植秀坚按新方案重做土石方平衡与施组；肖晟昱重算工程概算及弃土费（原 838.19 万仅供参考）。",
+        "人工终检四步：Windows Word Ctrl+A→F9 刷新目录、评语页手签（签字栏保留下划线）、按需 --basemap 叠加奥维底图、合装全套 CAD 图册。",
     ]
-    _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.58, col_w - 0.36, 4.82, next_items, size_pt=12.0, space_after_pt=11)
+    _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.54, col_w - 0.32, 4.90, next_items, size_pt=11.0, space_after_pt=9)
 
 
 def _slide_22_acknowledgement(slide) -> None:
@@ -800,13 +816,13 @@ def _slide_22_acknowledgement(slide) -> None:
 
     roster_str = "、".join(PROJECT_META["team_roster"])
     thanks_text = (
-        f"衷心感谢{STUDENT_INFO.school}{STUDENT_INFO.college}各位老师在毕业设计期间的悉心指导，"
+        f"衷心感谢{STUDENT_INFO.school}{STUDENT_INFO.college}指导教师{STUDENT_INFO.advisor_name}老师及各位评委老师在毕业设计期间的悉心指导，"
         f"感谢项目组全体成员（{roster_str}）在 6 周设计周期内的通力协作！\n\n"
-        f"汇报人：{STUDENT_INFO.name}　|　学号：{STUDENT_INFO.student_id}　|　班级：{STUDENT_INFO.class_name}　|　{PROJECT_META['report_date']}"
+        f"{STUDENT_INFO.graduation_year}  |  汇报人：{STUDENT_INFO.name}  |  学号：{STUDENT_INFO.student_id}  |  班级：{STUDENT_INFO.class_name}  |  {PROJECT_META['report_date']}"
     )
     _add_textbox(
         slide, 1.4, 4.00, SLIDE_W - 2.8, 2.30,
-        thanks_text, size_pt=15, color_hex="E2E8F0", align=PP_ALIGN.CENTER, ea_font=EA_BODY_FONT,
+        thanks_text, size_pt=14.5, color_hex="E2E8F0", align=PP_ALIGN.CENTER, ea_font=EA_BODY_FONT,
     )
 
 
@@ -960,15 +976,21 @@ def _add_styled_table(slide, left: float, top: float, width: float, height: floa
         for ci, cw in enumerate(col_widths):
             table.columns[ci].width = Inches(width * cw / total_spec)
 
+    # 显式均分行高并在高密度表格下压缩上下内边距，防止 LibreOffice Impress 渲染越界
+    row_h = height / n_rows
+    v_pad = 0.015 if n_rows >= 10 else 0.025
+    for ri in range(n_rows):
+        table.rows[ri].height = Inches(row_h)
+
     for ci, head in enumerate(headers):
         cell = table.cell(0, ci)
         cell.fill.solid()
         cell.fill.fore_color.rgb = RGBColor.from_string(PRIMARY)
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        cell.margin_left = Inches(0.05)
-        cell.margin_right = Inches(0.05)
-        cell.margin_top = Inches(0.03)
-        cell.margin_bottom = Inches(0.03)
+        cell.margin_left = Inches(0.04)
+        cell.margin_right = Inches(0.04)
+        cell.margin_top = Inches(v_pad)
+        cell.margin_bottom = Inches(v_pad)
         p = cell.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
         _set_run_font(p.add_run(), head, ea_font=EA_TITLE_FONT, size_pt=font_pt, bold=True, color_hex=WHITE)
@@ -980,10 +1002,10 @@ def _add_styled_table(slide, left: float, top: float, width: float, height: floa
             cell.fill.solid()
             cell.fill.fore_color.rgb = RGBColor.from_string(bg)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            cell.margin_left = Inches(0.05)
-            cell.margin_right = Inches(0.05)
-            cell.margin_top = Inches(0.02)
-            cell.margin_bottom = Inches(0.02)
+            cell.margin_left = Inches(0.04)
+            cell.margin_right = Inches(0.04)
+            cell.margin_top = Inches(v_pad)
+            cell.margin_bottom = Inches(v_pad)
             p = cell.text_frame.paragraphs[0]
             p.alignment = PP_ALIGN.CENTER if ci == 0 else PP_ALIGN.LEFT
             _set_run_font(p.add_run(), str(val), ea_font=EA_BODY_FONT, size_pt=font_pt, bold=False, color_hex=TEXT_DARK)
