@@ -138,7 +138,7 @@ def build_abstract(mode: str = "personal") -> tuple[str, tuple[str, ...]]:
         f"（P=10%最大{ws['channel_p10_max_drop_m']:.2f} m）。工程治理河长{m['governed_length_km']} km，"
         f"采用罗焕恒{ds['nominal_spacing_m']} m间距（{ds['section_count']}断面，中间桩号取10的整数倍）、"
         f"清疏{m['dredging_depth_range_m']}新方案（河底{ds['start_design_bed_m']:.2f}～{ds['end_design_bed_m']:.2f} m、"
-        f"均坡{ds['avg_slope_permille']:.2f}‰，暂定分段纵坡待核实，起点低于箱涵底板{ds['outlet_culvert_invert_m']:.2f} m"
+        f"均坡{ds['avg_slope_permille']:.2f}‰，加权均深{ds['weighted_avg_depth_m']:.2f} m，起点低于箱涵底板{ds['outlet_culvert_invert_m']:.2f} m"
         f"待复核接顺并更新水面线）；新建护岸{m['revetment_total_km']} km（双层格宾+草皮为主，坡比优先1:1并经稳定验算），"
         f"重建排水涵{m['culvert_rebuild_count']}座、机耕桥{m['bridge_rebuild_count']}座。"
         f"原指导书参考总投资{b_map['TOTAL']:.2f}万元（新方案概算待重算），防洪与生态效益显著。"
@@ -336,7 +336,7 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
                 f"全面切换采用罗焕恒{ds['nominal_spacing_m']} m间距（{ds['section_count']}个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
                 f"清疏深度{m['dredging_depth_range_m']}新方案，起点设计河底高程{ds['start_design_bed_m']:.2f} m、"
                 f"终点设计河底高程{ds['end_design_bed_m']:.2f} m、全段平均纵坡约{ds['avg_slope_permille']:.2f}‰"
-                f"（当前13断面分段纵坡明细采用{ds['placeholder_tag']}）。新建生态与结构护岸总长{m['revetment_total_km']:.3f} km"
+                f"（正式采用{ds['source_label']}，按地勘第5章分段淤积中值确定：下游/上游0.85 m、中游1.25 m，全长加权均深{ds['weighted_avg_depth_m']:.2f} m）。新建生态与结构护岸总长{m['revetment_total_km']:.3f} km"
                 f"（其中左岸{m['revetment_left_m']:.0f} m、右岸{m['revetment_right_m']:.0f} m），主推方案为"
                 f"{m['gabion_spec']}（共{m['revetment_gabion_m']:.0f} m，占82.43%），局部生态过渡段设仿木桩护岸"
                 f"{m['revetment_imitation_pile_m']:.0f} m（占6.08%，坡比优先1:1并经稳定验算），右岸K1+187～K1+702陡窄受限段设埋石砼挡墙"
@@ -452,7 +452,7 @@ def _build_chapter_2(mode: str) -> ChapterSpec:
                 f"降至下游{DREDGING_TABLE_1[0].existing_bed_m:.2f} m，平均河底坡降约为{h['river_slope_permille']:.2f}‰；"
                 f"切换罗焕恒200 m间距（13个断面，除起终点外中间桩号取10的整数倍）、清疏深度{m['dredging_depth_range_m']}新方案后，"
                 f"起点设计河底高程为{ds['start_design_bed_m']:.2f} m、终点为{ds['end_design_bed_m']:.2f} m、平均纵坡约"
-                f"{ds['avg_slope_permille']:.2f}‰（{ds['placeholder_tag']}）。"
+                f"{ds['avg_slope_permille']:.2f}‰（正式采用{ds['source_label']}，全长加权均深{ds['weighted_avg_depth_m']:.2f} m）。"
                 f"流域属亚热带季风气候，{h['climate']}，前汛期（4～6月）多锋面低槽暴雨，后汛期（7～9月）受热带气旋降水影响显著，"
                 f"短历时强降雨易引发山区性小河道快速汇流涨水。{intro_extra}"
             ),
@@ -885,18 +885,18 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
                 f"{ds['nominal_spacing_m']} m间距新方案（共{ds['section_count']}个断面，{m['station_rounding_rule']}），"
                 f"清疏深度{m['dredging_depth_range_m']}，起点设计河底高程{ds['start_design_bed_m']:.2f} m、"
                 f"终点设计河底高程{ds['end_design_bed_m']:.2f} m、全段平均纵坡约{ds['avg_slope_permille']:.2f}‰。"
-                f"13断面分段纵坡明细见表4.2，当前为{ds['placeholder_tag']}；且因起点设计河底{ds['start_design_bed_m']:.2f} m"
+                f"13断面清疏设计明细见表4.2（正式采用{ds['source_label']}，按地勘第5章分段淤积厚度取中值：下游0～1187 m取0.85 m、中游1187～1910 m取1.25 m、上游1910～2313 m取0.85 m，全长加权平均清疏深度{ds['weighted_avg_depth_m']:.2f} m）；且因起点设计河底{ds['start_design_bed_m']:.2f} m"
                 f"低于下游箱涵（涵洞1）进口底板{ds['outlet_culvert_invert_m']:.2f} m，原指导书表6/表7参考水面线不可直接套用，"
-                f"已与表4.2清疏明细解耦并单列说明，待罗焕恒复核接顺方案并替换更新。"
+                f"已与表4.2清疏明细解耦并单列说明，待罗焕恒复核出口接顺与分区过渡并更新水面线。"
             ),
             TableBlock(
-                caption="表4.2  黄场坑全河段13断面新方案清疏设计明细表（暂定分段纵坡方案）",
-                headers=("序号", "设计桩号", "现状河底(m)", "设计河底(m)", "清疏深度(m)", "分段纵坡(‰)", "备注"),
+                caption="表4.2  黄场坑全河段13断面新方案清疏设计明细表（罗焕恒200 m间距原表）",
+                headers=("序号", "设计桩号", "现状河底(m)", "设计河底(m)", "清疏深度(m)", "相邻纵坡(‰)", "地勘分区与备注"),
                 rows=dredge_rows,
                 col_widths_cm=(1.0, 1.85, 1.75, 1.75, 1.75, 1.75, 4.81),
                 right_align_cols=(2, 3, 4, 5),
                 center_align_cols=(0, 1),
-                note=f"{ds['placeholder_tag']}；除起终点（HCK0+000、HCK2+313）外，中间桩号统一取10的整数倍且不带小数；清疏深度严格按“现状河底-设计河底”闭合（0.85～1.25 m，平均纵坡约{ds['avg_slope_permille']:.2f}‰）。{ds['outlet_culvert_invert_conflict']}",
+                note=f"数据来源：{ds['source_label']}；除起终点（HCK0+000、HCK2+313）外，中间桩号统一取10的整数倍且不带小数；清疏深度按地勘第5章分段淤积中值确定（下游/上游0.85 m、中游1.25 m，加权均深{ds['weighted_avg_depth_m']:.2f} m，全段平均纵坡约{ds['avg_slope_permille']:.2f}‰）。{ds['outlet_culvert_invert_conflict']}",
             ),
             ParagraphBlock(
                 f"（2）新建护岸工程总长{m['revetment_total_km']:.3f} km（即{m['revetment_left_m'] + m['revetment_right_m']:.0f} m，其中左岸{m['revetment_left_m']:.0f} m、"
@@ -923,7 +923,7 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
             ),
             ParagraphBlock(
                 "河道清疏断面宽深关系兼顾了河床造床稳定与两岸既有建构筑物安全：清疏底宽、岸顶高程及边坡坡比均按规范自行设计计算，"
-                "不照搬指导书参考表、不随意编造；清疏底高程按13断面新方案（表4.2，清疏深度0.85～1.25 m，暂定分段纵坡待罗焕恒原表核实替换）"
+                "不照搬指导书参考表、不随意编造；清疏底高程按罗焕恒13断面正式原表（表4.2，清疏深度0.85～1.25 m，加权均深0.98 m）"
                 "控制，同时重点复核起点设计河底39.86 m与下游箱涵（涵洞1）进口底板40.71 m的接顺过渡，防止深挖诱发既有箱涵、民房与桥台基础失稳。"
                 "通过全段清疏与生态护岸协同实施，既可提升5年一遇行洪能力，又能在枯水期维持适宜过水深槽，实现河道长效冲淤平衡。"
             ),
@@ -980,7 +980,7 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
                 f"河道清淤疏浚全面采用罗焕恒200 m间距（13个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
                 f"清疏深度{m['dredging_depth_range_m']}新方案（起点设计河底{DREDGING_SCHEME_META['start_design_bed_m']:.2f} m、"
                 f"终点{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m、全段平均纵坡约{DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰，"
-                f"{DREDGING_SCHEME_META['placeholder_tag']}），并须重点复核起点39.86 m低于下游箱涵（涵洞1）进口底板40.71 m的接顺过渡。"
+                f"{DREDGING_SCHEME_META['source_label']}），并须重点复核起点39.86 m低于下游箱涵（涵洞1）进口底板40.71 m的出口接顺及HCK1+187/HCK1+910分区过渡。"
                 f"清疏底宽与边坡按规范自主设计计算并与两侧护脚顺接；遇现有完好挡墙段预留足够安全距离，严禁掏空既有基础。"
                 f"由于清淤除草后糙率由{HYDROLOGY_DATA['roughness_before']:.3f}降至{HYDROLOGY_DATA['roughness_after']:.3f}，"
                 f"局部行洪流速有所增大，且河床下伏②-1细砂抗冲能力较差，护脚埋深必须大于河床最大局部冲刷深度。"
@@ -1433,7 +1433,7 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
                 f"工程规模确定为Ⅴ等5级，全段清淤疏浚{m['dredging_length_km']:.3f} km——全面切换罗焕恒"
                 f"{ds['nominal_spacing_m']} m间距（{ds['section_count']}个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
                 f"清疏深度{m['dredging_depth_range_m']}新方案（起点设计河底{ds['start_design_bed_m']:.2f} m、终点"
-                f"{ds['end_design_bed_m']:.2f} m、平均纵坡约{ds['avg_slope_permille']:.2f}‰，当前明细为{ds['placeholder_tag']}）；"
+                f"{ds['end_design_bed_m']:.2f} m、平均纵坡约{ds['avg_slope_permille']:.2f}‰，已正式接入{ds['source_label']}，加权均深{ds['weighted_avg_depth_m']:.2f} m）；"
                 f"新建生态及结构护岸{m['revetment_total_km']:.3f} km、重建排水涵{m['culvert_rebuild_count']}座、"
                 f"拆除重建机耕桥{m['bridge_rebuild_count']}座（桥3扩至4.0 m×2.0 m）。水文采纳方法②推理公式法"
                 f"（P=20%洪峰26.0 m³/s、P=10%洪峰31.5 m³/s）；在指导书原表6/表7参考口径下，漫滩水面线P=20%沿程水位"
@@ -1491,10 +1491,10 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
                 indent_chars=2,
             ),
             ParagraphBlock(
-                "重点由罗焕恒复核13断面新方案起点设计河底高程39.86 m低于下游箱涵（涵洞1）进口底板高程40.71 m的接顺问题，"
-                "提供13断面原表以替换当前暂定分段纵坡明细，并重新推求更新沿程水面线；全组严格遵守“原始资料与水文数据可用、"
+                "重点由罗焕恒复核13断面正式原表起点设计河底高程39.86 m低于下游箱涵（涵洞1）进口底板高程40.71 m的出口接顺问题"
+                "以及HCK1+187/HCK1+910分区过渡与原HCK0+101.310局部低点，并重新推求更新沿程水面线；全组严格遵守“原始资料与水文数据可用、"
                 "河底/岸顶高程与底宽坡比须按规范自主计算”红线；对4座重建排水涵结合实测河岸圆涵管点位与村委农田排涝渠实际出口精确放样核号。",
-                bold_prefix="（1）优先复核起点接顺、替换13断面原表与核定排水涵坐标：",
+                bold_prefix="（1）优先复核起点接顺、分区过渡水面线与核定排水涵坐标：",
             ),
             ParagraphBlock(
                 "鉴于②-1细砂层属中等透水、抗冲极差的管涌型C类堤基（基底摩擦系数通用/护岸0.45、排水涵专项0.40），"
@@ -1544,7 +1544,7 @@ def _build_characteristics_table(caption: str) -> TableBlock:
         rows=tuple(rows),
         col_widths_cm=(1.1, 3.8, 1.5, 4.16, 4.1),
         center_align_cols=(0, 2),
-        note="表内标有“[待...]”或“[暂定...]”者为队友专业定量接口及待核实项，其余为指导书/地勘/测量冻结口径。",
+        note="表内标有“[待...]”者为队友专业定量接口待定稿核对项，其余为指导书/地勘/测量及罗焕恒13断面原表冻结口径。",
     )
 
 

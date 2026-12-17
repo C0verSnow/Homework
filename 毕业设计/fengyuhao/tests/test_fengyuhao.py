@@ -29,6 +29,7 @@ if str(ROOT_DIR) not in sys.path:
 from build_docx import build_all_docx
 from generate_all import generate_all
 from project_data import (
+    DREDGING_SCHEME_META,
     DREDGING_TABLE_1,
     FORMATTING_SPEC,
     GEOLOGY_DATA,
@@ -41,7 +42,7 @@ from project_data import (
 )
 
 EXCEL_ERROR_TOKENS = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "Err:")
-FORBIDDEN_TOKENS = ("2026届", "0.2～0.5", "0.2~0.5", "唯一取值依据", "陈益山", "肖晟晟")
+FORBIDDEN_TOKENS = ("2026届", "0.2～0.5", "0.2~0.5", "唯一取值依据", "陈益山", "肖晟晟", "暂定分段纵坡", "待罗焕恒原表核实替换")
 EXPECTED_EXCEL_SHEETS = (
     "工程特性汇总表",
     "6周协同进度甘特图",
@@ -89,8 +90,15 @@ def test_new_dredging_scheme_and_geology_contract() -> None:
     assert PROJECT_META["governed_length_km"] == pytest.approx(2.313)
     assert GEOLOGY_DATA["total_drilling_m"] == pytest.approx(142.50)
 
+    assert DREDGING_SCHEME_META["is_provisional"] is False
+    assert DREDGING_SCHEME_META["weighted_avg_depth_m"] == pytest.approx(0.98)
     assert len(DREDGING_TABLE_1) == 13
     assert DREDGING_TABLE_1[0].design_bed_m == pytest.approx(39.86)
+    assert DREDGING_TABLE_1[1].existing_bed_m == pytest.approx(40.75)
+    assert DREDGING_TABLE_1[1].design_bed_m == pytest.approx(39.90)
+    assert DREDGING_TABLE_1[6].dredging_depth_m == pytest.approx(1.25)  # HCK1+200 中游较深淤积段
+    assert DREDGING_TABLE_1[9].design_bed_m == pytest.approx(43.20)  # HCK1+800
+    assert DREDGING_TABLE_1[11].design_bed_m == pytest.approx(45.65)  # HCK2+200
     assert DREDGING_TABLE_1[-1].design_bed_m == pytest.approx(46.17)
     for idx, row in enumerate(DREDGING_TABLE_1, start=1):
         assert 0.85 - 1e-6 <= row.dredging_depth_m <= 1.25 + 1e-6, f"清疏深度越界：{row.station}={row.dredging_depth_m}"
@@ -148,7 +156,7 @@ def test_excel_deliverable(generated_outputs: tuple[Path, dict[str, Path]]) -> N
     # Sheet 3 解耦校验：包含 13 断面新方案子表 A 与 24 断面原水面线子表 B
     ws_hydro = wb["清淤与水面线核验表"]
     hydro_text = "\n".join(str(v) for row in ws_hydro.iter_rows(values_only=True) for v in row if v is not None)
-    for token in ("子表A", "子表B", "暂定分段纵坡方案", "39.86", "46.17", "40.71", "1.25", "1.38"):
+    for token in ("子表A", "子表B", "黄场坑各片区河道清疏设计特性表_200m.xlsx", "39.86", "46.17", "40.71", "1.25", "1.38"):
         assert token in hydro_text, f"Sheet 3 缺少关键核验内容：{token}"
 
     # Sheet 5 校验：ZK5 标贯单元格必须为空白（None），且包含全部 6 名队友同步配合事项

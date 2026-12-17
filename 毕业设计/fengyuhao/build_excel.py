@@ -199,7 +199,7 @@ def _build_characteristics_sheet(wb: Workbook) -> None:
             f"（约{PROJECT_META['dredging_spacing_m']} m间距，除起终点外中间桩号取10的整数倍）、清疏深度{PROJECT_META['dredging_depth_range_m']}"
             f"（设计河底{PROJECT_META['dredging_start_bed_m']:.2f}～{PROJECT_META['dredging_end_bed_m']:.2f} m，均坡{PROJECT_META['dredging_avg_slope_permille']:.2f}‰）新方案；"
             f"护坡坡比{PROJECT_META['preferred_slope_ratio']}；水文采{PROJECT_META['flood_method_adopted']}；{PROJECT_META['budget_reference_note']}。"
-            "橙色高亮行含[待定稿核对]或[暂定]项，待对应专业核实定稿后替换。"
+            "橙色高亮行含[待定稿核对]项，待对应专业核实定稿后替换。"
         ),
         font=FONT_NOTE,
         fill=FILL_WHITE,
@@ -489,9 +489,9 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
         row=1,
         end_col=total_cols,
         text=(
-            f"子表A：罗焕恒{DREDGING_SCHEME_META['section_count']}断面新方案清疏核验表"
-            f"（约{DREDGING_SCHEME_META['nominal_spacing_m']} m间距，清疏深度{PROJECT_META['dredging_depth_range_m']}）"
-            f" {DREDGING_SCHEME_META['placeholder_tag']}"
+            f"子表A：罗焕恒{DREDGING_SCHEME_META['section_count']}断面正式清疏设计核验表"
+            f"（约{DREDGING_SCHEME_META['nominal_spacing_m']} m间距，清疏深度{PROJECT_META['dredging_depth_range_m']}，加权均深{DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m）"
+            f" — {DREDGING_SCHEME_META['source_label']}"
         ),
         font=FONT_TITLE,
         fill=FILL_TITLE,
@@ -528,7 +528,7 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
     for col_idx, text in enumerate(sub_a_headers, start=1):
         _style_cell(ws, 3, col_idx, text, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
     for col_idx in range(11, total_cols + 1):
-        val = "编制依据与暂定核实说明" if col_idx == 11 else None
+        val = "地勘淤积分区与复核说明" if col_idx == 11 else None
         _style_cell(ws, 3, col_idx, val, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
     ws.merge_cells(start_row=3, start_column=11, end_row=3, end_column=total_cols)
 
@@ -590,7 +590,7 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
             f'=IF(COUNTIF(H{a_mid_start}:H{a_mid_end},"合格")={n_dredge - 2},"11中间桩全合格","需复核")',
             f'=IF(AND(ROUND(MIN(F{a_start}:F{a_end}),2)>={DREDGING_SCHEME_META["depth_min_m"]:.2f},ROUND(MAX(F{a_start}:F{a_end}),2)<={DREDGING_SCHEME_META["depth_max_m"]:.2f}),"0.85～1.25全达标","超限")',
             f'=IF(COUNTIF(J{a_mid_start}:J{a_end},"递增合格")={n_dredge - 1},"全程无倒坡","异常")',
-            f"动态核验：最大清疏深度 1.25 m（HCK2+200），终点设计河底 {DREDGING_SCHEME_META['end_design_bed_m']:.2f} m",
+            f"动态核验：最大清疏深度 1.25 m（中游较深淤积段 HCK1+200～HCK1+800 绿色行），终点设计河底 {DREDGING_SCHEME_META['end_design_bed_m']:.2f} m",
             BORDER_SUBTOTAL,
             None,
             FONT_MINT,
@@ -616,7 +616,7 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
             f"=COUNT(A{a_start}:A{a_end})",
             f"=E{a_start}-{DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f}",
             f'=IF(I{r_a_avg}<0,"低于涵洞底板需复核","接顺合格")',
-            "左侧数值分别为：控制断面数(13)、起点河底相对下游涵洞1底板40.71 m高差(-0.85 m)；待罗焕恒复核接顺",
+            f"左侧数值分别为：控制断面数(13)、起点河底相对下游涵洞1底板40.71 m高差(-0.85 m)；全长按地勘分区加权平均清疏深度 {DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m，待罗焕恒复核接顺",
             BORDER_TOTAL,
             None,
             FONT_AMBER,

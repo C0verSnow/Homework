@@ -1690,7 +1690,7 @@ def _draw_title_block(ax: plt.Axes, scale_len_m: float, basemap_mode: str) -> No
 
 
 def _draw_waterline_chart(output_path: Path) -> None:
-    """图 2：治理前后水面线及新13断面设计河底对比图（上：漫滩表7参考+新13断面暂定河底；下：归槽表6降幅）。"""
+    """图 2：治理前后水面线及罗焕恒13断面正式设计河底对比图（上：漫滩表7参考+13断面原表设计河底；下：归槽表6降幅）。"""
     fp_rows = HYDROLOGY_DATA["waterline_floodplain_table_7"]
     ch_rows = HYDROLOGY_DATA["waterline_channel_table_6"]
     summary = HYDROLOGY_DATA["waterline_summary"]
@@ -1735,7 +1735,7 @@ def _draw_waterline_chart(output_path: Path) -> None:
         color=PALETTE["muted"],
     )
 
-    # 上子图：原指导书 24 断面漫滩参考水面线（表 7）+ 新 13 断面暂定设计河底线
+    # 上子图：原指导书 24 断面漫滩参考水面线（表 7）+ 罗焕恒 13 断面正式原表设计河底线
     p10_ex = [r.p10_existing_m for r in fp_rows]
     p10_ds = [r.p10_design_m for r in fp_rows]
     p20_ex = [r.p20_existing_m for r in fp_rows]
@@ -1766,8 +1766,8 @@ def _draw_waterline_chart(output_path: Path) -> None:
         markeredgewidth=1.4,
         zorder=7,
         label=(
-            f"新13断面暂定设计河底（{DREDGING_SCHEME_META['start_design_bed_m']:.2f}～"
-            f"{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m）"
+            f"罗焕恒13断面设计河底（{DREDGING_SCHEME_META['start_design_bed_m']:.2f}～"
+            f"{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m，原表）"
         ),
     )
 
@@ -1862,8 +1862,8 @@ def _draw_waterline_chart(output_path: Path) -> None:
         0.988,
         0.04,
         (
-            f"重要提示：新方案13断面（清疏{DREDGING_SCHEME_META['depth_min_m']:.2f}～{DREDGING_SCHEME_META['depth_max_m']:.2f} m，"
-            f"暂定分段纵坡均坡{DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰）\n"
+            f"重要提示：罗焕恒13断面正式原表（清疏{DREDGING_SCHEME_META['depth_min_m']:.2f}～{DREDGING_SCHEME_META['depth_max_m']:.2f} m，"
+            f"加权均深{DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m，全段均坡{DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰）\n"
             f"起点设计河底 {start_bed:.2f} m 低于下游涵洞1底板 {culvert_inv:.2f} m，"
             f"原24断面表6/表7水面线仅供参考、待{DREDGING_SCHEME_META['owner']}复核接顺。"
         ),
@@ -1878,7 +1878,7 @@ def _draw_waterline_chart(output_path: Path) -> None:
     )
 
     ax_top.set_title(
-        "（a）原指导书24断面漫滩参考水面线（表7）与新13断面暂定设计河底纵剖面对比",
+        "（a）原指导书24断面漫滩参考水面线（表7）与罗焕恒13断面正式设计河底纵剖面对比",
         fontsize=10.8,
         fontweight="bold",
         color=PALETTE["navy"],

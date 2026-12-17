@@ -455,7 +455,7 @@ def _slide_09_geology_params(slide) -> None:
 
 
 def _slide_10_dredging_scale(slide) -> None:
-    _add_header(slide, "05 清疏整治", "河道 13 断面新清疏方案（0.85～1.25 m，暂定分段纵坡）")
+    _add_header(slide, "05 清疏整治", "罗焕恒 13 断面正式清疏方案（0.85～1.25 m，200 m 间距原表）")
     gap = 0.28
     left_w = 7.15
     right_w = CONTENT_W - left_w - gap
@@ -485,10 +485,10 @@ def _slide_10_dredging_scale(slide) -> None:
     rx = MARGIN_X + left_w + gap
     _add_card(slide, rx, CONTENT_TOP, right_w, 5.55, title="13 断面新方案要点与接顺警示", border_hex=PRIMARY)
     bullets = [
-        f"断面与深度：全长 {PROJECT_META['dredging_length_km']:.3f} km，布设 {DREDGING_SCHEME_META['section_count']} 个控制断面（约 {DREDGING_SCHEME_META['nominal_spacing_m']} m 间距），清疏深度 {PROJECT_META['dredging_depth_range_m']}（均深 {avg_d:.2f} m，最大 {max_row.dredging_depth_m:.2f} m 位于 {max_row.station}）。",
+        f"断面与深度：全长 {PROJECT_META['dredging_length_km']:.3f} km，布设 {DREDGING_SCHEME_META['section_count']} 个控制断面（约 {DREDGING_SCHEME_META['nominal_spacing_m']} m 间距），按地勘第5章分区淤积中值取清疏深度：下游/上游 0.85 m、中游（HCK1+200～1+800）1.25 m，全长加权均深 {DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m。",
         f"桩号与高程：除起终点外，中间 11 个桩号统一取 10 的整数倍、不带小数；设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f}～{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m（总平均纵坡 {DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰，全程单调无倒坡）。",
-        f"暂定说明：{DREDGING_SCHEME_META['placeholder_tag']}；扩建卡口 {b3.name} 后 P=20% 壅水由 {b3.p20_existing_m:.2f} m 降至 {b3.p20_design_m:.2f} m。",
-        f"箱涵接顺警示：起点设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f} m 低于下游涵洞 1 进口底板 {DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f} m（低 0.85 m），须由罗焕恒复核接顺并更新水面线。",
+        f"数据来源：正式采用{DREDGING_SCHEME_META['source_label']}；扩建卡口 {b3.name} 后 P=20% 壅水由 {b3.p20_existing_m:.2f} m 降至 {b3.p20_design_m:.2f} m。",
+        f"箱涵接顺警示：起点设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f} m 低于下游涵洞 1 进口底板 {DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f} m（低 0.85 m），且 HCK1+187 / 1+910 分区界需加密复核，原水面线及工程量不可直接套用。",
     ]
     _add_bullets(slide, rx + 0.16, CONTENT_TOP + 0.56, right_w - 0.32, 4.86, bullets, size_pt=11.0, space_after_pt=8)
 
@@ -789,7 +789,7 @@ def _slide_21_pending_and_next_steps(slide) -> None:
     rx = MARGIN_X + col_w + gap
     _add_card(slide, rx, CONTENT_TOP, col_w, 5.55, title="关键复核与交付前人工收尾建议", border_hex=PRIMARY)
     next_items = [
-        "首要接顺复核：罗焕恒复核起点 39.86 m 低于下游箱涵底板 40.71 m 的接顺方案并重算水面线，同步提供 13 断面原表替换暂定分段纵坡表。",
+        "首要接顺复核：罗焕恒 13 断面原表已正式入库，须重点复核起点 39.86 m 低于下游箱涵底板 40.71 m 的出口接顺及 HCK1+187/1+910 分区过渡，并重算沿程水面线。",
         "图算稳定闭环：黄山/黄盈斌按 200 m 间距（中间桩号取 10 倍数）与 1:1 坡比出图算量；陈益铖完成 1:1 岸坡稳定与基础埋深验算。",
         "施组概算闭环：植秀坚按新方案重做土石方平衡与施组；肖晟昱重算工程概算及弃土费（原 838.19 万仅供参考）。",
         "人工终检四步：Windows Word Ctrl+A→F9 刷新目录、评语页手签（签字栏保留下划线）、按需 --basemap 叠加奥维底图、合装全套 CAD 图册。",
