@@ -22,6 +22,7 @@ try:
         BUDGET_TABLE,
         CHARACTERISTICS_SECTIONS,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         GEOLOGY_DATA,
         HYDROLOGY_DATA,
@@ -36,6 +37,7 @@ except ImportError:
         BUDGET_TABLE,
         CHARACTERISTICS_SECTIONS,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         GEOLOGY_DATA,
         HYDROLOGY_DATA,
@@ -109,6 +111,7 @@ def build_abstract(mode: str = "personal") -> tuple[str, tuple[str, ...]]:
     m = PROJECT_META
     h = HYDROLOGY_DATA
     ws = h["waterline_summary"]
+    ds = DREDGING_SCHEME_META
     m2 = h["design_flood_table_4"][1]
     b_map = _budget_by_code()
 
@@ -116,28 +119,29 @@ def build_abstract(mode: str = "personal") -> tuple[str, tuple[str, ...]]:
         lead = (
             f"本报告为{STUDENT_INFO.class_name}毕业设计7人小组共同编制的"
             f"《{m['report_title']}》（小组统稿排版终版），针对{m['location']}黄场坑河道"
-            f"草木丛生、泥沙淤积、局部卡口壅水及天然土质岸坡冲刷崩塌等突出问题开展系统初步设计。"
+            f"淤积阻水与土质岸坡冲刷崩塌问题开展系统初步设计。"
         )
     else:
         lead = (
-            f"针对{m['location']}黄场坑农村水系泥沙淤积、卡口阻水与土质岸坡冲刷崩塌问题，"
-            f"本人作为{STUDENT_INFO.class_name}毕业设计项目组长，主责总体统筹、工程任务与规模论证、"
-            f"结论综合及全报告规范统稿，并独立综述各专业成果，编制完成《{m['report_title']}》。"
+            f"针对{m['location']}黄场坑河道淤积、卡口阻水与岸坡崩塌问题，"
+            f"本人作为{STUDENT_INFO.class_name}组长主责总体统筹、工程任务规模、结论建议及统稿，"
+            f"并独立综述各专业成果，编制《{m['report_title']}》。"
         )
 
     abstract = (
         f"{lead}工程保护人口{m['protected_population_wan']}万人、耕地{m['protected_farmland_wan_mu']}万亩，"
-        f"核定为{m['engineering_grade']}工程，永久及临时建筑物均为5级；"
-        f"桩号HCK0+700右岸村庄段按5年一遇（P=20%）设防，其余农田区不设防。"
-        f"水文分析采纳方法②推理公式法（P=20%洪峰{m2.p20_q_m3s} m³/s、P=10%洪峰{m2.p10_q_m3s} m³/s），"
-        f"水面线达标判定采用工况②漫滩水面线（P=20%水位均降{ws['floodplain_p20_avg_drop_m']:.2f} m，"
-        f"0+700村庄段设计水位{ws['village_floodplain_p20_design_m']:.2f} m低于房屋高程"
-        f"{ws['village_house_ground_min_m']:.2f}～{ws['village_house_ground_max_m']:.2f} m），"
-        f"归槽工况最大降幅达{ws['channel_max_drop_m']:.2f} m。"
-        f"工程治理河长{m['governed_length_km']} km、护岸{m['revetment_total_km']} km（双层格宾+草皮为主，"
-        f"辅以仿木桩与埋石砼挡墙），重建排水涵{m['culvert_rebuild_count']}座、拆除重建机耕桥"
-        f"{m['bridge_rebuild_count']}座。按广东2017省编规核定总投资{b_map['TOTAL']:.2f}万元，"
-        f"防洪排涝、岸坡稳定与生态人居效益显著。"
+        f"核定为{m['engineering_grade']}工程，各建筑物均为5级；HCK0+700右岸村庄段按5年一遇（P=20%）设防，"
+        f"农田区不设防。水文采纳方法②推理公式法（P=20%洪峰{m2.p20_q_m3s} m³/s、P=10%洪峰{m2.p10_q_m3s} m³/s）；"
+        f"原表6/表7参考口径下，漫滩水面线P=20%均降{ws['floodplain_p20_avg_drop_m']:.2f} m（0+700村庄段设计水位"
+        f"{ws['village_floodplain_p20_design_m']:.2f} m低于房屋{ws['village_house_ground_min_m']:.2f}～"
+        f"{ws['village_house_ground_max_m']:.2f} m），归槽P=20%最大降幅{ws['channel_p20_max_drop_m']:.2f} m"
+        f"（P=10%最大{ws['channel_p10_max_drop_m']:.2f} m）。工程治理河长{m['governed_length_km']} km，"
+        f"采用罗焕恒{ds['nominal_spacing_m']} m间距（{ds['section_count']}断面，中间桩号取10的整数倍）、"
+        f"清疏{m['dredging_depth_range_m']}新方案（河底{ds['start_design_bed_m']:.2f}～{ds['end_design_bed_m']:.2f} m、"
+        f"均坡{ds['avg_slope_permille']:.2f}‰，加权均深{ds['weighted_avg_depth_m']:.2f} m，起点低于箱涵底板{ds['outlet_culvert_invert_m']:.2f} m"
+        f"待复核接顺并更新水面线）；新建护岸{m['revetment_total_km']} km（双层格宾+草皮为主，坡比优先1:1并经稳定验算），"
+        f"重建排水涵{m['culvert_rebuild_count']}座、机耕桥{m['bridge_rebuild_count']}座。"
+        f"原指导书参考总投资{b_map['TOTAL']:.2f}万元（新方案概算待重算），防洪与生态效益显著。"
     )
     keywords = ("黄场坑治理工程", "推理公式法", "漫滩水面线", "双层格宾护岸", "初步设计报告")
     return abstract, keywords
@@ -149,13 +153,13 @@ def build_acknowledgments(mode: str = "personal") -> tuple[str, ...]:
     if mode == "group":
         return (
             f"本毕业设计《{PROJECT_META['report_title']}》是在{STUDENT_INFO.school}{STUDENT_INFO.college}"
-            f"各位指导教师及校外行业专家的悉心指导下，由{STUDENT_INFO.class_name}毕业设计项目组全体7名成员"
+            f"指导教师{STUDENT_INFO.advisor_name}老师及校外行业专家的悉心指导下，由{STUDENT_INFO.class_name}毕业设计项目组全体7名成员"
             f"历经{PROJECT_META['design_weeks']}周协同攻关共同完成的。从第一周资料消化、口径冻结，到各专业"
-            f"水文地质复核、护岸结构选型、横断面制图算量、岸坡稳定验算、施工组织与投资概算编制，再到最终"
+            f"水文地质复核、13断面清疏与优先1:1护岸结构选型、横断面制图算量、岸坡稳定验算、施工组织与投资概算编制，再到最终"
             f"交叉互审与规范统稿，指导教师在规范条文把握、原始资料差异核查与工程实践经验方面给予了耐心指点，"
             f"在此谨向全体指导教师和评审专家致以最诚挚的谢意。",
             f"同时，感谢项目组全体成员（{STUDENT_INFO.name}、{roster}）在六周设计周期中的密切配合与互相校核。"
-            f"面对跨文件高程、护岸分段与概算尾差等细节问题，全组坚持以规范与实测资料为依据反复比对校验，"
+            f"面对跨文件高程、护岸分段、新方案接顺与概算尾差等细节问题，全组坚持以规范与实测资料为依据反复比对校验，"
             f"共同保障了全套成果的工程严谨性。感谢学院提供的完整地勘、测量、规范与参考案例资料，使我们得以"
             f"在毕业前完成一次贴近真实中小河流治理工程全过程的系统训练。",
             "由于工程实践经验仍显有限，且部分队友专业定稿计算书尚待进一步联动更新，报告中难免存在疏漏与不足，"
@@ -165,13 +169,14 @@ def build_acknowledgments(mode: str = "personal") -> tuple[str, ...]:
     return (
         f"时光荏苒，在{STUDENT_INFO.school}{STUDENT_INFO.college}学习{STUDENT_INFO.major}专业的这段宝贵岁月"
         f"即将画上句号。本毕业设计《{PROJECT_META['report_title']}》的顺利完成，首先衷心感谢学院各位专业教师"
-        f"与毕业设计指导教师的悉心教诲。在为期{PROJECT_META['design_weeks']}周的设计与报告编制过程中，"
+        f"与毕业设计指导教师{STUDENT_INFO.advisor_name}老师的悉心教诲。在为期{PROJECT_META['design_weeks']}周的设计与报告编制过程中，"
         f"老师不仅为我们提供了详实的黄场坑地勘、测量及参考工程资料，更在工程等级判定、推理公式法与漫滩水面线"
-        f"口径把控以及学院学术排版规范上给予了细致入微的指导，使我真正体会到水利工程初步设计“口径统一、依据充分、"
-        f"图文闭合”的职业精神。",
+        f"口径把控、按规范自主设计红线以及学院学术排版规范上给予了细致入微的指导，使我真正体会到水利工程初步设计"
+        f"“口径统一、依据充分、图文闭合”的职业精神。",
         f"作为本毕业设计7人小组的项目组长，我由衷感谢同组队友{roster}六位同学的并肩协作。在统筹工程特性基准、"
-        f"梳理跨文件7处数据差异以及编制第1、4、12章和全报告统稿框架的过程中，与各位队友围绕水文水面线、护岸结构、"
-        f"堤基管涌防治、施工导流与838.19万元投资概算开展的反复研讨，极大地拓宽了我的跨专业工程视野。",
+        f"梳理跨文件{len(DISCREPANCIES)}处数据差异以及编制第1、4、12章和全报告统稿框架的过程中，与各位队友围绕"
+        f"新13断面清疏方案、优先1:1护岸边坡稳定、堤基管涌防治、施工导流与参考838.19万元投资概算开展的反复研讨，"
+        f"极大地拓宽了我的跨专业工程视野。",
         "最后，感谢家人与挚友一直以来在学业和生活上的理解与支持。受限于个人实践阅历，本报告仍有诸多可进一步"
         "深化完善之处，敬请各位答辩老师批评指正，我将在今后的水利工程实践中继续虚心学习、脚踏实地、精益求精。",
     )
@@ -223,6 +228,7 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
     h = HYDROLOGY_DATA
     g = GEOLOGY_DATA
     ws = h["waterline_summary"]
+    ds = DREDGING_SCHEME_META
     m1, m2 = h["design_flood_table_4"]
     b_map = _budget_by_code()
 
@@ -261,14 +267,15 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
             ParagraphBlock(
                 f"本工程治理范围覆盖城郊街道典型农田灌排与村庄汇流片区，长期受制于河道淤堵和桥涵卡口约束，每逢汛期强降雨"
                 f"易出现河水漫溢冲毁田埂及农作物受淹现象。本初步设计在充分吸纳同区已实施的从化区吕田镇三村村委段整治工程"
-                f"成熟经验基础上，坚持“安全优先、生态柔性、经济集约、因地制宜”的治理理念，将防洪排涝安全提升与农村水生态修复、"
-                f"人居环境改善有机融合，力求形成可落地、易管护、经得起汛期检验的中小型山区河道综合整治示范方案。"
+                f"成熟经验基础上，坚持“安全优先、生态柔性、经济集约、因地制宜”的治理理念，严格执行核心设计红线："
+                f"{m['design_redline_note']}。将防洪排涝安全提升与农村水生态修复、人居环境改善有机融合，"
+                f"力求形成可落地、易管护、经得起汛期检验的中小型山区河道综合整治示范方案。"
             ),
             FigureBlock(
                 image_key="location_map_png",
-                caption="图1.1  从化区城郊街黄场坑治理工程地理位置示意图",
+                caption="图1.1  从化区城郊街黄场坑治理工程地理位置图",
                 width_cm=13.8,
-                placeholder_note="[工程地理位置图：由 build_maps.py 基于 T9～T13 控制点坐标自动生成后嵌入]",
+                placeholder_note="[工程地理位置图：由 build_maps.py 基于高清卫星底图、实测CAD弯曲河道轴线（376顶点）及T9～T13控制点自动生成后嵌入]",
             ),
         ),
     )
@@ -277,7 +284,7 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
         "1.2 水文与工程地质概要",
         (
             ParagraphBlock(
-                f"工程区属亚热带季风气候，{h['climate']}。治理段起点HCK0+000距离黄场坑汇入{m['receiving_river']}河口"
+                f"工程区属{h['climate']}。治理段起点HCK0+000距离黄场坑汇入{m['receiving_river']}河口"
                 f"{h['outlet_culvert']['distance_to_baigang_m']:.2f} m，紧邻起点下游设有一座宽"
                 f"{h['outlet_culvert']['width_m']:.2f} m、高{h['outlet_culvert']['height_m']:.2f} m、顺水流长"
                 f"{h['outlet_culvert']['length_m']:.2f} m的现状箱涵（涵洞1）。以《广州市从化区2021年度河湖管理范围划定成果报告》"
@@ -293,18 +300,22 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
                 f"两法差值仅为{h['design_flood_printed_diff_pct']['p20']:.2f}%与"
                 f"{h['design_flood_printed_diff_pct']['p10']:.2f}%，远小于20%规范控制上限。"
                 f"鉴于黄场坑属地形参数变化较大的山区小型工程，本次设计明确采纳{m['flood_method_adopted']}成果。"
-                f"治理后河道综合糙率由{h['roughness_before']:.3f}降至{h['roughness_after']:.3f}，按更贴合实际地形的"
-                f"{m['waterline_mode_adopted']}，P=20%沿程水位平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m"
-                f"（最大降幅{ws['floodplain_p20_max_drop_m']:.2f} m），归槽对照工况P=20%平均下降"
-                f"{ws['channel_p20_avg_drop_m']:.2f} m（最大降幅{ws['channel_max_drop_m']:.2f} m），行洪改善效果显著。"
+                f"治理后河道综合糙率由{h['roughness_before']:.3f}降至{h['roughness_after']:.3f}。在指导书原表6/表7参考口径下，"
+                f"按更贴合实际地形的漫滩水面线（工况②），P=20%沿程水位平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m"
+                f"（最大降幅{ws['floodplain_p20_max_drop_m']:.2f} m）；归槽对照工况（表6）P=20%平均下降"
+                f"{ws['channel_p20_avg_drop_m']:.2f} m（最大降幅{ws['channel_p20_max_drop_m']:.2f} m）、P=10%平均下降"
+                f"{ws['channel_p10_avg_drop_m']:.2f} m（最大降幅{ws['channel_p10_max_drop_m']:.2f} m），行洪改善效果显著。"
+                f"需要特别提示：切换罗焕恒13断面新方案后，起点设计河底高程{ds['start_design_bed_m']:.2f} m低于下游箱涵（涵洞1）"
+                f"进口底板高程{ds['outlet_culvert_invert_m']:.2f} m，原参考水面线不可直接套用，待罗焕恒复核接顺方案并更新水面线。"
             ),
             ParagraphBlock(
                 f"测绘采用{SURVEY_CONTROL_POINTS['coordinate_system']}及{SURVEY_CONTROL_POINTS['elevation_datum']}，"
                 f"完成1:500数字化地形图{SURVEY_CONTROL_POINTS['map_scale']}。地质勘察共布设钻孔{g['borehole_count']}个"
-                f"（ZK1～ZK6），总进尺{g['total_drilling_m']:.2f} m，标准贯入试验{g['total_spt_count']}次。"
+                f"（ZK1～ZK6），总进尺{g['total_drilling_m']:.2f} m，标准贯入试验{g['total_spt_count']}次（ZK5按地勘原表1-2为空白）。"
                 f"揭露地层自上而下依次为①-1素填土、②-1细砂、②-2粉质黏土、②-3粗砂、③残积砂质黏土及下伏④全～强风化花岗岩。"
-                f"护岸主要持力层为②-1细砂（承载力特征值120～130 kPa，中等透水，渗透变形属管涌型，划为C类堤基），"
-                f"仅HCK1+070～HCK1+220段坐落于③残积砂质黏土（承载力特征值220～240 kPa，弱透水，划为B类堤基）。"
+                f"护岸主要持力层为②-1细砂（承载力特征值120～130 kPa，中等透水，渗透变形属管涌型，划为C类堤基，"
+                f"基底摩擦系数通用/护岸取0.45、排水涵专项取0.40），仅HCK1+070～HCK1+220段坐落于③残积砂质黏土"
+                f"（承载力特征值220～240 kPa，弱透水，划为B类堤基）。地勘表3-13参数建议值作为设计重要参考依据，须结合规范与工况综合复核选用。"
                 f"工程区地震动峰值加速度{g['seismic']['pga_g']:.2f}g，相应基本烈度{g['seismic']['basic_intensity']}，"
                 f"{g['seismic']['liquefaction']}，{g['seismic']['design_requirement']}。"
             ),
@@ -321,14 +332,18 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
                 f"结合沿线地形及保护对象分布，采取分区差异化防洪标准：{m['flood_standard_village']}；{m['flood_standard_farmland']}。"
             ),
             ParagraphBlock(
-                f"本次治理范围起于HCK0+000、止于HCK2+313，共计治理及全段清淤疏浚河长{m['governed_length_km']:.3f} km"
-                f"（清淤平均深度0.2～0.5 m，维持原自然纵坡不裁弯取直）；新建生态与结构护岸总长{m['revetment_total_km']:.3f} km"
+                f"本次治理范围起于HCK0+000、止于HCK2+313，共计治理及全段清淤疏浚河长{m['governed_length_km']:.3f} km，"
+                f"全面切换采用罗焕恒{ds['nominal_spacing_m']} m间距（{ds['section_count']}个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
+                f"清疏深度{m['dredging_depth_range_m']}新方案，起点设计河底高程{ds['start_design_bed_m']:.2f} m、"
+                f"终点设计河底高程{ds['end_design_bed_m']:.2f} m、全段平均纵坡约{ds['avg_slope_permille']:.2f}‰"
+                f"（正式采用{ds['source_label']}，按地勘第5章分段淤积中值确定：下游/上游0.85 m、中游1.25 m，全长加权均深{ds['weighted_avg_depth_m']:.2f} m）。新建生态与结构护岸总长{m['revetment_total_km']:.3f} km"
                 f"（其中左岸{m['revetment_left_m']:.0f} m、右岸{m['revetment_right_m']:.0f} m），主推方案为"
                 f"{m['gabion_spec']}（共{m['revetment_gabion_m']:.0f} m，占82.43%），局部生态过渡段设仿木桩护岸"
-                f"{m['revetment_imitation_pile_m']:.0f} m（占6.08%），右岸K1+187～K1+702陡窄受限段设埋石砼挡墙"
-                f"{m['revetment_rubble_concrete_m']:.0f} m（占11.49%）。同步重建穿堤排水涵{m['culvert_rebuild_count']}座，"
-                f"拆除重建严重阻水的{m['bridge_rebuild_name']}（由现状{m['bridge_rebuild_old_size']}拓宽抬高至"
-                f"{m['bridge_rebuild_new_size']}），彻底消除中游卡口壅水瓶颈。"
+                f"{m['revetment_imitation_pile_m']:.0f} m（占6.08%，坡比优先1:1并经稳定验算），右岸K1+187～K1+702陡窄受限段设埋石砼挡墙"
+                f"{m['revetment_rubble_concrete_m']:.0f} m（占11.49%）。全河永久坡式护岸按老师要求优先采用1:1边坡坡比设计，"
+                f"并必须通过岸坡稳定计算，确保稳定系数满足规范要求（局部细砂高边坡若验算不达标再按计算调缓或加固）。"
+                f"同步重建穿堤排水涵{m['culvert_rebuild_count']}座，拆除重建严重阻水的{m['bridge_rebuild_name']}"
+                f"（由现状{m['bridge_rebuild_old_size']}拓宽抬高至{m['bridge_rebuild_new_size']}），彻底消除中游卡口壅水瓶颈。"
             ),
         ),
     )
@@ -345,11 +360,11 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
             ),
             ParagraphBlock(
                 f"投资概算统一执行{BUDGET_TABLE['standard']}及{BUDGET_TABLE['price_level_date']}。"
-                f"核定工程总投资{b_map['TOTAL']:.2f}万元：其中主体工程投资{b_map['MAIN']:.2f}万元（含第一部分建筑工程"
+                f"指导书参考总投资{b_map['TOTAL']:.2f}万元：其中主体工程投资{b_map['MAIN']:.2f}万元（含第一部分建筑工程"
                 f"{b_map['P1']:.2f}万元、第四部分施工临时工程{b_map['P4']:.2f}万元、第五部分独立费用{b_map['P5']:.2f}万元、"
                 f"基本预备费{b_map['RES']:.2f}万元）；专项工程投资{b_map['SPEC']:.2f}万元（含建设征地与占地投资"
                 f"{b_map['SPEC_LAND']:.2f}万元、水土保持工程投资{b_map['SPEC_SWC']:.2f}万元）。"
-                f"经复核，工程总体投资规模适中，防洪减灾与乡村振兴综合效益突出，技术经济合理可行。"
+                f"需要说明，{m['budget_reference_note']}。经复核，工程防洪减灾与乡村振兴综合效益突出，技术经济合理可行。"
             ),
             ParagraphBlock(
                 f"从社会与生态综合效益来看，工程建成后可将HCK0+700村庄段防洪标准稳定提升至5年一遇，显著减轻0.25万亩耕地及"
@@ -384,6 +399,7 @@ def _build_chapter_2(mode: str) -> ChapterSpec:
     m = PROJECT_META
     h = HYDROLOGY_DATA
     ws = h["waterline_summary"]
+    ds = DREDGING_SCHEME_META
     m1, m2 = h["design_flood_table_4"]
     oc = h["outlet_culvert"]
     iface = TEAM_INTERFACES[0]
@@ -433,7 +449,10 @@ def _build_chapter_2(mode: str) -> ChapterSpec:
                 f"黄场坑发源于城郊街道北部低丘地带，总体自北向南蜿蜒流经农田、果林与沿线自然村落，"
                 f"于整治起点下游{oc['distance_to_baigang_m']:.2f} m处汇入{m['receiving_river']}。"
                 f"治理段长{m['governed_length_km']:.3f} km，现状河底高程由上游{DREDGING_TABLE_1[-1].existing_bed_m:.2f} m"
-                f"降至下游{DREDGING_TABLE_1[0].existing_bed_m:.2f} m，平均河底坡降约为{h['river_slope_permille']:.2f}‰。"
+                f"降至下游{DREDGING_TABLE_1[0].existing_bed_m:.2f} m，平均河底坡降约为{h['river_slope_permille']:.2f}‰；"
+                f"切换罗焕恒200 m间距（13个断面，除起终点外中间桩号取10的整数倍）、清疏深度{m['dredging_depth_range_m']}新方案后，"
+                f"起点设计河底高程为{ds['start_design_bed_m']:.2f} m、终点为{ds['end_design_bed_m']:.2f} m、平均纵坡约"
+                f"{ds['avg_slope_permille']:.2f}‰（正式采用{ds['source_label']}，全长加权均深{ds['weighted_avg_depth_m']:.2f} m）。"
                 f"流域属亚热带季风气候，{h['climate']}，前汛期（4～6月）多锋面低槽暴雨，后汛期（7～9月）受热带气旋降水影响显著，"
                 f"短历时强降雨易引发山区性小河道快速汇流涨水。{intro_extra}"
             ),
@@ -492,7 +511,9 @@ def _build_chapter_2(mode: str) -> ChapterSpec:
                 f"本项目下游{m['receiving_river']}汇入口已有明确的河湖管理范围划定水位成果，且紧邻治理起点下游存在"
                 f"{oc['name']}（宽{oc['width_m']:.2f} m×高{oc['height_m']:.2f} m，上游底高程{oc['upstream_invert_m']:.2f} m，"
                 f"下游底高程{oc['downstream_invert_m']:.2f} m，长{oc['length_m']:.2f} m），因此由汇入口水位向上推至箱涵下游后，"
-                f"经宽顶堰过流公式推算得整治起点0+000起推水位（见表2.2）。"
+                f"经宽顶堰过流公式推算得整治起点0+000起推水位（见表2.2）。需要重点关注的是，新13断面清疏方案起点HCK0+000"
+                f"设计河底高程为{ds['start_design_bed_m']:.2f} m，低于下游箱涵（涵洞1）进口底板高程{oc['upstream_invert_m']:.2f} m"
+                f"（低{oc['upstream_invert_m'] - ds['start_design_bed_m']:.2f} m），存在接顺落差，待罗焕恒复核接顺方案并校核边界条件。"
             ),
             TableBlock(
                 caption="表2.2  黄场坑整治河段起推水位计算成果表（指导书表3）",
@@ -533,16 +554,17 @@ def _build_chapter_2(mode: str) -> ChapterSpec:
                 f"式中：Z1、Z2及v1、v2分别为下游、上游断面水位（m）与断面平均流速（m/s）；α1、α2为动能修正系数；"
                 f"hf为沿程摩阻水头损失（m）；hj为局部水头损失（m）。本次分别计算了工况①归槽水面线（仅在两岸堤顶之间行洪，"
                 f"表6）与工况②漫滩水面线（将行洪断面扩展至两岸堤后较高地形，表7）。由于黄场坑沿岸多为低矮农田滩地，"
-                f"洪水漫出低矮河槽后在滩地自然滞蓄行洪，因此漫滩水面线更真实反映实际行洪状态。治理前后水面线对比见图2.1，"
-                f"漫滩工况P=20%水位均降{ws['floodplain_p20_avg_drop_m']:.2f} m（最大降幅{ws['floodplain_p20_max_drop_m']:.2f} m），"
-                f"归槽工况P=20%均降{ws['channel_p20_avg_drop_m']:.2f} m、P=10%均降{ws['channel_p10_avg_drop_m']:.2f} m"
-                f"（最大降幅{ws['channel_max_drop_m']:.2f} m）。"
+                f"洪水漫出低矮河槽后在滩地自然滞蓄行洪，因此漫滩水面线更真实反映实际行洪状态。治理前后水面线对比见图2.1："
+                f"在指导书原表6/表7参考口径下，漫滩工况P=20%水位均降{ws['floodplain_p20_avg_drop_m']:.2f} m"
+                f"（最大降幅{ws['floodplain_p20_max_drop_m']:.2f} m），归槽工况P=20%均降{ws['channel_p20_avg_drop_m']:.2f} m"
+                f"（最大降幅{ws['channel_p20_max_drop_m']:.2f} m）、P=10%均降{ws['channel_p10_avg_drop_m']:.2f} m"
+                f"（最大降幅{ws['channel_p10_max_drop_m']:.2f} m）。必须明确提示：{ws['applicability_warning']}"
             ),
             FigureBlock(
                 image_key="waterline_chart_png",
-                caption="图2.1  黄场坑治理前后漫滩与归槽设计水面线对比图（P=20%）",
+                caption="图2.1  黄场坑治理前后原参考水面线（表6/表7）与13断面新方案河底纵剖面对比图",
                 width_cm=13.8,
-                placeholder_note="[治理前后水面线对比图：由 build_maps.py 基于表6/表7数据自动生成后嵌入]",
+                placeholder_note="[治理前后水面线对比图：由 build_maps.py 基于表6/表7参考水面线及13断面新方案河底自动生成后嵌入]",
             ),
         ),
     )
@@ -576,7 +598,7 @@ def _build_chapter_3(mode: str) -> ChapterSpec:
             f"{b.ground_elev_m:.2f}",
             f"{b.cgcs_x_m:.3f}",
             f"{b.cgcs_y_m:.3f}",
-            str(b.spt_count),
+            "" if b.spt_count is None else str(b.spt_count),
         )
         for b in g["boreholes_table_1_2"]
     )
@@ -587,7 +609,7 @@ def _build_chapter_3(mode: str) -> ChapterSpec:
             "—" if sl.cohesion_kpa is None else f"{sl.cohesion_kpa:.2f}",
             "—" if sl.friction_deg is None else f"{sl.friction_deg:.2f}",
             "—" if sl.allowable_gradient is None else f"{sl.allowable_gradient:.3f}",
-            f"{sl.friction_coeff:.2f}",
+            f"{sl.friction_coeff:.2f}（排水涵0.40）" if sl.special_friction_note else f"{sl.friction_coeff:.2f}",
             f"{sl.permeability_cm_s:.2E}",
             sl.bearing_capacity_kpa,
             sl.seepage_type,
@@ -628,21 +650,21 @@ def _build_chapter_3(mode: str) -> ChapterSpec:
                 col_widths_cm=(1.2, 1.5, 1.8, 2.2, 3.1, 3.06, 1.8),
                 right_align_cols=(2, 3, 4, 5, 6),
                 center_align_cols=(0, 1),
-                note=f"6孔累计进尺{g['total_drilling_m']:.2f} m，标贯总计{g['total_spt_count']}次；坐标为2000国家大地坐标系。",
+                note=f"6孔累计进尺{g['total_drilling_m']:.2f} m，总标贯仍为{g['total_spt_count']}次；ZK5标贯次数栏按地勘原表1-2处理保持空白（不填0）；坐标为2000国家大地坐标系。",
             ),
             ParagraphBlock(
                 "钻探揭露工程区岩土层自上而下分为第四系人工填筑层（①-1素填土）、第四系冲积层（②-1细砂、②-2粉质黏土、"
                 "②-3粗砂）、第四系残积层（③残积砂质黏土）及燕山期侵入花岗岩（④-1全风化、④-2强风化花岗岩）。"
-                "各土层物理力学参数建议值（地勘表3-13）汇总于表3.2，是下游岸坡抗滑稳定、挡墙抗倾抗滑及渗流变形验算的唯一取值依据。"
+                f"各土层物理力学参数建议值（地勘表3-13）汇总于表3.2。{g['param_usage_note']}"
             ),
             TableBlock(
                 caption="表3.2  工程区各岩土层物理力学参数建议值表（地勘表3-13）",
                 headers=("岩土层", "密度(g/cm³)", "C(kPa)", "φ(°)", "I允", "f", "K(cm/s)", "fak(kPa)", "渗透变形"),
                 rows=soil_rows,
-                col_widths_cm=(2.3, 1.4, 1.3, 1.1, 1.15, 0.95, 1.86, 1.7, 2.9),
-                right_align_cols=(1, 2, 3, 4, 5, 6, 7),
-                center_align_cols=(0, 8),
-                note="①-1素填土、④-1全风化及④-2强风化花岗岩密度/强度含经验建议值；②-1细砂为主要持力层，属管涌型中等透水层。",
+                col_widths_cm=(2.2, 1.4, 1.25, 1.1, 1.1, 1.65, 1.86, 1.65, 2.45),
+                right_align_cols=(1, 2, 3, 4, 6, 7),
+                center_align_cols=(0, 5, 8),
+                note="①-1素填土、④-1全风化及④-2强风化花岗岩密度/强度含经验建议值；②-1细砂基底摩擦系数通用/护岸值取0.45（地勘表3-13及3.8.2节），排水涵基底专项值取0.40（地勘4.2节）；表内参数作设计重要参考依据，须结合规范与工况综合复核选用。",
             ),
             ParagraphBlock(
                 "按地勘揭示性状，各主要土层工程特性分述如下：①-1素填土属新近人工堆填，成分杂乱、未经碾压压实，具有高至中等"
@@ -668,6 +690,7 @@ def _build_chapter_3(mode: str) -> ChapterSpec:
             ),
             ParagraphBlock(
                 f"对于穿堤建筑物，地勘报告4.2节按“新建排水涵3座”评价基础条件（建议坐落于②-1细砂中下部并加深换填防管涌），"
+                f"并明确②-1细砂基底摩擦系数在排水涵基底工况下专项取0.40（区别于通用/护岸基底的0.45，结构抗滑验算须分场景严格核用）；"
                 f"本项目按指导书统一执行“重建排水涵{PROJECT_META['culvert_rebuild_count']}座”，第4座排水涵同类参照执行。"
                 f"天然建筑材料方面：{g['borrow_materials']['earth_borrow']}，各项指标均满足填筑规范；"
                 f"{g['borrow_materials']['stone_sand_gravel']}，运输便捷，可充分满足双层格宾填充石料、埋石砼及桥涵混凝土用量需求。"
@@ -688,6 +711,7 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
     m = PROJECT_META
     h = HYDROLOGY_DATA
     ws = h["waterline_summary"]
+    ds = DREDGING_SCHEME_META
     m1, m2 = h["design_flood_table_4"]
 
     dredge_rows = tuple(
@@ -697,10 +721,10 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
             f"{d.existing_bed_m:.2f}",
             f"{d.design_bed_m:.2f}",
             f"{d.dredging_depth_m:.2f}",
-            f"{h['waterline_floodplain_table_7'][idx].design_bed_m:.2f}",
-            f"{h['waterline_floodplain_table_7'][idx].p20_design_m:.2f}",
+            "—" if d.segment_slope_permille is None else f"{d.segment_slope_permille:.2f}",
+            d.note,
         )
-        for idx, d in enumerate(DREDGING_TABLE_1)
+        for d in DREDGING_TABLE_1
     )
     rev_rows = tuple(
         (
@@ -747,7 +771,8 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
             ),
             ParagraphBlock(
                 f"由于长期缺乏系统清淤管护，全长{m['governed_length_km']:.3f} km河段内泥沙淤积、滩槽草木丛生，"
-                f"河道综合糙率高达{h['roughness_before']:.3f}，局部淤积厚度达0.35～0.51 m，过水断面明显缩窄，汛期行洪排涝严重不畅。",
+                f"河道综合糙率高达{h['roughness_before']:.3f}，需结合新方案系统清疏{m['dredging_depth_range_m']}以恢复设计过水断面，"
+                f"否则汛期行洪排涝将长期受阻。",
                 bold_prefix="（1）河床淤积与行洪阻力偏大：",
             ),
             ParagraphBlock(
@@ -785,9 +810,9 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
             ParagraphBlock(
                 "本工程建设亦与上位区域规划及水利发展部署高度衔接：一是契合《广州市流溪河流域综合规划》及从化区农村水系"
                 "综合整治“防洪保安全、生态促宜居”的总体格局，通过打通黄场坑卡口节点与恢复自然生态岸线，改善白岗水上游"
-                "支流汇流条件；二是统筹评估了对下游白岗水的防洪影响，由于黄场坑流域规模小、清淤不改变河床原有自然比降、"
-                "且农田区保留自然漫滩滞蓄空间，工程实施主要通过消除桥3局部壅水降低治理段内洪水位，不会对下游白岗水干流"
-                "造成不利洪峰叠加或顶托风险。"
+                f"支流汇流条件；二是统筹评估了对下游白岗水的防洪影响，由于黄场坑流域规模小、新方案全段平均纵坡约"
+                f"{ds['avg_slope_permille']:.2f}‰且总体顺应原河势，农田区保留自然漫滩滞蓄空间，工程实施主要通过消除桥3局部壅水"
+                f"降低治理段内洪水位，不会对下游白岗水干流造成不利洪峰叠加或顶托风险。"
             ),
         ),
     )
@@ -827,25 +852,26 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
                 bold_prefix="一、设计洪水采纳方法②（推理公式法）：",
             ),
             ParagraphBlock(
-                f"河道水面线基于水流能量方程同步推求了工况①归槽水面线（表6）与工况②漫滩水面线（表7），代表性控制断面"
-                f"对比见表4.1。在归槽假设下，洪水被强行约束在低矮两岸堤顶之间，虽治理后P=20%水位平均下降"
-                f"{ws['channel_p20_avg_drop_m']:.2f} m（HCK0+693.203处最大降幅达1.25 m，P=10%达{ws['channel_max_drop_m']:.2f} m），"
+                f"指导书原表6（归槽水面线）与表7（漫滩水面线）基于原清淤方案水力条件同步推求，代表性控制断面参考对比见表4.1。"
+                f"在归槽假设下，洪水被强行约束在低矮两岸堤顶之间，原参考口径下P=20%水位平均下降{ws['channel_p20_avg_drop_m']:.2f} m"
+                f"（HCK0+693.203处P=20%最大降幅达{ws['channel_p20_max_drop_m']:.2f} m，P=10%最大降幅达{ws['channel_p10_max_drop_m']:.2f} m），"
                 f"但该断面归槽设计水位44.64 m仍高于两岸堤顶（左岸43.07 m、右岸43.50 m），说明实际洪水必然漫上滩地行洪。"
-                f"改用更符合实测地形的工况②漫滩水面线后，P=20%沿程水位平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m"
+                f"改用更符合实测地形的工况②漫滩水面线后，原参考口径P=20%沿程水位平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m"
                 f"（上游HCK2+202.133最大降幅{ws['floodplain_p20_max_drop_m']:.2f} m），关键防洪控制点"
-                f"{ws['village_station']}P=20%设计水位降至{ws['village_floodplain_p20_design_m']:.2f} m，"
+                f"{ws['village_station']}P=20%参考设计水位降至{ws['village_floodplain_p20_design_m']:.2f} m，"
                 f"低于现状房屋地面高程{ws['village_house_ground_min_m']:.2f}～{ws['village_house_ground_max_m']:.2f} m，"
-                f"最小安全富余高程达{ws['village_freeboard_min_m']:.2f} m，充分证明工程建成后村庄段可靠满足5年一遇防洪要求。",
-                bold_prefix="二、水面线达标判定采纳工况②（漫滩水面线为主、归槽对照）：",
+                f"最小安全富余高程达{ws['village_freeboard_min_m']:.2f} m。必须独立且显式提示：{ws['applicability_warning']}"
+                f"下表4.1保留指导书原表6/表7代表性断面参考成果，待罗焕恒复核起点39.86 m与涵洞1底板40.71 m接顺方案后同步更新。",
+                bold_prefix="二、水面线达标判定采纳工况②（漫滩水面线为主、归槽对照）及新方案适用性警示：",
             ),
             TableBlock(
-                caption="表4.1  黄场坑关键控制断面漫滩与归槽水面线降幅对比表（P=20%）",
+                caption="表4.1  黄场坑关键控制断面指导书原表6/表7参考水面线降幅对比表（P=20%）",
                 headers=("控制桩号", "漫滩现状(m)", "漫滩设计(m)", "漫滩降幅(m)", "归槽现状(m)", "归槽设计(m)", "归槽降幅(m)", "右岸堤顶(m)"),
                 rows=wl_rows,
-                col_widths_cm=(2.3, 1.75, 1.75, 1.65, 1.75, 1.75, 1.65, 2.06),
+                col_widths_cm=(2.95, 1.65, 1.65, 1.55, 1.65, 1.65, 1.55, 2.01),
                 right_align_cols=(1, 2, 3, 4, 5, 6, 7),
                 center_align_cols=(0,),
-                note="HCK0+693.203紧邻桥3（K0+679.704）及0+700右岸村庄段；漫滩设计水位43.24 m低于房屋地面43.69～43.78 m，满足5年一遇标准。",
+                note="本表为指导书原表6/表7参考成果（HCK0+693.203紧邻桥3及0+700右岸村庄段，漫滩参考设计水位43.24 m低于房屋地面43.69～43.78 m）；因新13断面方案起点设计河底39.86 m低于下游箱涵（涵洞1）进口底板40.71 m，原水面线不可直接套用，待罗焕恒复核接顺后更新。",
             ),
         ),
     )
@@ -854,29 +880,32 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
         "4.5 河道清淤、护岸与穿河建筑物治理规模",
         (
             ParagraphBlock(
-                f"依据防洪排涝与河势稳定目标，核定全工程四大建设规模如下：（1）全河段清淤疏浚{m['dredging_length_km']:.3f} km"
-                f"（HCK0+000～HCK2+313，24个控制断面见表4.2），平均清淤深度0.2～0.5 m（表1中HCK2+202最大0.51 m），"
-                f"保持原有自然坡降不破坏河床平衡；需要特别指出的是，指导书表1与水面线表6/表7在HCK0+101～HCK1+802段"
-                f"设计河底高程存在0.08～0.21 m差异（表4.2已并列展示），本工程统一以表1作为清淤纵断面设计主基准，"
-                f"同时保留表6/表7原始水力计算成果以确保水文口径不失真。"
+                f"依据防洪排涝与河势稳定目标，并严格遵守“{m['design_redline_note']}”的核心设计红线，核定全工程四大建设规模如下："
+                f"（1）全河段清淤疏浚{m['dredging_length_km']:.3f} km（HCK0+000～HCK2+313），全面采用罗焕恒"
+                f"{ds['nominal_spacing_m']} m间距新方案（共{ds['section_count']}个断面，{m['station_rounding_rule']}），"
+                f"清疏深度{m['dredging_depth_range_m']}，起点设计河底高程{ds['start_design_bed_m']:.2f} m、"
+                f"终点设计河底高程{ds['end_design_bed_m']:.2f} m、全段平均纵坡约{ds['avg_slope_permille']:.2f}‰。"
+                f"13断面清疏设计明细见表4.2（正式采用{ds['source_label']}，按地勘第5章分段淤积厚度取中值：下游0～1187 m取0.85 m、中游1187～1910 m取1.25 m、上游1910～2313 m取0.85 m，全长加权平均清疏深度{ds['weighted_avg_depth_m']:.2f} m）；且因起点设计河底{ds['start_design_bed_m']:.2f} m"
+                f"低于下游箱涵（涵洞1）进口底板{ds['outlet_culvert_invert_m']:.2f} m，原指导书表6/表7参考水面线不可直接套用，"
+                f"已与表4.2清疏明细解耦并单列说明，待罗焕恒复核出口接顺与分区过渡并更新水面线。"
             ),
             TableBlock(
-                caption="表4.2  黄场坑全河段24桩号清淤设计特性及表6/表7高程对照表（指导书表1）",
-                headers=("序号", "设计桩号", "现状河底(m)", "表1设计河底(m)", "平均清淤深度(m)", "表6/7设计河底(m)", "漫滩P20水位(m)"),
+                caption="表4.2  黄场坑全河段13断面新方案清疏设计明细表（罗焕恒200 m间距原表）",
+                headers=("序号", "设计桩号", "现状河底(m)", "设计河底(m)", "清疏深度(m)", "相邻纵坡(‰)", "地勘分区与备注"),
                 rows=dredge_rows,
-                col_widths_cm=(1.1, 2.2, 2.2, 2.35, 2.35, 2.35, 2.11),
-                right_align_cols=(2, 3, 4, 5, 6),
+                col_widths_cm=(0.95, 2.25, 1.65, 1.65, 1.65, 1.65, 4.86),
+                right_align_cols=(2, 3, 4, 5),
                 center_align_cols=(0, 1),
-                note="清淤深度严格按表1“现状河底-表1设计河底”闭合；HCK1+902～HCK2+313段表1与表6/7设计河底基本一致。",
+                note=f"数据来源：{ds['source_label']}；除起终点（HCK0+000、HCK2+313）外，中间桩号统一取10的整数倍且不带小数；清疏深度按地勘第5章分段淤积中值确定（下游/上游0.85 m、中游1.25 m，加权均深{ds['weighted_avg_depth_m']:.2f} m，全段平均纵坡约{ds['avg_slope_permille']:.2f}‰）。{ds['outlet_culvert_invert_conflict']}",
             ),
             ParagraphBlock(
                 f"（2）新建护岸工程总长{m['revetment_total_km']:.3f} km（即{m['revetment_left_m'] + m['revetment_right_m']:.0f} m，其中左岸{m['revetment_left_m']:.0f} m、"
-                f"右岸{m['revetment_right_m']:.0f} m），按指导书表2核定全部10个分段见表4.3。"
-                f"结构选型以“生态优先、柔性抗冲、因地制宜”为原则：主体82.43%河岸（{m['revetment_gabion_m']:.0f} m）"
-                f"采用双层格宾垫护脚（底层1.5 m×0.8 m、上层1.0 m×1.0 m）+ 草皮护坡；结合②-1细砂地基抗剪与抗冲偏弱特征，"
-                f"边坡坡比优先取1:1.5缓坡以增强岸坡自稳并利于草皮成活，仅在临近村庄与桥头的狭窄受限段局部取1:1；"
-                f"生态景观过渡段设仿木桩护岸{m['revetment_imitation_pile_m']:.0f} m（6.08%）；右岸K1+187～K1+702高岸受限段"
-                f"设埋石砼挡墙{m['revetment_rubble_concrete_m']:.0f} m（11.49%，统一按表2执行，替代地勘表1-1的441 m）。"
+                f"右岸{m['revetment_right_m']:.0f} m），分段长度汇总见表4.3。"
+                f"结构选型以“生态优先、柔性抗冲、因地制宜、按规范自主验算”为原则：主体82.43%河岸（{m['revetment_gabion_m']:.0f} m）"
+                f"采用双层格宾垫护脚（底层1.5 m×0.8 m、上层1.0 m×1.0 m）+ 草皮护坡；全部永久坡式护岸边坡坡比按老师要求"
+                f"优先采用1:1设计，并必须通过岸坡稳定计算，确保稳定系数满足规范要求（若局部②-1细砂高边坡验算不达标，再按计算结果"
+                f"调缓坡比或采取护脚加深、反滤加固措施）；生态景观过渡段设仿木桩护岸{m['revetment_imitation_pile_m']:.0f} m（6.08%，坡比优先1:1并经稳定验算）；"
+                f"右岸K1+187～K1+702高岸受限段设埋石砼挡墙{m['revetment_rubble_concrete_m']:.0f} m（11.49%，统一按表2执行，替代地勘表1-1的441 m）。"
             ),
             TableBlock(
                 caption="表4.3  黄场坑治理工程左右岸护岸分段与结构型式统计表（指导书表2）",
@@ -893,10 +922,10 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
                 f"原址重建机耕桥{m['bridge_rebuild_count']}座，兼顾农机通行安全与行洪畅通。护岸分类占比与投资结构见图4.1。"
             ),
             ParagraphBlock(
-                "河道清淤断面宽深关系兼顾了河床造床稳定与两岸既有建构筑物安全：清淤底宽总体顺应实测现状主槽宽度，"
-                "不盲目大挖大拓，仅对局部明显淤堵缩窄段按上下游平顺过渡宽度适度清拓；清淤底高程严格受表1控制，"
-                "避免深挖切穿相对隔水层或诱发两侧现有民房与桥台基础失稳。通过全段清淤与生态护岸协同实施，"
-                "既可确保5年一遇洪水顺畅归槽下泄，又能在枯水期维持适宜过水深槽，实现河道长效冲淤平衡。"
+                "河道清疏断面宽深关系兼顾了河床造床稳定与两岸既有建构筑物安全：清疏底宽、岸顶高程及边坡坡比均按规范自行设计计算，"
+                "不照搬指导书参考表、不随意编造；清疏底高程按罗焕恒13断面正式原表（表4.2，清疏深度0.85～1.25 m，加权均深0.98 m）"
+                "控制，同时重点复核起点设计河底39.86 m与下游箱涵（涵洞1）进口底板40.71 m的接顺过渡，防止深挖诱发既有箱涵、民房与桥台基础失稳。"
+                "通过全段清疏与生态护岸协同实施，既可提升5年一遇行洪能力，又能在枯水期维持适宜过水深槽，实现河道长效冲淤平衡。"
             ),
             FigureBlock(
                 image_key="budget_chart_png",
@@ -935,10 +964,11 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
         "5.1 工程总体布置原则与轴线规划",
         (
             ParagraphBlock(
-                f"{lead_note}工程总体布置严格遵循“维持天然河势、宜弯则弯、宜滩则滩、不侵占行洪断面”原则，"
-                f"沿现状1:500地形图实测河道中心线布设全长{m['governed_length_km']:.3f} km治理轴线（HCK0+000～HCK2+313）。"
-                f"对局部明显缩窄卡口段（尤其是桥3所在K0+679.704附近）按上下游平顺过渡宽度适当拓宽，"
-                f"对下游宽阔滩地尽量保留自然滞洪空间，避免过度渠化破坏乡村水系原有形态。"
+                f"{lead_note}工程总体布置严格遵循“维持天然河势、宜弯则弯、宜滩则滩、不侵占行洪断面”原则，并严守设计红线："
+                f"{m['design_redline_note']}。沿现状1:500实测CAD弯曲河道中心线（376顶点，弧长2313.06 m）布设全长"
+                f"{m['governed_length_km']:.3f} km治理轴线（HCK0+000～HCK2+313），按200 m间距布设13个设计控制断面"
+                f"（除起终点外中间桩号统一取10的整数倍且不带小数）。对局部明显缩窄卡口段（尤其是桥3所在K0+679.704附近）"
+                f"按上下游平顺过渡宽度适当拓宽，对下游宽阔滩地尽量保留自然滞洪空间，避免过度渠化破坏乡村水系原有形态。"
             ),
         ),
     )
@@ -947,8 +977,11 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
         "5.2 河道清淤疏浚与冲刷深度防护",
         (
             ParagraphBlock(
-                f"河道清淤按指导书表1控制纵坡与设计河底高程，重点清除淤积隆起泥沙与河床杂草，清淤底宽尽量维持原河底宽度，"
-                f"清淤边坡与两侧护脚顺接；遇现有完好挡墙段预留足够安全距离，严禁掏空既有基础。"
+                f"河道清淤疏浚全面采用罗焕恒200 m间距（13个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
+                f"清疏深度{m['dredging_depth_range_m']}新方案（起点设计河底{DREDGING_SCHEME_META['start_design_bed_m']:.2f} m、"
+                f"终点{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m、全段平均纵坡约{DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰，"
+                f"{DREDGING_SCHEME_META['source_label']}），并须重点复核起点39.86 m低于下游箱涵（涵洞1）进口底板40.71 m的出口接顺及HCK1+187/HCK1+910分区过渡。"
+                f"清疏底宽与边坡按规范自主设计计算并与两侧护脚顺接；遇现有完好挡墙段预留足够安全距离，严禁掏空既有基础。"
                 f"由于清淤除草后糙率由{HYDROLOGY_DATA['roughness_before']:.3f}降至{HYDROLOGY_DATA['roughness_after']:.3f}，"
                 f"局部行洪流速有所增大，且河床下伏②-1细砂抗冲能力较差，护脚埋深必须大于河床最大局部冲刷深度。"
                 f"按《堤防工程设计规范》（GB 50286—2013）附录D及《广东省中小河流治理工程设计指南》附录C平顺护岸公式复核："
@@ -973,11 +1006,12 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
                 "综合技术经济优势最为突出，故作为全河段主推护岸型式。"
             ),
             ParagraphBlock(
-                f"典型护岸结构参数严格执行指导书规定：（1）护岸形式一（{m['revetment_gabion_m']:.0f} m）："
+                f"典型护岸结构参数按规范设计并结合工程实际确定：（1）护岸形式一（{m['revetment_gabion_m']:.0f} m）："
                 f"底层格宾石笼尺寸1.5 m（宽）×0.8 m（高），上层格宾石笼尺寸1.0 m（宽）×1.0 m（高），内填坚硬耐风化块石/卵石，"
-                f"网箱背后及底部铺设300 g/m²无纺反滤土工布与碎石砂砾垫层，防止②-1细砂发生管涌流失；格宾顶以上接"
-                f"{m['preferred_slope_ratio']}草皮护坡至设计岸顶。（2）护岸形式二（{m['revetment_imitation_pile_m']:.0f} m）："
-                f"采用钢筋混凝土仿木桩护脚配反滤层与草皮护坡，兼顾村庄周边亲水景观。（3）护岸形式三"
+                f"网箱背后及底部铺设300 g/m²无纺反滤土工布与碎石砂砾垫层，防止②-1细砂发生管涌流失；格宾顶以上接草皮护坡至设计岸顶，"
+                f"永久护岸边坡坡比{m['preferred_slope_ratio']}（若局部②-1细砂高边坡稳定验算不达标，再按计算结果调缓或采取加固措施）。"
+                f"（2）护岸形式二（{m['revetment_imitation_pile_m']:.0f} m）：采用钢筋混凝土仿木桩护脚配反滤层与草皮护坡，"
+                f"坡比同样优先采用1:1并经稳定验算达标，兼顾村庄周边亲水景观。（3）护岸形式三"
                 f"（{m['revetment_rubble_concrete_m']:.0f} m）：右岸K1+187～K1+702段受地形高差与用地限制，采用重力式埋石砼挡墙，"
                 f"墙背设排水孔与级配反滤包，基底坐落于换填密实砂卵石垫层或残积黏土层上。"
             ),
@@ -985,8 +1019,8 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
                 "参照同区三村段施工图册格宾网箱质量控制标准，双层格宾网片应采用高镀锌覆塑防腐钢丝机制编织，"
                 "网面裁剪后末端与边端钢丝须采用专业翻边机缠绕不少于2.5圈，严禁手工简单绞合；相邻网箱拼装采用同材质绑扎丝"
                 "按10～15 cm间隔单双圈交替连续绞合形成柔性整体。填充块石须质地坚硬、不易风化水解，外露迎水面块石人工"
-                "砌平嵌紧以提升抗冲刷性能；格宾护脚顶面覆植耕植土后与1:1.5草皮护坡顺接，护岸与现状桥梁翼墙及4座重建排水涵"
-                "连接段设置渐变扭面过渡段与防冲齿墙，防止水流绕渗淘刷结合部。"
+                "砌平嵌紧以提升抗冲刷性能；格宾护脚顶面覆植耕植土后与优先按1:1设计（经岸坡稳定计算验算达标）的草皮护坡顺接，"
+                "护岸与现状桥梁翼墙及4座重建排水涵连接段设置渐变扭面过渡段与防冲齿墙，防止水流绕渗淘刷结合部。"
             ),
         ),
     )
@@ -1002,18 +1036,21 @@ def _build_chapter_5(mode: str) -> ChapterSpec:
             ),
             ParagraphBlock(
                 "岸坡稳定与结构安全验算依据《堤防工程设计规范》（GB 50286—2013）第9章、附录E/F及《广东省中小河流治理工程"
-                "设计指南》附录D，采用地勘表3-13岩土力学参数，分别针对双层格宾坡式护岸、右岸埋石砼挡墙及②-1细砂堤基开展"
-                "三类公式验算：（1）坡式护岸抗滑稳定采用瑞典圆弧法或简化毕肖普法（5级土堤正常运用允许安全系数分别不小于1.15/1.20）；"
+                "设计指南》附录D，以地勘表3-13岩土力学参数为重要参考并结合规范与工况综合复核选用（其中②-1细砂基底摩擦系数"
+                "通用/护岸工况取0.45，排水涵基底专项取0.40），分别针对优先采用1:1坡比的双层格宾坡式护岸、右岸埋石砼挡墙及"
+                "②-1细砂堤基开展三类公式验算：（1）坡式护岸抗滑稳定采用瑞典圆弧法或简化毕肖普法，按1:1设计坡比重点验算确保"
+                "5级土堤正常运用允许安全系数分别不小于1.15/1.20（局部细砂高边坡若不达标再按计算调缓或加固）；"
                 "（2）埋石砼挡墙核算施工期无水、设计洪水位及水位骤降工况下的沿基底抗滑（土基正常运用允许K≥1.20）、抗倾覆"
                 "（允许K≥1.40）及基底最大压应力（≤持力层承载力特征值fak）；（3）堤基渗透稳定校核出逸水力比降是否小于"
-                "②-1细砂允许比降0.15及②-2粉质黏土允许比降0.58。[待陈益铖定稿核对：各典型控制断面分步计算过程与最终最小安全系数K值]。"
+                "②-1细砂允许比降0.15及②-2粉质黏土允许比降0.58。[待陈益铖定稿核对：各典型控制断面按1:1坡比的分步计算过程与最终最小安全系数K值]。"
             ),
             ParagraphBlock(
                 "主要工程量计算严格遵循《水利水电工程设计工程量计算规定》（SL 328—2005），参照《4-工程量计算表.xlsx》"
-                "表格体例（严禁套用模板内“龙潭河”数据），基于测量断面DWG沿2.313 km每隔200～300 m绘制9～12个典型控制横断面，"
-                "叠加表1清淤线与双层格宾/草皮设计断面后逐断面量测清淤、开挖、回填及草皮截面积/坡长，按平均断面法汇总全河段"
-                "主体建筑工程量、4涵1桥工程量及施工临时工程量。[待黄盈斌定稿核对：清淤方量、土方开挖/回填方量、格宾石笼m³、"
-                "反滤土工布m²、草皮护坡m²及混凝土/钢筋最终汇总数量表]。"
+                "表格体例（严禁套用模板内“龙潭河”数据，亦严禁照搬指导书参考表），基于测量断面DWG沿2.313 km按200 m间距"
+                "绘制13个控制横断面（除起终点外中间桩号统一取10的整数倍且不带小数），叠加13断面新方案清疏线（清疏深度0.85～1.25 m）"
+                "与双层格宾/优先1:1草皮护坡设计断面后逐断面量测清疏、开挖、回填及草皮截面积/坡长，按平均断面法汇总全河段"
+                "主体建筑工程量、4涵1桥工程量及施工临时工程量。[待黄盈斌定稿核对：按13断面与1:1坡比重算的清淤方量、土方开挖/回填方量、"
+                "格宾石笼m³、反滤土工布m²、草皮护坡m²及混凝土/钢筋最终汇总数量表]。"
             ),
         ),
     )
@@ -1280,10 +1317,11 @@ def _build_chapter_11(mode: str) -> ChapterSpec:
     iface = TEAM_INTERFACES[5]
 
     audit_note = (
-        "本人作为项目组长重点终审了全表加和勾稽关系，核实了原表第四部分施工房屋建筑工程截断值（3.00万元）"
-        "以及建安费与独立费±0.01万元的四舍五入尾差，确认总投资838.19万元与综合说明完全闭合。"
+        f"本人作为项目组长重点终审了指导书参考总概算表加和勾稽关系，核实了原表第四部分施工房屋建筑工程截断值（3.00万元）"
+        f"以及建安费与独立费±0.01万元的四舍五入尾差，确认参考总投资838.19万元与综合说明完全闭合；同时明确{PROJECT_META['budget_reference_note']}。"
         if mode == "personal"
-        else f"本章由{iface.member_name}主责编制，经组长冯宇浩终审总投资口径并核验与第8、9章专项投资完全闭合。"
+        else f"本章由{iface.member_name}主责编制，经组长冯宇浩终审指导书参考总投资口径并核验与第8、9章专项投资完全闭合；"
+        f"{PROJECT_META['budget_reference_note']}。"
     )
 
     budget_rows = tuple(
@@ -1326,12 +1364,13 @@ def _build_chapter_11(mode: str) -> ChapterSpec:
         "11.2 工程总投资概算成果与口径核验",
         (
             ParagraphBlock(
-                f"经逐项汇总核验，{PROJECT_META['project_name']}概算总投资为{b_map['TOTAL']:.2f}万元（表11.1）。"
+                f"经逐项汇总核验，{PROJECT_META['project_name']}指导书参考概算总投资为{b_map['TOTAL']:.2f}万元（表11.1）。"
                 f"其中：第一部分建筑工程{b_map['P1']:.2f}万元（占总投资66.20%），第四部分施工临时工程{b_map['P4']:.2f}万元"
                 f"（占7.55%），第五部分独立费用{b_map['P5']:.2f}万元（占9.05%），一至五部分合计{b_map['SUB']:.2f}万元，"
                 f"基本预备费{b_map['RES']:.2f}万元，主体工程投资合计{b_map['MAIN']:.2f}万元（占86.94%）；"
                 f"专项工程投资合计{b_map['SPEC']:.2f}万元（占13.06%，含占地投资{b_map['SPEC_LAND']:.2f}万元与水土保持投资"
-                f"{b_map['SPEC_SWC']:.2f}万元）。[待肖晟昱定稿核对：对接黄盈斌最终工程量后的分部工程概算明细单价表]。"
+                f"{b_map['SPEC_SWC']:.2f}万元）。需要说明，{PROJECT_META['budget_reference_note']}。"
+                f"[待肖晟昱定稿核对：对接黄盈斌新13断面与1:1坡比最终工程量后的分部工程概算明细单价表及弃土费用]。"
             ),
             ParagraphBlock(
                 "从投资结构合理性分析，第一部分主体建筑工程占总投资66.20%，资金高度聚焦于河道清淤、4.507 km护岸及"
@@ -1364,11 +1403,22 @@ def _build_chapter_11(mode: str) -> ChapterSpec:
 def _build_chapter_12(mode: str) -> ChapterSpec:
     m = PROJECT_META
     ws = HYDROLOGY_DATA["waterline_summary"]
+    ds = DREDGING_SCHEME_META
     b_map = _budget_by_code()
 
     disc_rows = tuple(
         (str(d.seq), d.topic, d.source_conflict, d.unified_convention, d.owner)
         for d in DISCREPANCIES
+    )
+    sync_rows = tuple(
+        (
+            str(idx),
+            iface.member_name,
+            iface.student_id,
+            iface.chapters,
+            iface.sync_action_item,
+        )
+        for idx, iface in enumerate(TEAM_INTERFACES, start=1)
     )
 
     sec_12_1 = SectionSpec(
@@ -1376,34 +1426,41 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
         (
             ParagraphBlock(
                 f"通过对{m['project_name']}水文水面线、工程地质、工程任务与规模、总体布置、护岸结构、施工组织、"
-                f"环境保护、水土保持、工程管理及投资概算全专业的系统初步设计分析，得出以下核心结论："
+                f"环境保护、水土保持、工程管理及投资概算全专业的系统初步设计分析，严格遵循“{m['design_redline_note']}”"
+                f"核心设计红线，得出以下主要结论："
             ),
             ParagraphBlock(
-                f"工程规模确定为Ⅴ等5级，全段清淤疏浚{m['dredging_length_km']:.3f} km、新建生态及结构护岸"
-                f"{m['revetment_total_km']:.3f} km、重建排水涵{m['culvert_rebuild_count']}座、拆除重建机耕桥"
-                f"{m['bridge_rebuild_count']}座（桥3扩至4.0 m×2.0 m）。按方法②推理公式法（P=20%洪峰26.0 m³/s）及"
-                f"工况②漫滩水面线复核，沿程水位平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m（最大0.70 m），"
-                f"HCK0+700村庄段设计水位{ws['village_floodplain_p20_design_m']:.2f} m低于房屋地面高程"
-                f"{ws['village_house_ground_min_m']:.2f}～{ws['village_house_ground_max_m']:.2f} m，"
-                f"可靠满足5年一遇防洪标准，归槽对照最大水位降幅达{ws['channel_max_drop_m']:.2f} m，防洪减灾效果显著。",
-                bold_prefix="（1）防洪排涝效果显著、标准达标：",
+                f"工程规模确定为Ⅴ等5级，全段清淤疏浚{m['dredging_length_km']:.3f} km——全面切换罗焕恒"
+                f"{ds['nominal_spacing_m']} m间距（{ds['section_count']}个断面，除起终点外中间桩号统一取10的整数倍且不带小数）、"
+                f"清疏深度{m['dredging_depth_range_m']}新方案（起点设计河底{ds['start_design_bed_m']:.2f} m、终点"
+                f"{ds['end_design_bed_m']:.2f} m、平均纵坡约{ds['avg_slope_permille']:.2f}‰，已正式接入{ds['source_label']}，加权均深{ds['weighted_avg_depth_m']:.2f} m）；"
+                f"新建生态及结构护岸{m['revetment_total_km']:.3f} km、重建排水涵{m['culvert_rebuild_count']}座、"
+                f"拆除重建机耕桥{m['bridge_rebuild_count']}座（桥3扩至4.0 m×2.0 m）。水文采纳方法②推理公式法"
+                f"（P=20%洪峰26.0 m³/s、P=10%洪峰31.5 m³/s）；在指导书原表6/表7参考口径下，漫滩水面线P=20%沿程水位"
+                f"平均下降{ws['floodplain_p20_avg_drop_m']:.2f} m（最大0.70 m），HCK0+700村庄段参考设计水位"
+                f"{ws['village_floodplain_p20_design_m']:.2f} m低于房屋地面高程{ws['village_house_ground_min_m']:.2f}～"
+                f"{ws['village_house_ground_max_m']:.2f} m，归槽对照P=20%最大降幅{ws['channel_p20_max_drop_m']:.2f} m、"
+                f"P=10%最大降幅{ws['channel_p10_max_drop_m']:.2f} m；因新方案起点河底{ds['start_design_bed_m']:.2f} m低于"
+                f"下游箱涵（涵洞1）进口底板{ds['outlet_culvert_invert_m']:.2f} m，原水面线不可直接套用，须由罗焕恒复核接顺后更新。",
+                bold_prefix="（1）治理规模清晰、新13断面清疏与防洪复核路径明确：",
             ),
             ParagraphBlock(
                 f"针对全河段以②-1细砂为主的C类堤基抗冲抗渗薄弱特征，全河主推双层格宾垫（1.5×0.8+1.0×1.0 m）+"
-                f"优先1:1.5（局部1:1）草皮护坡（占82.43%），配合局部仿木桩（6.08%）与右岸高陡段埋石砼挡墙（11.49%），"
+                f"草皮护坡（占82.43%），配合局部仿木桩（6.08%）与右岸高陡段埋石砼挡墙（11.49%），全部永久坡式护岸按老师要求"
+                f"优先采用1:1边坡坡比设计，并必须通过岸坡稳定计算确保稳定系数满足规范要求（局部细砂高边坡若验算不达标再按计算调缓或加固），"
                 f"辅以反滤土工布与基础加深换填措施，兼顾结构柔性抗变形能力、防管涌安全与农村生态亲水景观，技术方案成熟可靠。",
-                bold_prefix="（2）护岸结构选型适配地质与生态要求：",
+                bold_prefix="（2）护岸结构选型适配地质与优先1:1稳定验算要求：",
             ),
             ParagraphBlock(
-                f"按广东省2017省编规核定工程总投资{b_map['TOTAL']:.2f}万元（主体{b_map['MAIN']:.2f}万元、专项"
-                f"{b_map['SPEC']:.2f}万元），单位治理河长投资约362.38万元/km，与同区类似农村水系治理项目造价水平基本吻合；"
+                f"按广东省2017省编规核算的指导书参考总投资为{b_map['TOTAL']:.2f}万元（主体{b_map['MAIN']:.2f}万元、专项"
+                f"{b_map['SPEC']:.2f}万元，新方案工程概算及弃土费用待肖晟昱按新工程量重新核算）；"
                 f"工程实施可有效保护1.1万人及0.25万亩农田安全，改善乡村水生态环境，社会、经济与生态综合效益优良，工程建设切实可行。",
-                bold_prefix="（3）投资概算可控、综合效益突出：",
+                bold_prefix="（3）参考投资口径闭合、综合效益突出：",
             ),
             ParagraphBlock(
                 "总体而言，本初步设计在严格遵循SL/T 619—2021与广东省中小河流治理设计指南的基础上，做到了基础资料翔实、"
-                "计算方法规范（方法②推理公式法与工况②漫滩水面线逻辑严密）、结构选型生态安全（双层格宾优先1:1.5缓坡适配"
-                "C类细砂堤基）以及投资概算闭合透明（838.19万元全口径可溯源），已完全具备指导下一阶段施工图设计与项目申报审批的技术条件。"
+                "设计红线明确（不照搬指导书参考表、全部关键设计参数按规范自主验算）、方案体系清晰（罗焕恒13断面新清疏方案"
+                "与双层格宾优先1:1草皮护坡经稳定计算把关）以及跨文件口径透明可溯源，已具备指导下一阶段复核联调与审批的技术基础。"
             ),
         ),
     )
@@ -1412,37 +1469,38 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
         "12.2 原始资料跨文件差异核查与统一口径说明",
         (
             ParagraphBlock(
-                "在通读指导书、地勘报告、测量报告与工程量模板过程中，本人牵头识别出全部7处跨文件细节差异或印刷瑕疵，"
-                "并在小组内建立了统一执行口径（表12.1），确保报告文字、特性表、附图与概算表全链路口径一致。"
+                f"在通读指导书、地勘报告、测量报告、工程量模板及新13断面方案联调过程中，本人牵头识别出全部{len(DISCREPANCIES)}处"
+                f"跨文件细节差异、方案衔接冲突或印刷瑕疵，并在小组内建立了统一执行口径（表12.1），确保报告文字、特性表、附图与概算表全链路口径一致。"
             ),
             TableBlock(
-                caption="表12.1  黄场坑治理工程原始资料跨文件差异核查与统一口径汇总表",
+                caption=f"表12.1  黄场坑治理工程原始资料跨文件差异核查与统一口径汇总表（共{len(DISCREPANCIES)}项）",
                 headers=("序号", "差异主题", "跨文件核查发现", "本报告统一执行口径", "核实责任人"),
                 rows=disc_rows,
                 col_widths_cm=(1.0, 2.5, 4.4, 4.86, 1.9),
                 center_align_cols=(0, 4),
-                note="本表同步收录于工程特性Excel台账，供下阶段施工图审查及指导教师答疑逐项确认。",
+                note="本表同步收录于工程特性Excel台账及附录A，供下阶段施工图审查及指导教师答疑逐项确认。",
             ),
         ),
     )
 
     sec_12_3 = SectionSpec(
-        "12.3 下阶段设计与施工管理建议",
+        "12.3 下阶段设计与全组同步配合建议",
         (
             ParagraphBlock(
-                "在进入施工图设计及现场实施阶段前，建议重点抓好以下四项工作：",
+                "在进入施工图设计、现场实施及毕业设计第5～6周全组终稿联调前，建议重点抓好以下四项工作，并严格对照表12.2落实6名队友同步配合任务：",
                 indent_chars=2,
             ),
             ParagraphBlock(
-                "开工前应按实测1:500地形复测清淤控制断面，重点复核表1与表6/表7在HCK0+101～HCK1+802段设计河底高程差异，"
-                "确保桥涵改造底板高程与清淤纵坡平顺衔接；对4座重建排水涵应结合村委农田排涝渠实际出口精确放样定位。",
-                bold_prefix="（1）施工图阶段复核清淤纵坡与桥涵坐标：",
+                "重点由罗焕恒复核13断面正式原表起点设计河底高程39.86 m低于下游箱涵（涵洞1）进口底板高程40.71 m的出口接顺问题"
+                "以及HCK1+187/HCK1+910分区过渡与原HCK0+101.310局部低点，并重新推求更新沿程水面线；全组严格遵守“原始资料与水文数据可用、"
+                "河底/岸顶高程与底宽坡比须按规范自主计算”红线；对4座重建排水涵结合实测河岸圆涵管点位与村委农田排涝渠实际出口精确放样核号。",
+                bold_prefix="（1）优先复核起点接顺、分区过渡水面线与核定排水涵坐标：",
             ),
             ParagraphBlock(
-                "鉴于②-1细砂层属中等透水、抗冲极差的管涌型C类堤基，施工期间必须严格落实基坑分层降水、临时边坡支护、"
-                "基底清淤换填及300 g/m²反滤土工布满铺搭接验收，杜绝流砂与淘空隐患；遇HCK1+070～1+220残积黏土段须防止"
-                "基坑长时间积水浸泡软化。",
-                bold_prefix="（2）严控细砂堤基防渗换填与基坑安全：",
+                "鉴于②-1细砂层属中等透水、抗冲极差的管涌型C类堤基（基底摩擦系数通用/护岸0.45、排水涵专项0.40），"
+                "设计阶段须对优先采用的1:1永久护坡坡比逐典型断面完成岸坡抗滑稳定验算确保达标；施工期间必须严格落实基坑分层降水、"
+                "地勘建议临时开挖边坡控制（素填土1:1.50～1:1.75、细砂1:2.5～1:3.0、粉质黏土1:1.5～1:1.75）、基底换填及300 g/m²反滤土工布满铺搭接验收。",
+                bold_prefix="（2）严控1:1护坡稳定验算与细砂堤基防渗换填安全：",
             ),
             ParagraphBlock(
                 "建议地方政府及早启动施工营造区、临时便道及局部扩坡征地协调，确保主体工程抢抓枯水期连续施工并于主汛期"
@@ -1450,10 +1508,17 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
                 bold_prefix="（3）抢抓枯水期窗口并落实长效管护：",
             ),
             ParagraphBlock(
-                "在本毕业设计第5～6周小组联调阶段，待其余6位队友最终定稿的CAD横断面工程量表、岸坡稳定安全系数计算书、"
-                "施工总进度横道图及分部概算表放入 chapters/ 热插拔目录后，应立即触发统稿脚本重新合流输出终版文档，"
-                "并在Windows Word中执行自动目录域刷新（F9）与逐页人工复核，确保答辩交付零差错。",
-                bold_prefix="（4）完成毕业设计小组定稿热插拔合流与终审：",
+                "在本毕业设计第5～6周小组联调阶段，各队友应按表12.2所列同步配合事项完成新13断面与优先1:1坡比对应图纸、计算书与定稿章节，"
+                "将定稿 .docx 放入 chapters/ 热插拔目录后触发统稿脚本重新合流输出终版文档，并在Word中执行自动目录域刷新（F9）与逐页人工复核，确保答辩交付零差错。",
+                bold_prefix="（4）对照全组配合清单完成新方案联动与热插拔终审：",
+            ),
+            TableBlock(
+                caption="表12.2  新13断面与优先1:1坡比方案全组6名队友同步配合事项清单",
+                headers=("序号", "队友姓名", "学号", "责任章节", "新方案同步配合事项"),
+                rows=sync_rows,
+                col_widths_cm=(0.95, 1.85, 2.55, 3.0, 6.31),
+                center_align_cols=(0, 1, 2),
+                note="罗焕恒学号已补齐为2413070331；其余队友学号待补充。本清单与附录B附表B.2保持单一数据源同步。",
             ),
         ),
     )
@@ -1479,7 +1544,7 @@ def _build_characteristics_table(caption: str) -> TableBlock:
         rows=tuple(rows),
         col_widths_cm=(1.1, 3.8, 1.5, 4.16, 4.1),
         center_align_cols=(0, 2),
-        note="表内标有“[待...定稿核对]”者为队友专业定量接口，其余均为指导书/地勘/测量冻结口径。",
+        note="表内标有“[待...]”者为队友专业定量接口待定稿核对项，其余为指导书/地勘/测量及罗焕恒13断面原表冻结口径。",
     )
 
 

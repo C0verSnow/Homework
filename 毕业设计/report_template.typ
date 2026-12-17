@@ -177,13 +177,13 @@
         [#text(font: font-serif, size: 11.5pt)[#meta.leader_display]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[小组成员：]],
-        [#text(font: font-serif, size: 11.5pt)[#data.members.map(m => m.name).join("、")（共 #summary.member_count 人）]],
+        [#text(font: font-serif, size: 11.5pt)[#data.members.slice(0, 4).map(m => m.name).join("、")、\ #data.members.slice(4).map(m => m.name).join("、")（共 #summary.member_count 人）]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[设计周期：]],
         [#text(font: font-serif, size: 11.5pt)[第 1 周～第 #meta.total_weeks 周（合计 #summary.total_hours 标准工时，人均 #summary.mean_hours 工时）]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[指导教师：]],
-        [#text(font: font-serif, size: 11.5pt)[　]],
+        [#text(font: font-serif, size: 11.5pt)[#meta.advisor_display]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[编制日期：]],
         [#text(font: font-serif, size: 11.5pt)[#meta.report_date]],
@@ -292,7 +292,7 @@
 针对指导书“每组不少于 5 人，按图件制作、工程布置、施工组织、岸坡稳定、工程量计算和概算等分工，且每人提交 1 份完整毕业设计成果报告”的要求，本组 7 人（#data.members.map(m => m.name).join("、")）按以下四项原则完成任务拆解：
 
 1. #strong[全覆盖零遗漏]：指导书要求的 9 项核心工作内容、4 类应提交设计成果及 SL/T 619-2021 对应章节均明确唯一第一责任人。
-2. #strong[拆重均摊防过载]：将工作量最大的“CAD 制图”（拆为地理位置图、总平面图、纵断面与结构大样、9～12 个控制横断面、施工总平面图）与“核心计算”（拆为水文地勘参数复核、冲刷计算、岸坡稳定三类验算、平均断面算量、概算核编）解耦分配，确保 7 人任务量高度均衡。
+2. #strong[拆重均摊防过载]：将工作量最大的“CAD 制图”（拆为地理位置图、总平面图、纵断面与结构大样、200 m 间距 13 个控制横断面、施工总平面图）与“核心计算”（拆为水文地勘参数复核、冲刷计算、岸坡稳定三类验算、平均断面算量、概算核编）解耦分配，确保 7 人任务量高度均衡。
 3. #strong[上下游接口闭环]：明确数据提供方、接收方与冻结时间节点，避免“图未定稿导致算量与概算停摆”。
 4. #strong[交叉互审责任到人]：为每位成员指定独立校核人（校核人与主责人互不重叠），保证数据、公式、图纸与排版口径全程一致。
 
@@ -389,7 +389,7 @@
 
 - #strong[报告撰写与资料整理]（难度系数 1.00）：含原始报告消化、正文编制、条款综述与图表说明撰写；
 - #strong[工程计算与分析]（难度系数 1.10）：含水文/地勘参数复核、冲刷计算、岸坡稳定公式验算、平均断面工程量量测与概算套算；
-- #strong[CAD 制图与工程制表]（难度系数 1.10）：含奥维地图、1:500 平面图、纵断面、结构大样、9～12 个控制横断面、施工平面图与 Excel 建模；
+- #strong[CAD 制图与工程制表]（难度系数 1.10）：含高清卫星底图+CAD 轴线地理位置图、1:500 平面图、纵断面、结构大样、13 个控制横断面、施工平面图与 Excel 建模；
 - #strong[统筹校核与统稿排版]（难度系数 1.00）：含进度协调、上下游数据互审、专家辅导整改记录与学院格式终检。
 
 == 7 人工作量核算表与统计学检验
@@ -753,7 +753,7 @@
 
 == 原始资料跨文件差异核验清单
 
-在对《1-毕业设计指导书》《01地勘报告-A3.doc》《4-工程量计算表.xlsx》等全套原始资料进行交叉通读后，识别出 4 处细节口径差异（见表 6-1）。全组按表中“统一执行口径”执行，并由对应责任人在第 1 周答疑中向指导教师复核确认，避免各章节前后打架。
+在对《1-毕业设计指导书》《01地勘报告-A3.doc》《4-工程量计算表.xlsx》等全套原始资料进行交叉通读后，识别出 #data.discrepancy_notes.len() 处细节口径差异与核心设计约束（见表 6-1）。全组按表中“统一执行口径”执行，并由对应责任人在第 1 周答疑中向指导教师复核确认，避免各章节前后打架。
 
 #table-caption("表 6-1  原始资料已识别差异及统一执行口径核验表")
 #block(width: 100%)[
@@ -895,7 +895,7 @@
     ..data.members.map(m => (
       text(size: 8.3pt)[#m.seq],
       text(font: font-sans, size: 8.6pt, weight: "bold", fill: navy)[#m.name],
-      text(size: 8.3pt, fill: muted)[#m.student_id],
+      text(size: 8.3pt, fill: ink)[#m.student_id],
       text(size: 8pt)[#m.role],
       text(font: font-sans, size: 8.3pt, weight: "bold")[#m.total_hours h],
       [],

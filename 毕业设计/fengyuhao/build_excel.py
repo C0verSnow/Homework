@@ -30,8 +30,10 @@ try:
         BUDGET_TABLE,
         CHARACTERISTICS_SECTIONS,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         GANTT_SCHEDULE,
+        GEOLOGY_DATA,
         HYDROLOGY_DATA,
         OUTPUT_DIR,
         OUTPUT_FILES,
@@ -46,8 +48,10 @@ except ImportError:
         BUDGET_TABLE,
         CHARACTERISTICS_SECTIONS,
         DISCREPANCIES,
+        DREDGING_SCHEME_META,
         DREDGING_TABLE_1,
         GANTT_SCHEDULE,
+        GEOLOGY_DATA,
         HYDROLOGY_DATA,
         OUTPUT_DIR,
         OUTPUT_FILES,
@@ -176,10 +180,10 @@ def _build_characteristics_sheet(wb: Workbook) -> None:
         row=2,
         end_col=total_cols,
         text=(
-            f"编制单位：{STUDENT_INFO.school}{STUDENT_INFO.college} | "
+            f"编制单位：{STUDENT_INFO.school}{STUDENT_INFO.college}（{STUDENT_INFO.graduation_year}） | "
             f"专业班级：{STUDENT_INFO.major} {STUDENT_INFO.class_name} | "
             f"编制人：{STUDENT_INFO.name}（学号：{STUDENT_INFO.student_id}，序号：{STUDENT_INFO.seq_no}） | "
-            f"日期：{PROJECT_META['report_date']}"
+            f"指导教师：{STUDENT_INFO.advisor_name} | 日期：{PROJECT_META['report_date']}"
         ),
         font=FONT_META,
         fill=FILL_META,
@@ -191,9 +195,11 @@ def _build_characteristics_sheet(wb: Workbook) -> None:
         row=3,
         end_col=total_cols,
         text=(
-            f"编制说明：本表为{PROJECT_META['team_size']}人小组统一核数基准；水文采{PROJECT_META['flood_method_adopted']}，"
-            f"水面线以{PROJECT_META['waterline_mode_adopted']}，投资执行{PROJECT_META['budget_standard']}。"
-            "橙色高亮行含[待定稿核对]占位项，待对应专业热插拔定稿后回填。"
+            f"编制说明：本表为{PROJECT_META['team_size']}人小组统一核数基准；清疏采用罗焕恒{PROJECT_META['dredging_section_count']}个控制断面"
+            f"（约{PROJECT_META['dredging_spacing_m']} m间距，除起终点外中间桩号取10的整数倍）、清疏深度{PROJECT_META['dredging_depth_range_m']}"
+            f"（设计河底{PROJECT_META['dredging_start_bed_m']:.2f}～{PROJECT_META['dredging_end_bed_m']:.2f} m，均坡{PROJECT_META['dredging_avg_slope_permille']:.2f}‰）新方案；"
+            f"护坡坡比{PROJECT_META['preferred_slope_ratio']}；水文采{PROJECT_META['flood_method_adopted']}；{PROJECT_META['budget_reference_note']}。"
+            "橙色高亮行含[待定稿核对]项，待对应专业核实定稿后替换。"
         ),
         font=FONT_NOTE,
         fill=FILL_WHITE,
@@ -220,7 +226,7 @@ def _build_characteristics_sheet(wb: Workbook) -> None:
         cur_row += 1
 
         for idx, item in enumerate(section.items):
-            is_pending = ("[待" in item.remark) or ("[待" in item.value)
+            is_pending = any(tok in (item.remark + item.value) for tok in ("[待", "[暂定"))
             status_text = "待队友定稿核对" if is_pending else "已冻结基准"
             row_fill = FILL_AMBER if is_pending else (FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE)
             values = [item.code, item.name, item.unit, item.value, status_text, item.remark]
@@ -263,7 +269,7 @@ def _build_characteristics_sheet(wb: Workbook) -> None:
             "项",
             f'=COUNTIF(E{data_start}:E{data_end},"待队友定稿核对")',
             "占位待定稿",
-            "详见“跨文件差异与接口台账”中黄盈斌、植秀坚待定稿项清单",
+            "详见“跨文件差异与接口台账”中6名队友同步配合及待定稿项清单",
         ],
         num_cols={4: FMT_INT},
         center_cols=(1, 3, 5),
@@ -322,7 +328,8 @@ def _build_gantt_sheet(wb: Workbook) -> None:
         row=2,
         end_col=total_cols,
         text=(
-            f"组长：{STUDENT_INFO.name}（{STUDENT_INFO.class_name}，学号：{STUDENT_INFO.student_id}） | "
+            f"组长：{STUDENT_INFO.name}（{STUDENT_INFO.graduation_year} {STUDENT_INFO.class_name}，学号：{STUDENT_INFO.student_id}） | "
+            f"指导教师：{STUDENT_INFO.advisor_name} | "
             f"小组成员（{PROJECT_META['team_size']}人）：{'、'.join(PROJECT_META['team_roster'])} | "
             "图例：● 实施周，★ 阶段里程碑交付周"
         ),
@@ -467,21 +474,231 @@ def _build_gantt_sheet(wb: Workbook) -> None:
 
 
 def _build_hydrology_verification_sheet(wb: Workbook) -> None:
-    """Sheet 3：清淤与水面线核验表（数据型 Sheet，禁合并单元格，冻结首行）。"""
+    """Sheet 3：清淤与水面线核验表（上下拆分为13断面新方案清疏表 + 24断面原水面线适用性核验表）。"""
     ws = wb.create_sheet(title="清淤与水面线核验表")
     table6 = HYDROLOGY_DATA["waterline_channel_table_6"]
     table7 = HYDROLOGY_DATA["waterline_floodplain_table_7"]
     summary = HYDROLOGY_DATA["waterline_summary"]
+    total_cols = 19
 
-    headers = [
+    # =========================================================================
+    # 子表 A：罗焕恒 13 断面新方案清疏核验表（与原 24 断面水面线解耦）
+    # =========================================================================
+    _write_merged_banner(
+        ws,
+        row=1,
+        end_col=total_cols,
+        text=(
+            f"子表A：罗焕恒{DREDGING_SCHEME_META['section_count']}断面正式清疏设计核验表"
+            f"（约{DREDGING_SCHEME_META['nominal_spacing_m']} m间距，清疏深度{PROJECT_META['dredging_depth_range_m']}，加权均深{DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m）"
+            f" — {DREDGING_SCHEME_META['source_label']}"
+        ),
+        font=FONT_TITLE,
+        fill=FILL_TITLE,
+        align=ALIGN_CENTER,
+        border=BORDER_HEADER,
+    )
+    _write_merged_banner(
+        ws,
+        row=2,
+        end_col=total_cols,
+        text=(
+            f"核验规则：{PROJECT_META['station_rounding_rule']}；"
+            f"起点设计河底{DREDGING_SCHEME_META['start_design_bed_m']:.2f} m、终点{DREDGING_SCHEME_META['end_design_bed_m']:.2f} m"
+            f"（全段均坡{DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰）；{DREDGING_SCHEME_META['outlet_culvert_invert_conflict']}"
+        ),
+        font=FONT_AMBER,
+        fill=FILL_AMBER,
+        align=ALIGN_LEFT,
+        border=BORDER_DATA,
+    )
+
+    sub_a_headers = [
         "序号",
-        "表1桩号",
+        "控制桩号",
         "里程(m)",
         "现状河底(m)",
-        "表1设计河底(m)",
-        "表1清淤深度(m)",
-        "表6/7设计河底(m)",
-        "设计河底差值(表1-表6/7)(m)",
+        "设计河底(m)",
+        "清疏深度(m)",
+        "分段纵坡(‰)",
+        "10倍数核验",
+        "0.85~1.25核验",
+        "单调无倒坡",
+    ]
+    for col_idx, text in enumerate(sub_a_headers, start=1):
+        _style_cell(ws, 3, col_idx, text, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    for col_idx in range(11, total_cols + 1):
+        val = "地勘淤积分区与复核说明" if col_idx == 11 else None
+        _style_cell(ws, 3, col_idx, val, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    ws.merge_cells(start_row=3, start_column=11, end_row=3, end_column=total_cols)
+
+    a_start = 4
+    n_dredge = len(DREDGING_TABLE_1)
+    for idx, s1 in enumerate(DREDGING_TABLE_1):
+        row = a_start + idx
+        is_start = idx == 0
+        is_end = idx == n_dredge - 1
+        is_max_d = abs(s1.dredging_depth_m - DREDGING_SCHEME_META["depth_max_m"]) < 1e-6
+        if is_start:
+            row_fill = FILL_AMBER
+        elif is_max_d:
+            row_fill = FILL_MINT
+        else:
+            row_fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+
+        slope_val: Any = "—" if is_start else f"=(E{row}-E{row - 1})/(C{row}-C{row - 1})*1000"
+        mod10_val: Any = "起终点免检" if (is_start or is_end) else f'=IF(MOD(C{row},10)=0,"合格","复核")'
+        range_val = (
+            f'=IF(AND(ROUND(F{row},2)>={DREDGING_SCHEME_META["depth_min_m"]:.2f},'
+            f'ROUND(F{row},2)<={DREDGING_SCHEME_META["depth_max_m"]:.2f}),"合格","超限")'
+        )
+        mono_val: Any = "起点基准" if is_start else f'=IF(E{row}>E{row - 1},"递增合格","倒坡异常")'
+
+        row_cells: list[tuple[Any, Alignment, Font, str | None]] = [
+            (s1.seq, ALIGN_CENTER, FONT_BODY_SMALL, FMT_INT),
+            (s1.station, ALIGN_CENTER, FONT_BOLD_NAVY if (is_start or is_end) else FONT_BODY_SMALL, None),
+            (s1.chainage_m, ALIGN_RIGHT, FONT_BODY_SMALL, FMT_INT),
+            (s1.existing_bed_m, ALIGN_RIGHT, FONT_BODY_SMALL, FMT_DEC2),
+            (s1.design_bed_m, ALIGN_RIGHT, FONT_AMBER if is_start else FONT_BOLD_NAVY, FMT_DEC2),
+            (f"=D{row}-E{row}", ALIGN_RIGHT, FONT_BOLD_NAVY, FMT_DEC2),
+            (slope_val, ALIGN_CENTER if is_start else ALIGN_RIGHT, FONT_BOLD_NAVY, None if is_start else FMT_DEC2),
+            (mod10_val, ALIGN_CENTER, FONT_MINT if not (is_start or is_end) else FONT_NOTE, None),
+            (range_val, ALIGN_CENTER, FONT_MINT, None),
+            (mono_val, ALIGN_CENTER, FONT_MINT if not is_start else FONT_NOTE, None),
+        ]
+        for col_idx, (val, align, font, num_fmt) in enumerate(row_cells, start=1):
+            _style_cell(ws, row, col_idx, val, font=font, fill=row_fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
+        for col_idx in range(11, total_cols + 1):
+            note_val = s1.note if col_idx == 11 else None
+            note_font = FONT_AMBER if is_start else FONT_BODY_SMALL
+            _style_cell(ws, row, col_idx, note_val, font=note_font, fill=row_fill, align=ALIGN_LEFT, border=BORDER_DATA)
+        ws.merge_cells(start_row=row, start_column=11, end_row=row, end_column=total_cols)
+
+    a_end = a_start + n_dredge - 1
+    a_mid_start = a_start + 1
+    a_mid_end = a_end - 1
+    r_a_max = a_end + 1
+    r_a_min = a_end + 2
+    r_a_avg = a_end + 3
+
+    a_stat_specs = (
+        (
+            r_a_max,
+            "MAX",
+            "最大值核验",
+            "MAX",
+            f'=IF(COUNTIF(H{a_mid_start}:H{a_mid_end},"合格")={n_dredge - 2},"11中间桩全合格","需复核")',
+            f'=IF(AND(ROUND(MIN(F{a_start}:F{a_end}),2)>={DREDGING_SCHEME_META["depth_min_m"]:.2f},ROUND(MAX(F{a_start}:F{a_end}),2)<={DREDGING_SCHEME_META["depth_max_m"]:.2f}),"0.85～1.25全达标","超限")',
+            f'=IF(COUNTIF(J{a_mid_start}:J{a_end},"递增合格")={n_dredge - 1},"全程无倒坡","异常")',
+            f"动态核验：最大清疏深度 1.25 m（中游较深淤积段 HCK1+200～HCK1+800 绿色行），终点设计河底 {DREDGING_SCHEME_META['end_design_bed_m']:.2f} m",
+            BORDER_SUBTOTAL,
+            None,
+            FONT_MINT,
+        ),
+        (
+            r_a_min,
+            "MIN",
+            "最小值核验",
+            "MIN",
+            f'=IF(ABS(E{a_start}-{DREDGING_SCHEME_META["start_design_bed_m"]:.2f})<0.001,"起点39.86闭合","异常")',
+            f'=IF(ABS(E{a_end}-{DREDGING_SCHEME_META["end_design_bed_m"]:.2f})<0.001,"终点46.17闭合","异常")',
+            f"=(E{a_end}-E{a_start})/(C{a_end}-C{a_start})*1000",
+            f"动态核验：最小清疏深度 0.85 m，起点设计河底 {DREDGING_SCHEME_META['start_design_bed_m']:.2f} m，全段均坡 = (46.17-39.86)/2313×1000 = {DREDGING_SCHEME_META['avg_slope_permille']:.2f}‰",
+            BORDER_SUBTOTAL,
+            FMT_DEC2,
+            FONT_BOLD_NAVY,
+        ),
+        (
+            r_a_avg,
+            "AVG",
+            "平均值/接顺核验",
+            "AVERAGE",
+            f"=COUNT(A{a_start}:A{a_end})",
+            f"=E{a_start}-{DREDGING_SCHEME_META['outlet_culvert_invert_m']:.2f}",
+            f'=IF(I{r_a_avg}<0,"低于涵洞底板需复核","接顺合格")',
+            f"左侧数值分别为：控制断面数(13)、起点河底相对下游涵洞1底板40.71 m高差(-0.85 m)；全长按地勘分区加权平均清疏深度 {DREDGING_SCHEME_META['weighted_avg_depth_m']:.2f} m，待罗焕恒复核接顺",
+            BORDER_TOTAL,
+            None,
+            FONT_AMBER,
+        ),
+    )
+    for (
+        row,
+        tag,
+        label,
+        func_name,
+        col_h_val,
+        col_i_val,
+        col_j_val,
+        note_text,
+        border,
+        col_j_fmt,
+        col_j_font,
+    ) in a_stat_specs:
+        _style_cell(ws, row, 1, tag, font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=border)
+        _style_cell(ws, row, 2, label, font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_LEFT, border=border)
+        for col_idx in range(3, 8):
+            col_let = get_column_letter(col_idx)
+            rng_start = a_mid_start if col_idx == 7 else a_start
+            num_fmt = FMT_INT if col_idx == 3 else FMT_DEC2
+            _style_cell(
+                ws,
+                row,
+                col_idx,
+                f"={func_name}({col_let}{rng_start}:{col_let}{a_end})",
+                font=FONT_BOLD_NAVY,
+                fill=FILL_SUBTOTAL,
+                align=ALIGN_RIGHT,
+                border=border,
+                num_fmt=num_fmt,
+            )
+        h_fmt = FMT_INT if tag == "AVG" else None
+        i_fmt = FMT_DEC2 if tag == "AVG" else None
+        h_font = FONT_BOLD_NAVY if tag == "AVG" else FONT_MINT
+        i_font = FONT_AMBER if tag == "AVG" else FONT_MINT
+        _style_cell(ws, row, 8, col_h_val, font=h_font, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=border, num_fmt=h_fmt)
+        _style_cell(ws, row, 9, col_i_val, font=i_font, fill=FILL_AMBER if tag == "AVG" else FILL_SUBTOTAL, align=ALIGN_RIGHT if tag == "AVG" else ALIGN_CENTER, border=border, num_fmt=i_fmt)
+        _style_cell(ws, row, 10, col_j_val, font=col_j_font, fill=FILL_AMBER if tag == "AVG" else FILL_SUBTOTAL, align=ALIGN_RIGHT if col_j_fmt else ALIGN_CENTER, border=border, num_fmt=col_j_fmt)
+        for col_idx in range(11, total_cols + 1):
+            val = note_text if col_idx == 11 else None
+            _style_cell(ws, row, col_idx, val, font=FONT_AMBER if tag == "AVG" else FONT_NOTE, fill=FILL_AMBER if tag == "AVG" else FILL_SUBTOTAL, align=ALIGN_LEFT, border=border)
+        ws.merge_cells(start_row=row, start_column=11, end_row=row, end_column=total_cols)
+
+    # =========================================================================
+    # 子表 B：原指导书参考水面线（表 6 归槽 / 表 7 漫滩，24 断面）适用性核验表
+    # =========================================================================
+    r_b_title = r_a_avg + 2
+    _write_merged_banner(
+        ws,
+        row=r_b_title,
+        end_col=total_cols,
+        text="子表B：原指导书参考水面线（表6归槽 / 表7漫滩，24断面）适用性核验表（仅作原口径对照）",
+        font=FONT_TITLE,
+        fill=FILL_TITLE,
+        align=ALIGN_CENTER,
+        border=BORDER_HEADER,
+    )
+    r_b_warn = r_b_title + 1
+    _write_merged_banner(
+        ws,
+        row=r_b_warn,
+        end_col=total_cols,
+        text=(
+            "适用性警示：因新方案起点设计河底 39.86 m 低于下游箱涵进口底板 40.71 m（低 0.85 m），"
+            "原水面线不可直接套用，待罗焕恒复核箱涵接顺并更新水面线；表内同时区分归槽 P=20% 最大降幅 1.25 m 与 P=10% 最大降幅 1.38 m。"
+        ),
+        font=FONT_AMBER,
+        fill=FILL_AMBER,
+        align=ALIGN_LEFT,
+        border=BORDER_DATA,
+    )
+
+    sub_b_headers = [
+        "序号",
+        "原表桩号",
+        "里程(m)",
+        "现状河底(m)",
+        "原表6/7设计河底(m)",
         "归槽P20现状(m)",
         "归槽P20设计(m)",
         "归槽P20降幅(m)",
@@ -497,42 +714,40 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
         "左岸岸顶(m)",
         "右岸岸顶(m)",
     ]
-    _write_header_row(ws, row=1, headers=headers)
+    r_b_head = r_b_warn + 1
+    _write_header_row(ws, row=r_b_head, headers=sub_b_headers)
 
-    data_start = 2
-    village_row = data_start
-    for idx, (s1, s6, s7) in enumerate(zip(DREDGING_TABLE_1, table6, table7)):
-        row = data_start + idx
+    b_start = r_b_head + 1
+    village_row = b_start
+    for idx, (s6, s7) in enumerate(zip(table6, table7)):
+        row = b_start + idx
         is_village = abs(s7.p20_design_m - summary["village_floodplain_p20_design_m"]) < 1e-6 and "0+693" in s7.station
         if is_village:
             village_row = row
         row_fill = FILL_MINT if is_village else (FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE)
 
         row_values: list[Any] = [
-            s1.seq,
-            s1.station,
-            s1.chainage_m,
-            s1.existing_bed_m,
-            s1.design_bed_m,
-            f"=D{row}-E{row}",
+            s6.seq,
+            s6.station,
+            s6.chainage_m,
+            s6.existing_bed_m,
             s6.design_bed_m,
-            f"=E{row}-G{row}",
             s6.p20_existing_m,
             s6.p20_design_m,
-            f"=I{row}-J{row}",
+            f"=F{row}-G{row}",
             s6.p10_existing_m,
             s6.p10_design_m,
-            f"=L{row}-M{row}",
+            f"=I{row}-J{row}",
             s7.p20_existing_m,
             s7.p20_design_m,
-            f"=O{row}-P{row}",
+            f"=L{row}-M{row}",
             s7.p10_existing_m,
             s7.p10_design_m,
-            f"=R{row}-S{row}",
+            f"=O{row}-P{row}",
             s7.left_bank_m,
             s7.right_bank_m,
         ]
-        formula_cols = {6, 8, 11, 14, 17, 20}
+        formula_cols = {8, 11, 14, 17}
         for col_idx, val in enumerate(row_values, start=1):
             if col_idx == 1:
                 align, num_fmt = ALIGN_CENTER, FMT_INT
@@ -545,29 +760,29 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
             font = FONT_BOLD_NAVY if (col_idx in formula_cols or is_village) else FONT_BODY_SMALL
             _style_cell(ws, row, col_idx, val, font=font, fill=row_fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
 
-    data_end = data_start + len(DREDGING_TABLE_1) - 1
+    b_end = b_start + len(table6) - 1
 
-    # 底部 MAX / MIN / AVERAGE 动态公式核验行
+    # 子表 B 底部 MAX / MIN / AVERAGE 动态公式核验行
     stat_rows: dict[str, int] = {}
     for offset, (tag, label, func_name, border) in enumerate(
         (
-            ("MAX", "最大值核验", "MAX", BORDER_SUBTOTAL),
-            ("MIN", "最小值核验", "MIN", BORDER_SUBTOTAL),
-            ("AVG", "平均值核验", "AVERAGE", BORDER_TOTAL),
+            ("MAX", "最大值核验(24断面)", "MAX", BORDER_SUBTOTAL),
+            ("MIN", "最小值核验(24断面)", "MIN", BORDER_SUBTOTAL),
+            ("AVG", "平均值核验(24断面)", "AVERAGE", BORDER_TOTAL),
         )
     ):
-        row = data_end + 1 + offset
+        row = b_end + 1 + offset
         stat_rows[tag] = row
         _style_cell(ws, row, 1, tag, font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=border)
         _style_cell(ws, row, 2, label, font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_LEFT, border=border)
-        for col_idx in range(3, len(headers) + 1):
+        for col_idx in range(3, len(sub_b_headers) + 1):
             col_let = get_column_letter(col_idx)
             num_fmt = FMT_INT if col_idx == 3 else FMT_DEC2
             _style_cell(
                 ws,
                 row,
                 col_idx,
-                f"={func_name}({col_let}{data_start}:{col_let}{data_end})",
+                f"={func_name}({col_let}{b_start}:{col_let}{b_end})",
                 font=FONT_BOLD_NAVY,
                 fill=FILL_SUBTOTAL,
                 align=ALIGN_RIGHT,
@@ -575,11 +790,18 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
                 num_fmt=num_fmt,
             )
 
-    # 附表 A：表 4 推理公式法 vs 综合单位线法对比小表（禁止合并单元格）
+    # 附表 1：表 4 推理公式法 vs 综合单位线法对比小表
     r_f4_title = stat_rows["AVG"] + 2
-    _style_cell(ws, r_f4_title, 1, "表4", font=FONT_SECTION, fill=FILL_SECTION, align=ALIGN_CENTER, border=BORDER_SUBTOTAL)
-    _style_cell(ws, r_f4_title, 2, "设计洪水方法对比", font=FONT_SECTION, fill=FILL_SECTION, align=ALIGN_LEFT, border=BORDER_SUBTOTAL)
-    _style_cell(ws, r_f4_title, 3, "两法差值须<20%", font=FONT_NOTE, fill=FILL_SECTION, align=ALIGN_LEFT, border=BORDER_SUBTOTAL)
+    _write_merged_banner(
+        ws,
+        row=r_f4_title,
+        end_col=total_cols,
+        text="附表1（表4）：设计洪水计算方法对比核验（两法差值须<20%，采纳方法②推理公式法）",
+        font=FONT_SECTION,
+        fill=FILL_SECTION,
+        align=ALIGN_LEFT,
+        border=BORDER_SUBTOTAL,
+    )
 
     f4_headers = [
         "方法号",
@@ -592,10 +814,14 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
         "规范(<20%)判定",
         "原表P20印制差",
         "原表P10印制差",
-        "采纳依据",
     ]
     r_f4_head = r_f4_title + 1
-    _write_header_row(ws, row=r_f4_head, headers=f4_headers)
+    for col_idx, text in enumerate(f4_headers, start=1):
+        _style_cell(ws, r_f4_head, col_idx, text, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    for col_idx in range(11, total_cols + 1):
+        val = "采纳依据" if col_idx == 11 else None
+        _style_cell(ws, r_f4_head, col_idx, val, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    ws.merge_cells(start_row=r_f4_head, start_column=11, end_row=r_f4_head, end_column=total_cols)
 
     methods = HYDROLOGY_DATA["design_flood_table_4"]
     printed_diff = HYDROLOGY_DATA["design_flood_printed_diff_pct"]
@@ -614,7 +840,6 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
             f'=IF(AND(F{r_m2}<0.2,G{r_m2}<0.2),"通过(<20%)","超限")' if method.adopted else None,
             printed_diff["p20"] / 100.0 if method.adopted else None,
             printed_diff["p10"] / 100.0 if method.adopted else None,
-            method.basis,
         ]
         for col_idx, val in enumerate(vals, start=1):
             if col_idx in (1, 5, 8):
@@ -633,54 +858,116 @@ def _build_hydrology_verification_sheet(wb: Workbook) -> None:
                 num_fmt = None
             font = FONT_MINT if (method.adopted and col_idx in (5, 8)) else (FONT_BOLD if method.adopted else FONT_BODY_SMALL)
             _style_cell(ws, row, col_idx, val, font=font, fill=row_fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
+        for col_idx in range(11, total_cols + 1):
+            basis_val = method.basis if col_idx == 11 else None
+            _style_cell(ws, row, col_idx, basis_val, font=FONT_BOLD if method.adopted else FONT_BODY_SMALL, fill=row_fill, align=ALIGN_LEFT, border=BORDER_DATA)
+        ws.merge_cells(start_row=row, start_column=11, end_row=row, end_column=total_cols)
 
-    # 附表 B：水面线降幅与 0+700 村庄段防洪达标核验小表（零合并单元格）
+    # 附表 2：水面线降幅与 0+700 村庄段防洪达标核验小表（同时核验 P=20% 1.25 m 与 P=10% 1.38 m）
     r_wl_title = r_m2 + 2
-    _style_cell(ws, r_wl_title, 1, "核验", font=FONT_SECTION, fill=FILL_SECTION, align=ALIGN_CENTER, border=BORDER_SUBTOTAL)
-    _style_cell(ws, r_wl_title, 2, "水面线降幅与防洪余量", font=FONT_SECTION, fill=FILL_SECTION, align=ALIGN_LEFT, border=BORDER_SUBTOTAL)
-    _style_cell(ws, r_wl_title, 3, "公式计算值 vs 原表口径", font=FONT_NOTE, fill=FILL_SECTION, align=ALIGN_LEFT, border=BORDER_SUBTOTAL)
+    _write_merged_banner(
+        ws,
+        row=r_wl_title,
+        end_col=total_cols,
+        text="附表2：原指导书水面线降幅动态核验（严格区分归槽 P=20% 最大 1.25 m 与 P=10% 最大 1.38 m）",
+        font=FONT_SECTION,
+        fill=FILL_SECTION,
+        align=ALIGN_LEFT,
+        border=BORDER_SUBTOTAL,
+    )
 
     r_wl_head = r_wl_title + 1
-    _write_header_row(ws, row=r_wl_head, headers=["序号", "核验指标", "公式计算值(m)", "指导书基准(m)", "差值(m)", "核验判定", "说明"])
+    wl_head_cols = ["序号", "核验指标", "公式计算值(m)", "指导书基准(m)", "差值(m)", "核验判定"]
+    for col_idx, text in enumerate(wl_head_cols, start=1):
+        _style_cell(ws, r_wl_head, col_idx, text, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    for col_idx in range(7, total_cols + 1):
+        val = "口径说明与适用性警示" if col_idx == 7 else None
+        _style_cell(ws, r_wl_head, col_idx, val, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    ws.merge_cells(start_row=r_wl_head, start_column=7, end_row=r_wl_head, end_column=total_cols)
 
     check_items = [
-        (1, "归槽P=20%平均降幅", f"=K{stat_rows['AVG']}", summary["channel_p20_avg_drop_m"], "24断面平均降幅闭合"),
-        (2, "归槽P=10%最大降幅", f"=N{stat_rows['MAX']}", summary["channel_max_drop_m"], f"原表未修约印{summary['channel_max_drop_m']:.2f}m，两位相减存在0.01m修约尾差"),
-        (3, "漫滩P=20%平均降幅(主)", f"=Q{stat_rows['AVG']}", summary["floodplain_p20_avg_drop_m"], "主口径24断面平均降幅闭合"),
-        (4, "漫滩P=20%最大降幅(主)", f"=Q{stat_rows['MAX']}", summary["floodplain_p20_max_drop_m"], "出现在上游清淤降幅最大断面"),
+        (1, "归槽P=20%平均降幅", f"=H{stat_rows['AVG']}", summary["channel_p20_avg_drop_m"], "24断面原参考归槽P=20%平均降幅闭合"),
         (
-            5,
-            "0+700村庄安全超高",
-            f"={summary['village_house_ground_min_m']:.2f}-P{village_row}",
+            2,
+            "归槽P=20%最大降幅",
+            f"=H{stat_rows['MAX']}",
+            summary["channel_p20_max_drop_m"],
+            f"5年一遇归槽最大降幅为 {summary['channel_p20_max_drop_m']:.2f} m（HCK0+693桥3处），严禁与P=10%的1.38 m混用",
+        ),
+        (3, "归槽P=10%平均降幅", f"=K{stat_rows['AVG']}", summary["channel_p10_avg_drop_m"], "24断面原参考归槽P=10%平均降幅闭合"),
+        (
+            4,
+            "归槽P=10%最大降幅",
+            f"=K{stat_rows['MAX']}",
+            summary["channel_p10_max_drop_m"],
+            f"10年一遇归槽最大降幅原表未修约印 {summary['channel_p10_max_drop_m']:.2f} m，两位相减存在0.01 m修约尾差",
+        ),
+        (5, "漫滩P=20%平均降幅(原主)", f"=N{stat_rows['AVG']}", summary["floodplain_p20_avg_drop_m"], "原参考漫滩主口径24断面平均降幅闭合"),
+        (6, "漫滩P=20%最大降幅(原主)", f"=N{stat_rows['MAX']}", summary["floodplain_p20_max_drop_m"], "出现在上游HCK2+202断面"),
+        (
+            7,
+            "0+700村庄安全超高(原参考)",
+            f"={summary['village_house_ground_min_m']:.2f}-M{village_row}",
             summary["village_freeboard_min_m"],
-            f"房屋地面{summary['village_house_ground_min_m']:.2f}～{summary['village_house_ground_max_m']:.2f}m高于P{village_row}",
+            f"原参考设计水位低于民房{summary['village_house_ground_min_m']:.2f}～{summary['village_house_ground_max_m']:.2f} m；因新方案起点39.86 m低于涵洞1底板40.71 m，待罗焕恒复核",
         ),
     ]
     for offset, (seq, label, calc_formula, ref_val, note) in enumerate(check_items):
         row = r_wl_head + 1 + offset
-        fill = FILL_MINT if seq == 5 else (FILL_ZEBRA if offset % 2 == 1 else FILL_WHITE)
-        judge = f'=IF(C{row}>0,"达标(安全)","超标")' if seq == 5 else f'=IF(ABS(E{row})<=0.02,"闭合","偏差")'
-        vals = [seq, label, calc_formula, ref_val, f"=C{row}-D{row}", judge, note]
+        fill = FILL_MINT if seq in (2, 7) else (FILL_ZEBRA if offset % 2 == 1 else FILL_WHITE)
+        judge = f'=IF(C{row}>0,"原参考达标(待复核)","超标")' if seq == 7 else f'=IF(ABS(E{row})<=0.02,"闭合","偏差")'
+        vals = [seq, label, calc_formula, ref_val, f"=C{row}-D{row}", judge]
         for col_idx, val in enumerate(vals, start=1):
             align = ALIGN_CENTER if col_idx in (1, 6) else (ALIGN_RIGHT if col_idx in (3, 4, 5) else ALIGN_LEFT)
             num_fmt = FMT_INT if col_idx == 1 else (FMT_DEC2 if col_idx in (3, 4, 5) else None)
-            font = FONT_MINT if col_idx == 6 else FONT_BODY_SMALL
+            font = FONT_MINT if col_idx == 6 else (FONT_BOLD_NAVY if seq in (2, 4) and col_idx in (2, 3, 4) else FONT_BODY_SMALL)
             _style_cell(ws, row, col_idx, val, font=font, fill=fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
+        for col_idx in range(7, total_cols + 1):
+            note_val = note if col_idx == 7 else None
+            _style_cell(ws, row, col_idx, note_val, font=FONT_BODY_SMALL, fill=fill, align=ALIGN_LEFT, border=BORDER_DATA)
+        ws.merge_cells(start_row=row, start_column=7, end_row=row, end_column=total_cols)
 
-    ws.freeze_panes = "A2"
+    r_wl_note = r_wl_head + len(check_items) + 1
+    _write_merged_banner(
+        ws,
+        row=r_wl_note,
+        end_col=total_cols,
+        text=f"表注：{summary['applicability_warning']}",
+        font=FONT_AMBER,
+        fill=FILL_AMBER,
+        align=ALIGN_LEFT,
+        border=BORDER_TOTAL,
+    )
+
+    ws.freeze_panes = "A4"
     # 为全部公式列设置保底宽度，防止 LibreOffice Calc 重算后显示 ###
-    min_widths = {1: 7.0, 2: 20.0, 3: 11.0}
-    max_widths = {1: 8.5, 2: 24.0, 3: 13.0}
-    for col_idx in range(4, len(headers) + 1):
-        if col_idx == 8:
-            min_widths[col_idx] = 13.5
-        elif col_idx == 6:
-            min_widths[col_idx] = 13.0
-        elif col_idx in (11, 14, 17, 20):
-            min_widths[col_idx] = 11.5
-        else:
-            min_widths[col_idx] = 10.5
-        max_widths[col_idx] = 18.0 if col_idx in (7, 11) else 16.0
+    min_widths = {
+        1: 7.5,
+        2: 20.0,
+        3: 11.5,
+        4: 12.0,
+        5: 13.5,
+        6: 12.5,
+        7: 12.5,
+        8: 13.0,
+        9: 13.5,
+        10: 13.5,
+    }
+    max_widths = {
+        1: 9.0,
+        2: 24.0,
+        3: 13.5,
+        4: 14.5,
+        5: 16.0,
+        6: 15.0,
+        7: 15.0,
+        8: 16.0,
+        9: 16.0,
+        10: 16.0,
+    }
+    for col_idx in range(11, total_cols + 1):
+        min_widths[col_idx] = 11.0
+        max_widths[col_idx] = 14.5
     _autofit_sheet(ws, min_widths=min_widths, max_widths=max_widths, base_row_h=19.5, line_h=14.5)
     _configure_landscape_print(ws, title_rows=None)
 
@@ -786,9 +1073,9 @@ def _build_revetment_budget_sheet(wb: Workbook) -> None:
         ws,
         r_b_banner,
         9,
-        f"总投资基准：{PROJECT_META['total_investment_wan']:.2f} 万元（含尾差核对）",
-        font=FONT_BOLD_NAVY,
-        fill=FILL_SECTION,
+        f"参考总投资：{PROJECT_META['total_investment_wan']:.2f} 万元（仅作指导书参考，新概算待肖晟昱重算）",
+        font=FONT_AMBER,
+        fill=FILL_AMBER,
         align=ALIGN_LEFT,
         border=BORDER_SUBTOTAL,
     )
@@ -951,7 +1238,7 @@ def _build_revetment_budget_sheet(wb: Workbook) -> None:
     _style_cell(ws, r_note, 3, rounding["explanation"], font=FONT_NOTE, fill=FILL_META, align=ALIGN_LEFT, border=BORDER_DATA)
     for col_idx in range(4, 9):
         _style_cell(ws, r_note, col_idx, None, font=FONT_NOTE, fill=FILL_META, align=ALIGN_LEFT, border=BORDER_DATA)
-    _style_cell(ws, r_note, 9, "数据源自指导书附件5与表2", font=FONT_NOTE, fill=FILL_META, align=ALIGN_LEFT, border=BORDER_DATA)
+    _style_cell(ws, r_note, 9, PROJECT_META["budget_reference_note"], font=FONT_AMBER, fill=FILL_AMBER, align=ALIGN_LEFT, border=BORDER_DATA)
 
     ws.freeze_panes = "A2"
     _autofit_sheet(
@@ -963,15 +1250,15 @@ def _build_revetment_budget_sheet(wb: Workbook) -> None:
 
 
 def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
-    """Sheet 5：跨文件差异与接口台账（管理型 Sheet，7 处差异 + 6 名队友接口）。"""
+    """Sheet 5：跨文件差异与接口台账（9 处差异 + 6 名队友接口及同步配合事项 + 地勘钻孔与细砂参数摘要）。"""
     ws = wb.create_sheet(title="跨文件差异与接口台账")
-    total_cols = 9
+    total_cols = 10
 
     _write_merged_banner(
         ws,
         row=1,
         end_col=total_cols,
-        text=f"{PROJECT_META['project_name']}跨文件差异台账与{PROJECT_META['team_size']}人团队接口映射",
+        text=f"{PROJECT_META['project_name']}跨文件差异台账、{PROJECT_META['team_size']}人团队接口与地勘参数核对",
         font=FONT_TITLE,
         fill=FILL_TITLE,
         align=ALIGN_CENTER,
@@ -982,8 +1269,8 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         row=2,
         end_col=total_cols,
         text=(
-            f"统筹负责人：{STUDENT_INFO.name}（{STUDENT_INFO.class_name}，学号：{STUDENT_INFO.student_id}） | "
-            "热插拔输入目录：chapters/ | 统一基准：以指导书主体口径与本台账决议为准"
+            f"统筹负责人：{STUDENT_INFO.name}（{STUDENT_INFO.graduation_year} {STUDENT_INFO.class_name}，学号：{STUDENT_INFO.student_id}） | "
+            f"指导教师：{STUDENT_INFO.advisor_name} | 热插拔目录：chapters/ | 统一基准：以新13断面方案与本台账决议为准"
         ),
         font=FONT_META,
         fill=FILL_META,
@@ -991,7 +1278,7 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         border=BORDER_DATA,
     )
 
-    # 第一部分：7 处跨文件差异
+    # 第一部分：9 处跨文件差异
     _write_merged_banner(
         ws,
         row=3,
@@ -1003,11 +1290,11 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         border=BORDER_SUBTOTAL,
     )
 
-    disc_headers = {1: "序号", 2: "差异主题", 3: "原始资料冲突描述", 6: "全组统一执行口径", 8: "处理责任人", 9: "影响范围"}
+    disc_headers = {1: "序号", 2: "差异主题", 3: "原始资料冲突描述", 6: "全组统一执行口径", 9: "处理责任人", 10: "影响范围"}
     for col_idx in range(1, total_cols + 1):
         _style_cell(ws, 4, col_idx, disc_headers.get(col_idx), font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
     ws.merge_cells("C4:E4")
-    ws.merge_cells("F4:G4")
+    ws.merge_cells("F4:H4")
 
     disc_start = 5
     for idx, rec in enumerate(DISCREPANCIES):
@@ -1018,14 +1305,14 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
             2: (rec.topic, ALIGN_LEFT, FONT_BOLD, None),
             3: (rec.source_conflict, ALIGN_LEFT, FONT_BODY_SMALL, None),
             6: (rec.unified_convention, ALIGN_LEFT, FONT_BODY_SMALL, None),
-            8: (rec.owner, ALIGN_CENTER, FONT_BODY_SMALL, None),
-            9: (rec.impact_scope, ALIGN_LEFT, FONT_BODY_SMALL, None),
+            9: (rec.owner, ALIGN_CENTER, FONT_BODY_SMALL, None),
+            10: (rec.impact_scope, ALIGN_LEFT, FONT_BODY_SMALL, None),
         }
         for col_idx in range(1, total_cols + 1):
             val, align, font, num_fmt = cell_map.get(col_idx, (None, ALIGN_LEFT, FONT_BODY_SMALL, None))
             _style_cell(ws, row, col_idx, val, font=font, fill=row_fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
         ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=5)
-        ws.merge_cells(start_row=row, start_column=6, end_row=row, end_column=7)
+        ws.merge_cells(start_row=row, start_column=6, end_row=row, end_column=8)
 
     disc_end = disc_start + len(DISCREPANCIES) - 1
     r_disc_sum = disc_end + 1
@@ -1035,20 +1322,20 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         3: (f"=COUNTA(A{disc_start}:A{disc_end})", ALIGN_CENTER, FMT_INT),
         4: ("已统口径（处）", ALIGN_CENTER, None),
         5: (f"=COUNTA(F{disc_start}:F{disc_end})", ALIGN_CENTER, FMT_INT),
-        6: ("全部差异均已冻结统一口径，同步固化至工程特性表、正文与答辩PPT", ALIGN_LEFT, None),
+        6: ("全部9处差异均已冻结统一口径，同步固化至工程特性表、正文、Excel与答辩PPT", ALIGN_LEFT, None),
     }
     for col_idx in range(1, total_cols + 1):
         val, align, num_fmt = disc_sum_vals.get(col_idx, (None, ALIGN_LEFT, None))
         _style_cell(ws, r_disc_sum, col_idx, val, font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=align, border=BORDER_TOTAL, num_fmt=num_fmt)
-    ws.merge_cells(start_row=r_disc_sum, start_column=6, end_row=r_disc_sum, end_column=9)
+    ws.merge_cells(start_row=r_disc_sum, start_column=6, end_row=r_disc_sum, end_column=total_cols)
 
-    # 第二部分：6 名队友热插拔与互审接口台账
+    # 第二部分：6 名队友热插拔、互审接口与新方案同步配合事项台账
     r_team_sec = r_disc_sum + 2
     _write_merged_banner(
         ws,
         row=r_team_sec,
         end_col=total_cols,
-        text=f"二、{len(TEAM_INTERFACES)}名队友章节热插拔接口、待定稿核对项与交叉互审台账",
+        text=f"二、{len(TEAM_INTERFACES)}名队友章节热插拔接口、待定稿核对项与新方案同步配合事项台账",
         font=FONT_SECTION,
         fill=FILL_SECTION,
         align=ALIGN_LEFT,
@@ -1066,6 +1353,7 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         "交付节点",
         "交叉复核人",
         "待定稿核对项",
+        "新方案同步配合事项",
     ]
     _write_header_row(ws, row=r_team_head, headers=team_headers)
 
@@ -1084,6 +1372,7 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
             rec.due_label,
             rec.reviewer,
             rec.placeholder_items,
+            rec.sync_action_item,
         ]
         for col_idx, val in enumerate(vals, start=1):
             align = ALIGN_CENTER if col_idx in (1, 2, 7, 8) else ALIGN_LEFT
@@ -1091,6 +1380,8 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
                 font, fill = FONT_BOLD_NAVY, row_fill
             elif col_idx == 9:
                 font, fill = FONT_AMBER, FILL_AMBER
+            elif col_idx == 10:
+                font, fill = FONT_MINT, FILL_MINT
             else:
                 font, fill = FONT_BODY_SMALL, row_fill
             _style_cell(ws, row, col_idx, val, font=font, fill=fill, align=align, border=BORDER_DATA)
@@ -1107,15 +1398,92 @@ def _build_discrepancy_interface_sheet(wb: Workbook) -> None:
         (7, f'=COUNTIF(G{team_start}:G{team_end},"第5周初")', ALIGN_CENTER, FMT_INT),
         (8, "第5周末交付（人）", ALIGN_CENTER, None),
         (9, f'=COUNTIF(G{team_start}:G{team_end},"第5周末")', ALIGN_CENTER, FMT_INT),
+        (10, f"=COUNTA(J{team_start}:J{team_end})", ALIGN_CENTER, FMT_INT),
     ]
     for col_idx, val, align, num_fmt in team_sum_cells:
         _style_cell(ws, r_team_sum, col_idx, val, font=FONT_BOLD_NAVY, fill=FILL_SECTION, align=align, border=BORDER_TOTAL, num_fmt=num_fmt)
 
+    # 第三部分：地勘钻孔（ZK5 标贯空白核验）与 ②-1 细砂摩擦系数分场景摘要
+    r_geo_sec = r_team_sum + 2
+    _write_merged_banner(
+        ws,
+        row=r_geo_sec,
+        end_col=total_cols,
+        text="三、地勘钻孔台账（ZK5标贯按原表空白）与②-1细砂摩擦系数分场景核对摘要",
+        font=FONT_SECTION,
+        fill=FILL_SECTION,
+        align=ALIGN_LEFT,
+        border=BORDER_SUBTOTAL,
+    )
+    r_geo_head = r_geo_sec + 1
+    geo_headers = [
+        "序号",
+        "钻孔编号",
+        "孔深(m)",
+        "孔口高程(m)",
+        "CGCS2000 X(m)",
+        "CGCS2000 Y(m)",
+        "标贯次数",
+        "施工日期",
+        "岩土参数选用说明",
+    ]
+    for col_idx, text in enumerate(geo_headers, start=1):
+        _style_cell(ws, r_geo_head, col_idx, text, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    _style_cell(ws, r_geo_head, 10, None, font=FONT_THEAD, fill=FILL_HEADER, align=ALIGN_CENTER, border=BORDER_HEADER)
+    ws.merge_cells(start_row=r_geo_head, start_column=9, end_row=r_geo_head, end_column=10)
+
+    bh_start = r_geo_head + 1
+    fine_sand = next(sl for sl in GEOLOGY_DATA["soil_layers_table_3_13"] if sl.layer_code == "②-1")
+    for idx, bh in enumerate(GEOLOGY_DATA["boreholes_table_1_2"]):
+        row = bh_start + idx
+        is_zk5 = bh.spt_count is None
+        row_fill = FILL_AMBER if is_zk5 else (FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE)
+        bh_note = (
+            "按地勘原表1-2：ZK5标贯次数栏保持空白（严禁填0）"
+            if is_zk5
+            else (
+                fine_sand.special_friction_note
+                if idx == 0
+                else (GEOLOGY_DATA["param_usage_note"] if idx == 1 else "地勘原表1-2实测钻孔记录")
+            )
+        )
+        bh_vals: list[tuple[Any, Alignment, str | None]] = [
+            (bh.seq, ALIGN_CENTER, FMT_INT),
+            (bh.code, ALIGN_CENTER, None),
+            (bh.depth_m, ALIGN_RIGHT, FMT_DEC2),
+            (bh.ground_elev_m, ALIGN_RIGHT, FMT_DEC2),
+            (bh.cgcs_x_m, ALIGN_RIGHT, FMT_DEC3),
+            (bh.cgcs_y_m, ALIGN_RIGHT, FMT_DEC3),
+            # ZK5.spt_count 为 None 时写入空白单元格，严禁写 0
+            (bh.spt_count, ALIGN_CENTER, FMT_INT if bh.spt_count is not None else None),
+            (bh.start_date, ALIGN_CENTER, None),
+        ]
+        for col_idx, (val, align, num_fmt) in enumerate(bh_vals, start=1):
+            font = FONT_AMBER if (is_zk5 and col_idx in (2, 7)) else FONT_BODY_SMALL
+            _style_cell(ws, row, col_idx, val, font=font, fill=row_fill, align=align, border=BORDER_DATA, num_fmt=num_fmt)
+        _style_cell(ws, row, 9, bh_note, font=FONT_AMBER if is_zk5 else FONT_BODY_SMALL, fill=row_fill, align=ALIGN_LEFT, border=BORDER_DATA)
+        _style_cell(ws, row, 10, None, font=FONT_BODY_SMALL, fill=row_fill, align=ALIGN_LEFT, border=BORDER_DATA)
+        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=10)
+
+    bh_end = bh_start + len(GEOLOGY_DATA["boreholes_table_1_2"]) - 1
+    r_bh_sum = bh_end + 1
+    _style_cell(ws, r_bh_sum, 1, "合计", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 2, f"=COUNTA(B{bh_start}:B{bh_end})", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL, num_fmt=FMT_INT)
+    _style_cell(ws, r_bh_sum, 3, f"=SUM(C{bh_start}:C{bh_end})", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_RIGHT, border=BORDER_TOTAL, num_fmt=FMT_DEC2)
+    _style_cell(ws, r_bh_sum, 4, "总进尺142.50 m", font=FONT_NOTE, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 5, "细砂通用f=0.45", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 6, "排水涵专项f=0.40", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 7, f"=SUM(G{bh_start}:G{bh_end})", font=FONT_BOLD_NAVY, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL, num_fmt=FMT_INT)
+    _style_cell(ws, r_bh_sum, 8, "非空合计25次", font=FONT_MINT, fill=FILL_SUBTOTAL, align=ALIGN_CENTER, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 9, GEOLOGY_DATA["param_usage_note"], font=FONT_NOTE, fill=FILL_SUBTOTAL, align=ALIGN_LEFT, border=BORDER_TOTAL)
+    _style_cell(ws, r_bh_sum, 10, None, font=FONT_NOTE, fill=FILL_SUBTOTAL, align=ALIGN_LEFT, border=BORDER_TOTAL)
+    ws.merge_cells(start_row=r_bh_sum, start_column=9, end_row=r_bh_sum, end_column=10)
+
     ws.freeze_panes = "A5"
     _autofit_sheet(
         ws,
-        min_widths={1: 11.0, 2: 18.0, 3: 24.0, 4: 24.0, 5: 34.0, 6: 34.0, 7: 13.0, 8: 15.0, 9: 32.0},
-        max_widths={1: 13.0, 2: 22.0, 3: 28.0, 4: 28.0, 5: 40.0, 6: 40.0, 7: 15.0, 8: 18.0, 9: 38.0},
+        min_widths={1: 10.0, 2: 16.0, 3: 22.0, 4: 22.0, 5: 30.0, 6: 30.0, 7: 13.0, 8: 14.0, 9: 30.0, 10: 32.0},
+        max_widths={1: 12.0, 2: 20.0, 3: 26.0, 4: 26.0, 5: 36.0, 6: 36.0, 7: 15.0, 8: 16.0, 9: 36.0, 10: 38.0},
     )
     _configure_landscape_print(ws, title_rows="1:2")
 

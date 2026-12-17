@@ -604,10 +604,13 @@ def add_grading_page(
     student_id: str,
     class_name: str,
     major: str,
-    advisor_placeholder: str,
+    signature_placeholder: str,
     date_placeholder: str,
 ) -> None:
-    """按《5-排版要求》生成 02 毕业设计（论文）成绩与评语页（表内四号宋体加粗居中）。"""
+    """按《5-排版要求》生成 02 毕业设计（论文）成绩与评语页（表内四号宋体加粗居中）。
+
+    签字栏必须使用手签下划线占位符（signature_placeholder），严禁填入指导教师姓名。
+    """
     add_special_heading(doc, "毕业设计（论文）成绩与评语", size_pt=16.0, space_after_pt=14.0)
 
     tbl = doc.add_table(rows=6, cols=4)
@@ -634,11 +637,11 @@ def add_grading_page(
     _fill_table_cell(tbl.cell(2, 2), "班    级", widths[2], bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, font_pt=14.0, min_height_cm=1.0)
     _fill_table_cell(tbl.cell(2, 3), class_name, widths[3], bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, font_pt=14.0, min_height_cm=1.0)
 
-    # 第4行：指导教师评语（通栏）
+    # 第4行：指导教师评语（通栏；签字横线严禁印入指导教师姓名）
     tbl.cell(3, 0).merge(tbl.cell(3, 3))
     _fill_table_cell(
         tbl.cell(3, 0),
-        f"指导教师评语：\n\n\n\n\n指导教师签字：{advisor_placeholder}        日期：{date_placeholder}",
+        f"指导教师评语：\n\n\n\n\n指导教师签字：{signature_placeholder}        日期：{date_placeholder}",
         sum(widths),
         bold=True,
         align=WD_ALIGN_PARAGRAPH.LEFT,
@@ -646,11 +649,11 @@ def add_grading_page(
         min_height_cm=6.2,
     )
 
-    # 第5行：答辩小组评语（通栏）
+    # 第5行：答辩小组评语（通栏；签字横线严禁印入指导教师姓名）
     tbl.cell(4, 0).merge(tbl.cell(4, 3))
     _fill_table_cell(
         tbl.cell(4, 0),
-        f"答辩小组评语：\n\n\n\n\n答辩组长签字：{advisor_placeholder}        日期：{date_placeholder}",
+        f"答辩小组评语：\n\n\n\n\n答辩组长签字：{signature_placeholder}        日期：{date_placeholder}",
         sum(widths),
         bold=True,
         align=WD_ALIGN_PARAGRAPH.LEFT,

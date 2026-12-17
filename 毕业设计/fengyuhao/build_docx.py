@@ -206,9 +206,9 @@ def _build_core_chapters_docx(target_path: Path, figure_dir: Path) -> None:
         info_rows=(
             ("专业班级：", f"{STUDENT_INFO.class_name}（{STUDENT_INFO.major}）"),
             ("主责编写：", f"{STUDENT_INFO.name}（学号：{STUDENT_INFO.student_id}）"),
-            ("担任岗位：", STUDENT_INFO.role),
+            ("担任岗位：", "项目组长 / 总体统筹\n任务规模与统稿排版"),
             ("交叉校核：", "植秀坚"),
-            ("指导教师：", STUDENT_INFO.advisor_placeholder),
+            ("指导教师：", STUDENT_INFO.advisor_name),
         ),
         footer_date=PROJECT_META["report_date"],
     )
@@ -235,13 +235,14 @@ def _build_full_report_docx(
     dropin_plan = _discover_dropin_plan(chapters_dir)
 
     if mode == "group":
-        roster_str = "、".join(PROJECT_META["team_roster"])
+        roster = PROJECT_META["team_roster"]
+        roster_str = f"{'、'.join(roster[:4])}、\n{'、'.join(roster[4:])}"
         cover_info = (
             ("专业班级：", f"{STUDENT_INFO.class_name}（{STUDENT_INFO.major}）"),
             ("项目组长：", f"{STUDENT_INFO.name}（统稿与格式终审）"),
             ("小组成员：", roster_str),
             ("学    号：", f"{STUDENT_INFO.student_id}（组长）"),
-            ("指导教师：", STUDENT_INFO.advisor_placeholder),
+            ("指导教师：", STUDENT_INFO.advisor_name),
         )
         subtitle = "（24水工4班7人小组统稿排版终版）"
         grade_name = f"{STUDENT_INFO.name} 等7人"
@@ -251,7 +252,7 @@ def _build_full_report_docx(
             ("班    级：", STUDENT_INFO.class_name),
             ("学生姓名：", STUDENT_INFO.name),
             ("学    号：", STUDENT_INFO.student_id),
-            ("指导教师：", STUDENT_INFO.advisor_placeholder),
+            ("指导教师：", STUDENT_INFO.advisor_name),
         )
         subtitle = "（个人独立提交成果报告）"
         grade_name = STUDENT_INFO.name
@@ -269,7 +270,7 @@ def _build_full_report_docx(
         footer_date=PROJECT_META["report_date"],
     )
 
-    # 02 成绩与评语
+    # 02 成绩与评语（签字栏严格使用手签下划线 signature_placeholder，严禁印入指导教师姓名）
     add_grading_page(
         doc,
         title=PROJECT_META["report_title"],
@@ -277,7 +278,7 @@ def _build_full_report_docx(
         student_id=STUDENT_INFO.student_id,
         class_name=STUDENT_INFO.class_name,
         major=STUDENT_INFO.major,
-        advisor_placeholder=STUDENT_INFO.advisor_placeholder,
+        signature_placeholder=STUDENT_INFO.signature_placeholder,
         date_placeholder=STUDENT_INFO.review_date_placeholder,
     )
 
@@ -391,10 +392,10 @@ def _render_appendices(
     merge_statuses: dict[int, str],
     cjk_estimate: int,
 ) -> None:
-    add_section_heading(doc, "附录A  原始资料跨文件差异统一口径台账（7项）")
+    add_section_heading(doc, f"附录A  原始资料跨文件差异统一口径台账（{len(DISCREPANCIES)}项）")
     add_body_paragraph(
         doc,
-        "本台账汇总指导书、地勘报告、测量报告与工程量模板之间全部7处差异及全组统一执行口径，"
+        f"本台账汇总指导书、地勘报告、测量报告、工程量模板与新13断面清疏方案之间全部{len(DISCREPANCIES)}处差异及全组统一执行口径，"
         "确保文字报告、Excel特性表、CAD图纸与投资概算全链路数据闭合。",
     )
     disc_rows = tuple(
@@ -407,15 +408,16 @@ def _render_appendices(
         rows=disc_rows,
         col_widths_cm=(1.0, 2.5, 6.26, 2.1, 2.8),
         center_align_cols=(0, 3),
-        caption="附表A.1  黄场坑治理工程原始资料差异统一执行口径表",
+        caption=f"附表A.1  黄场坑治理工程原始资料差异统一执行口径表（共{len(DISCREPANCIES)}项）",
     )
 
-    add_section_heading(doc, "附录B  毕业设计7人分工与章节热插拔合流状态台账")
+    add_section_heading(doc, "附录B  毕业设计7人分工、热插拔合流与新方案配合台账")
     add_body_paragraph(
         doc,
         f"本报告正文结构化汉字规模约{cjk_estimate}字（不含表格数据与前后导页，满足学院不少于"
         f"{FORMATTING_SPEC.min_body_words}字规定）。其余6名队友将定稿 .docx 放入 chapters/ 目录后，"
-        "重新运行 build_docx.py 即可自动替换对应基准章节并更新下表合流状态。",
+        "重新运行 build_docx.py 即可自动替换对应基准章节并更新下表合流状态；附表B.2同步列出新13断面与优先1:1坡比方案下"
+        "6名队友的核心配合与联动复核事项。",
     )
     team_rows: list[tuple[str, str, str, str, str]] = [
         (
@@ -444,6 +446,26 @@ def _render_appendices(
         col_widths_cm=(1.5, 2.1, 3.6, 4.36, 3.1),
         center_align_cols=(0, 1),
         caption="附表B.1  24水工4班毕业设计7人分工与热插拔合流状态一览表",
+    )
+
+    sync_rows = tuple(
+        (
+            str(idx),
+            iface.member_name,
+            iface.student_id,
+            iface.chapters,
+            iface.sync_action_item,
+        )
+        for idx, iface in enumerate(TEAM_INTERFACES, start=1)
+    )
+    add_three_line_table(
+        doc,
+        headers=("序号", "队友姓名", "学号", "责任章节", "新方案同步配合事项"),
+        rows=sync_rows,
+        col_widths_cm=(1.0, 1.5, 2.1, 3.0, 7.06),
+        center_align_cols=(0, 1, 2),
+        caption="附表B.2  新13断面与优先1:1坡比方案全组6名队友同步配合事项清单",
+        note="罗焕恒学号已补齐为2413070331；其余队友学号待提交个人定稿时补充完善。",
     )
 
 

@@ -55,10 +55,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--basemap", type=Path, default=None, help="可选外部奥维卫星底图路径（叠加到地理位置图）")
     args = parser.parse_args(argv)
 
+    stats = validate_project_data()
     outputs = generate_all(
         output_dir=args.output_dir,
         chapters_dir=args.chapters_dir,
         basemap=args.basemap,
+    )
+    print(
+        f"数据契约核验通过：{stats['graduation_year']} | 指导教师：{stats['advisor_name']} | "
+        f"清疏断面 {stats['station_count']} 个（原水面线参考 {stats['waterline_ref_station_count']} 个） | "
+        f"实测中心线 {stats['centerline_vertex_count']} 顶点（{stats['centerline_arc_length_m']:.2f} m） | "
+        f"差异台账 {stats['discrepancy_count']} 条"
     )
     print(f"全部 {len(outputs)} 项毕业设计交付物生成完成：")
     for key, path in outputs.items():
