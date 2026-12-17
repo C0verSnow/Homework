@@ -273,7 +273,7 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
             ),
             FigureBlock(
                 image_key="location_map_png",
-                caption="图1.1  从化区城郊街黄场坑治理工程地理位置示意图",
+                caption="图1.1  从化区城郊街黄场坑治理工程地理位置图",
                 width_cm=13.8,
                 placeholder_note="[工程地理位置图：由 build_maps.py 基于高清卫星底图、实测CAD弯曲河道轴线（376顶点）及T9～T13控制点自动生成后嵌入]",
             ),
@@ -284,7 +284,7 @@ def _build_chapter_1(mode: str) -> ChapterSpec:
         "1.2 水文与工程地质概要",
         (
             ParagraphBlock(
-                f"工程区属亚热带季风气候，{h['climate']}。治理段起点HCK0+000距离黄场坑汇入{m['receiving_river']}河口"
+                f"工程区属{h['climate']}。治理段起点HCK0+000距离黄场坑汇入{m['receiving_river']}河口"
                 f"{h['outlet_culvert']['distance_to_baigang_m']:.2f} m，紧邻起点下游设有一座宽"
                 f"{h['outlet_culvert']['width_m']:.2f} m、高{h['outlet_culvert']['height_m']:.2f} m、顺水流长"
                 f"{h['outlet_culvert']['length_m']:.2f} m的现状箱涵（涵洞1）。以《广州市从化区2021年度河湖管理范围划定成果报告》"
@@ -868,7 +868,7 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
                 caption="表4.1  黄场坑关键控制断面指导书原表6/表7参考水面线降幅对比表（P=20%）",
                 headers=("控制桩号", "漫滩现状(m)", "漫滩设计(m)", "漫滩降幅(m)", "归槽现状(m)", "归槽设计(m)", "归槽降幅(m)", "右岸堤顶(m)"),
                 rows=wl_rows,
-                col_widths_cm=(2.3, 1.75, 1.75, 1.65, 1.75, 1.75, 1.65, 2.06),
+                col_widths_cm=(2.95, 1.65, 1.65, 1.55, 1.65, 1.65, 1.55, 2.01),
                 right_align_cols=(1, 2, 3, 4, 5, 6, 7),
                 center_align_cols=(0,),
                 note="本表为指导书原表6/表7参考成果（HCK0+693.203紧邻桥3及0+700右岸村庄段，漫滩参考设计水位43.24 m低于房屋地面43.69～43.78 m）；因新13断面方案起点设计河底39.86 m低于下游箱涵（涵洞1）进口底板40.71 m，原水面线不可直接套用，待罗焕恒复核接顺后更新。",
@@ -893,7 +893,7 @@ def _build_chapter_4(mode: str) -> ChapterSpec:
                 caption="表4.2  黄场坑全河段13断面新方案清疏设计明细表（罗焕恒200 m间距原表）",
                 headers=("序号", "设计桩号", "现状河底(m)", "设计河底(m)", "清疏深度(m)", "相邻纵坡(‰)", "地勘分区与备注"),
                 rows=dredge_rows,
-                col_widths_cm=(1.0, 1.85, 1.75, 1.75, 1.75, 1.75, 4.81),
+                col_widths_cm=(0.95, 2.25, 1.65, 1.65, 1.65, 1.65, 4.86),
                 right_align_cols=(2, 3, 4, 5),
                 center_align_cols=(0, 1),
                 note=f"数据来源：{ds['source_label']}；除起终点（HCK0+000、HCK2+313）外，中间桩号统一取10的整数倍且不带小数；清疏深度按地勘第5章分段淤积中值确定（下游/上游0.85 m、中游1.25 m，加权均深{ds['weighted_avg_depth_m']:.2f} m，全段平均纵坡约{ds['avg_slope_permille']:.2f}‰）。{ds['outlet_culvert_invert_conflict']}",
@@ -1516,7 +1516,7 @@ def _build_chapter_12(mode: str) -> ChapterSpec:
                 caption="表12.2  新13断面与优先1:1坡比方案全组6名队友同步配合事项清单",
                 headers=("序号", "队友姓名", "学号", "责任章节", "新方案同步配合事项"),
                 rows=sync_rows,
-                col_widths_cm=(1.0, 1.6, 2.1, 3.1, 6.86),
+                col_widths_cm=(0.95, 1.85, 2.55, 3.0, 6.31),
                 center_align_cols=(0, 1, 2),
                 note="罗焕恒学号已补齐为2413070331；其余队友学号待补充。本清单与附录B附表B.2保持单一数据源同步。",
             ),

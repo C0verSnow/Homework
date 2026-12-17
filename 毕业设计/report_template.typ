@@ -177,7 +177,7 @@
         [#text(font: font-serif, size: 11.5pt)[#meta.leader_display]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[小组成员：]],
-        [#text(font: font-serif, size: 11.5pt)[#data.members.map(m => m.name).join("、")（共 #summary.member_count 人）]],
+        [#text(font: font-serif, size: 11.5pt)[#data.members.slice(0, 4).map(m => m.name).join("、")、\ #data.members.slice(4).map(m => m.name).join("、")（共 #summary.member_count 人）]],
 
         [#text(font: font-sans, size: 11.5pt, weight: "bold", fill: navy)[设计周期：]],
         [#text(font: font-serif, size: 11.5pt)[第 1 周～第 #meta.total_weeks 周（合计 #summary.total_hours 标准工时，人均 #summary.mean_hours 工时）]],

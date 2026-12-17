@@ -206,7 +206,7 @@ def _build_core_chapters_docx(target_path: Path, figure_dir: Path) -> None:
         info_rows=(
             ("专业班级：", f"{STUDENT_INFO.class_name}（{STUDENT_INFO.major}）"),
             ("主责编写：", f"{STUDENT_INFO.name}（学号：{STUDENT_INFO.student_id}）"),
-            ("担任岗位：", STUDENT_INFO.role),
+            ("担任岗位：", "项目组长 / 总体统筹\n任务规模与统稿排版"),
             ("交叉校核：", "植秀坚"),
             ("指导教师：", STUDENT_INFO.advisor_name),
         ),
@@ -235,7 +235,8 @@ def _build_full_report_docx(
     dropin_plan = _discover_dropin_plan(chapters_dir)
 
     if mode == "group":
-        roster_str = "、".join(PROJECT_META["team_roster"])
+        roster = PROJECT_META["team_roster"]
+        roster_str = f"{'、'.join(roster[:4])}、\n{'、'.join(roster[4:])}"
         cover_info = (
             ("专业班级：", f"{STUDENT_INFO.class_name}（{STUDENT_INFO.major}）"),
             ("项目组长：", f"{STUDENT_INFO.name}（统稿与格式终审）"),
