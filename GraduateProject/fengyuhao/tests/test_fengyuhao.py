@@ -70,9 +70,9 @@ def test_validate_project_data_summary() -> None:
     assert stats["revetment_stats"]["left_m"] == pytest.approx(2279.0)
     assert stats["revetment_stats"]["right_m"] == pytest.approx(2228.0)
     assert stats["revetment_stats"]["total_m"] == pytest.approx(4507.0)
-    assert stats["revetment_stats"]["gabion_m"] == pytest.approx(3715.0)
-    assert stats["revetment_stats"]["imitation_pile_m"] == pytest.approx(274.0)
-    assert stats["revetment_stats"]["rubble_concrete_m"] == pytest.approx(518.0)
+    assert stats["revetment_stats"]["gabion_m"] == pytest.approx(4507.0)
+    assert stats["revetment_stats"]["imitation_pile_m"] == pytest.approx(0.0)
+    assert stats["revetment_stats"]["rubble_concrete_m"] == pytest.approx(0.0)
     assert stats["flood_stats"]["adopted_p20_m3s"] == pytest.approx(26.0)
     assert stats["flood_stats"]["adopted_p10_m3s"] == pytest.approx(31.5)
     assert stats["flood_stats"]["calc_diff_p20_pct"] < 20.0

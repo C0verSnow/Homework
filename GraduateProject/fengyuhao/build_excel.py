@@ -1046,9 +1046,9 @@ def _build_revetment_budget_sheet(wb: Workbook) -> None:
     rev_breakdown_rows = [
         (r_left, "分岸", "左岸", "SUMIF按左岸汇总", f'=SUMIF(B{rev_start}:B{rev_end},"左岸",F{rev_start}:F{rev_end})', "左岸占比", "对应表2第1～5段"),
         (r_right, "分岸", "右岸", "SUMIF按右岸汇总", f'=SUMIF(B{rev_start}:B{rev_end},"右岸",F{rev_start}:F{rev_end})', "右岸占比", "对应表2第6～10段"),
-        (r_gabion, "分型", "护岸形式一", "双层格宾石笼+草皮护坡", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式一",F{rev_start}:F{rev_end})', "主推型式占比", PROJECT_META["gabion_spec"]),
-        (r_pile, "分型", "护岸形式二", "仿木桩护岸", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式二",F{rev_start}:F{rev_end})', "仿木桩占比", "局部生态过渡及村庄临水受限段"),
-        (r_wall, "分型", "护岸形式三", "埋石砼挡墙", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式三",F{rev_start}:F{rev_end})', "挡墙占比", "右岸墙式挡土护岸，统一按指导书表2口径执行"),
+        (r_gabion, "分型", "护岸形式一", "双层格宾石笼+草皮护坡", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式一",F{rev_start}:F{rev_end})', "全线格宾占比", PROJECT_META["gabion_spec"]),
+        (r_pile, "分型", "护岸形式二", "旧方案仿木桩（已取消）", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式二",F{rev_start}:F{rev_end})', "已并入格宾", "全线改双层格宾，不计仿木桩"),
+        (r_wall, "分型", "护岸形式三", "旧方案埋石砼挡墙（已取消）", f'=SUMIF(G{rev_start}:G{rev_end},"护岸形式三",F{rev_start}:F{rev_end})', "已并入格宾", "全线改双层格宾，不计埋石砼挡墙"),
     ]
     for row, tag, key_label, desc, sumif_formula, ratio_desc, note in rev_breakdown_rows:
         _write_summary_row(

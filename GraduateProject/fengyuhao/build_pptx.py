@@ -343,8 +343,8 @@ def _slide_06_scale_kpis(slide, stats: dict[str, Any]) -> None:
     pile_pct = rev["imitation_pile_m"] / rev["total_m"] * 100.0
     _add_textbox(
         slide, MARGIN_X + 0.22, bar_y + 0.14, CONTENT_W - 0.44, 0.62,
-        f"核心结构组成：双层格宾+草皮 {rev['gabion_m']:.0f} m（{gabion_pct:.2f}%） + 埋石砼挡墙 {rev['rubble_concrete_m']:.0f} m（{wall_pct:.2f}%） + "
-        f"仿木桩护岸 {rev['imitation_pile_m']:.0f} m（{pile_pct:.2f}%）；护坡优先 1:1 且须经岸坡稳定计算达标。",
+        f"核心结构组成：全线统一双层格宾+1:1草皮护坡 {rev['gabion_m']:.0f} m（{gabion_pct:.1f}%，左岸 {rev['left_m']:.0f} m + 右岸 {rev['right_m']:.0f} m），"
+        f"不计旧埋石砼挡墙及仿木桩；护坡优先 1:1 且须经岸坡稳定计算达标。",
         size_pt=12.0, bold=True, color_hex=WHITE, ea_font=EA_TITLE_FONT,
     )
 
@@ -503,9 +503,9 @@ def _slide_11_revetment_layout(slide, stats: dict[str, Any]) -> None:
     _add_card(slide, MARGIN_X, CONTENT_TOP, left_w, 5.55, title="护岸型式比选与构造标准", border_hex=SECONDARY)
     bullets = [
         f"总计 {rev['total_m']:.0f} m（左岸 {rev['left_m']:.0f} m + 右岸 {rev['right_m']:.0f} m），按表2沿河岸线长度汇总。",
-        f"形式一（主推，{rev['gabion_m']:.0f} m / 82.4%）：{PROJECT_META['gabion_spec']}，透水柔韧、适应细砂地基。",
-        f"形式三（{rev['rubble_concrete_m']:.0f} m / 11.5%）：右岸 K1+187～K1+702 埋石砼挡墙，解决局部高边坡及用地受限。",
-        f"形式二（{rev['imitation_pile_m']:.0f} m / 6.1%）：仿木桩生态护岸，布置于桥梁及 0+700 村庄亲水过渡段。",
+        f"全线统一（{rev['gabion_m']:.0f} m / 100%）：{PROJECT_META['gabion_spec']}，透水柔韧、适应细砂地基。",
+        "优化口径：全线统一采用双层格宾石笼+1:1草皮护坡，不再单独布设旧版埋石砼挡墙与仿木桩护岸。",
+        "断面细部：底层 1.5×0.8 m、上层 1.0×1.0 m，背齐前留 0.50 m 平台，底/背设 300 g/m² 反滤布与 0.15 m 垫层。",
         f"坡比要求：{PROJECT_META['preferred_slope_ratio']}。",
     ]
     _add_bullets(slide, MARGIN_X + 0.16, CONTENT_TOP + 0.56, left_w - 0.32, 4.86, bullets, size_pt=11.5, space_after_pt=9)
@@ -576,7 +576,7 @@ def _slide_13_placeholder_cross_sections(slide) -> None:
         "【核心红线】：严禁照抄目录“龙潭河”样例或指导书参考表，设计高程与工程量须自行计算！",
         "【待黄山同步配合】按 200 m 间距（中间桩号取 10 的整数倍）重画清淤纵断面图，同步更新护岸（优先 1:1 坡比）及冲刷设计。",
         "【待黄盈斌定稿核对】按 200 m 间距（13 断面，中间桩号取 10 倍数）和 1:1 坡比切横断面图并重新计算清疏土方量。",
-        "【待黄盈斌定稿核对】双层格宾石笼、反滤土工布、草皮护坡、仿木桩、埋石砼挡墙及 4 涵 1 桥工程量。",
+        "【待黄盈斌定稿核对】全线 4507 m 双层格宾石笼、反滤土工布、碎石垫层、1:1 草皮护坡及 4 涵 1 桥工程量。",
         "合流方式：定稿文档存入 chapters/ 对应文件，一键重跑即可刷新终稿与本页。",
     ]
     _add_bullets(slide, rx + 0.18, CONTENT_TOP + 0.56, right_w - 0.36, 4.86, items, size_pt=11.5, space_after_pt=9)
@@ -593,7 +593,7 @@ def _slide_14_placeholder_stability(slide) -> None:
         "主要验算对象：C类②-1细砂堤基（0+000～1+070、1+220～2+313）与B类③残积黏土段（1+070～1+220）。",
         "参数选用原则：表3-13岩土建议值作设计重要参考并按规范工况复核；②-1细砂基底摩擦系数通用 0.45、排水涵专项 0.40。",
         "【待陈益铖同步配合】按 1:1 坡比做岸坡抗滑稳定计算及基础埋深验算，确保安全系数 K 满足 GB 50286-2013 规范要求。",
-        "【待陈益铖定稿核对】右岸 518 m 埋石砼挡墙抗滑稳定 Kc、抗倾稳定 K0 与基底应力核验（SL 379-2007）。",
+        "【待陈益铖定稿核对】全线双层格宾挡土护脚抗滑稳定 Kc、抗倾稳定 K0 与基底应力核验（SL 379-2007）。",
         "【待陈益铖定稿核对】②-1细砂管涌允许水力比降（0.15）与反滤层防渗安全校验。",
     ]
     _add_bullets(slide, MARGIN_X + 0.18, CONTENT_TOP + 0.56, left_w - 0.36, 4.86, items, size_pt=11.5, space_after_pt=9)
@@ -659,7 +659,7 @@ def _slide_16_management_env_water(slide) -> None:
             f"建设征地与占地（{spec_land:.2f} 万元）", ACCENT,
             [
                 f"专项占地投资 {spec_land:.2f} 万元，占专项工程投资（{spec_sub:.2f} 万元）的 {land_pct:.2f}%。",
-                "优先沿现有河道红线布设，局部用地紧张段采用 1:1 边坡或埋石砼挡墙减少占地。",
+                "优先沿现有河道红线布设，全线采用双层格宾护脚配 1:1 边坡减少耕地占用。",
                 "临时占地（便道、围堰、临时堆土）完工后复耕复绿。",
                 "【待肖晟昱定稿补充】永久/临时占地精确分地类亩数清单。",
             ],
@@ -752,7 +752,7 @@ def _slide_20_conclusions_benefits(slide, stats: dict[str, Any]) -> None:
         ),
         (
             "二、优先 1:1 护坡与细砂地基防护", SECONDARY,
-            f"针对 C 类②-1细砂堤基（摩擦系数通用 0.45、排水涵专项 0.40），布设双层格宾+草皮 {rev['gabion_m']:.0f} m、埋石砼挡墙 {rev['rubble_concrete_m']:.0f} m 及仿木桩 {rev['imitation_pile_m']:.0f} m（总长 {rev['total_m']:.0f} m），护坡优先按 1:1 设计并须经岸坡稳定计算达标。",
+            f"针对 C 类②-1细砂堤基（摩擦系数通用 0.45、排水涵专项 0.40），全线统一布设双层格宾+1:1草皮护坡 {rev['gabion_m']:.0f} m（总长 {rev['total_m']:.0f} m，不计旧埋石砼挡墙及仿木桩），护坡优先按 1:1 设计并须经岸坡稳定计算达标。",
         ),
         (
             "三、参考投资与社会公益效益", SUCCESS,

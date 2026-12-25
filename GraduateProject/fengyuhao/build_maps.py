@@ -2099,11 +2099,11 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
         zorder=6,
     )
 
-    # 右上子图：护岸三型式长度及左/右岸构成
+    # 右上子图：全线双层格宾护岸长度及左/右岸构成（原仿木桩与埋石砼均已并入格宾方案）
     form_specs = (
-        ("护岸形式一", "双层格宾石笼\n+草皮护坡", PALETTE["blue"]),
-        ("护岸形式三", "埋石砼挡墙", PALETTE["amber"]),
-        ("护岸形式二", "仿木桩护岸", PALETTE["green"]),
+        ("护岸形式一", "双层格宾石笼\n+1:1草皮护坡", PALETTE["blue"]),
+        ("护岸形式三", "旧埋石砼挡墙\n（已取消）", PALETTE["amber"]),
+        ("护岸形式二", "旧仿木桩护岸\n（已取消）", PALETTE["green"]),
     )
     total_rev_m = rev_stats["total_m"]
     left_by_form = {
@@ -2132,7 +2132,9 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
         if rv >= 600.0:
             ax_rev_type.text(lv + rv / 2.0, idx, f"右 {rv:.0f} m", ha="center", va="center", fontsize=8.2, fontweight="bold", color="white", zorder=5)
 
-        if lv == 0.0:
+        if tv == 0.0:
+            detail = "已取消"
+        elif lv == 0.0:
             detail = f"右岸 {rv:.0f} m"
         elif rv == 0.0:
             detail = f"左岸 {lv:.0f} m"
@@ -2149,7 +2151,7 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
     ax_rev_type.set_xlim(0.0, rev_stats["gabion_m"] * 1.48)
     ax_rev_type.set_xlabel("护岸工程长度（m）", fontsize=9.0, fontweight="bold", color=PALETTE["ink"])
     ax_rev_type.set_title(
-        f"（b）护岸三型式长度及左右岸对比（总长 {total_rev_m:.0f} m，坡比优先1:1经稳定验算）",
+        f"（b）全线双层格宾护岸左右岸构成（总长 {total_rev_m:.0f} m，不计旧墙及桩）",
         fontsize=9.9,
         fontweight="bold",
         color=PALETTE["navy"],
@@ -2204,23 +2206,21 @@ def _draw_budget_and_revetment_chart(output_path: Path, validated: dict[str, Any
     ax_rev_strip.xaxis.set_major_formatter(ticker.FuncFormatter(_format_chainage))
     ax_rev_strip.tick_params(labelsize=8.2)
     ax_rev_strip.set_xlabel(
-        f"沿河桩号分布（表2 共{len(REVETMENT_TABLE_2)}段；格宾/仿木桩坡比优先1:1且须经稳定验算达标）",
+        f"沿河桩号分布（共{len(REVETMENT_TABLE_2)}段；全线统一双层格宾+1:1草皮护坡，不计旧墙及桩）",
         fontsize=8.7,
         fontweight="bold",
         color=PALETTE["ink"],
     )
-    ax_rev_strip.set_title("（c）左/右岸护岸型式沿程分段布置示意", fontsize=10.2, fontweight="bold", color=PALETTE["navy"], loc="left", pad=8)
+    ax_rev_strip.set_title("（c）左/右岸全线双层格宾护岸沿程分段布置示意", fontsize=10.2, fontweight="bold", color=PALETTE["navy"], loc="left", pad=8)
     ax_rev_strip.grid(True, axis="x", linestyle="--", linewidth=0.6, color=PALETTE["grid"], alpha=0.8)
 
     strip_handles = [
-        patches.Patch(facecolor=PALETTE["blue"], edgecolor="white", label=f"双层格宾石笼（{rev_stats['gabion_m']:.0f} m）"),
-        patches.Patch(facecolor=PALETTE["amber"], edgecolor="white", label=f"埋石砼挡墙（{rev_stats['rubble_concrete_m']:.0f} m）"),
-        patches.Patch(facecolor=PALETTE["green"], edgecolor="white", label=f"仿木桩护岸（{rev_stats['imitation_pile_m']:.0f} m）"),
+        patches.Patch(facecolor=PALETTE["blue"], edgecolor="white", label=f"全线双层格宾石笼+1:1草皮（{rev_stats['gabion_m']:.0f} m，100%）"),
     ]
     ax_rev_strip.legend(
         handles=strip_handles,
         loc="upper center",
-        ncol=3,
+        ncol=1,
         fontsize=7.8,
         frameon=True,
         facecolor="white",

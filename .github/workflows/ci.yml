@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: 毕业设计
+        working-directory: GraduateProject
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,9 +56,9 @@ jobs:
         with:
           name: graduation-division-report
           path: |
-            毕业设计/output/分工责任报告.pdf
-            毕业设计/output/各人员产出文件清单.md
-            毕业设计/output/preview/
+            GraduateProject/output/分工责任报告.pdf
+            GraduateProject/output/各人员产出文件清单.md
+            GraduateProject/output/preview/
 
   legacy-budget-ago:
     runs-on: ubuntu-latest
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: 毕业设计/fengyuhao
+        working-directory: GraduateProject/fengyuhao
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -265,4 +265,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fengyuhao-deliverables
-          path: 毕业设计/fengyuhao/output/
+          path: GraduateProject/fengyuhao/output/

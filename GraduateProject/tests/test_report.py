@@ -25,11 +25,12 @@ def test_payload_roster_and_coverage():
     assert "2027 届" in meta["header_text"]
     assert meta["advisor_display"] == "黄亚梅"
 
-    # 已知 3 人填写实号，其余 4 人统一保留占位下划线
+    # 已知 4 人填写实号，其余 3 人统一保留占位下划线
     expected_known_ids = {
         "冯宇浩": "2413100114",
         "罗焕恒": "2413070331",
         "黄盈斌": "2413070120",
+        "植秀坚": "2203800455",
     }
     for member in members:
         if member["name"] in expected_known_ids:
@@ -93,6 +94,7 @@ def test_generate_pdf_end_to_end(tmp_path: Path):
         "2413100114",
         "2413070331",
         "2413070120",
+        "2203800455",
         "24水工4班",
         "从化区城郊街黄场坑治理工程",
         "2.313",
