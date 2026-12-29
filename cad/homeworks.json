@@ -1,0 +1,892 @@
+{
+  "course": "水利工程CAD制图与识图",
+  "class": "26水生态1、2班",
+  "teacher": "刘斌",
+  "collectedAt": "2026-12-29 01:44:24",
+  "summary": {
+    "totalUnique": 35,
+    "inCourseContent": 22,
+    "inExamList": 20,
+    "withContentOrQuestions": 19
+  },
+  "homeworks": [
+    {
+      "examId": "1629825814060675073_mi",
+      "name": "作业1",
+      "courseNames": [
+        "第1次作业"
+      ],
+      "coursePaths": [
+        "模块1 课程导入与制图基础 > AutoCAD的操作属性 > 第1次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-10-21 13:53:49",
+      "endTime": "2027-01-02 13:46:00",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "上传两张截图，显示线宽：1.“以“班级+学号+姓名”命名的文件夹，其中有用“学号+姓名+日期”命名的CAD图形文件”；2、建好课本第20页图层，显示出图层管理器完整内容，并使用对应图层画出7条直线。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1629825814048092162_mi",
+      "name": "作业2",
+      "courseNames": [
+        "第2次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 绘制图框标题栏、修剪、偏移 > 第2次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-10-28 09:46:58",
+      "endTime": "2027-01-02 21:46:55",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "50",
+          "title": "完成作业标题栏，上传截图，显示线宽，尺寸如图所示，需在A3图框中，文字暂时不写。\n![题目配图](assets/作业2_1.png)",
+          "fileUrl": "",
+          "images": [
+            {
+              "url": "https://mooc-nas.icve.com.cn/resourcefile/bdeditor/zhzj/upload/image/20230225/1677338511072070398.png",
+              "local": "assets/作业2_1.png"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "type": "问答题",
+          "score": "50",
+          "title": "在你的电脑E盘自己的文件夹中，新建一个图形文件（*dwg）文件，之后打开这个图形文件，做以下操作：  1、依照下图建立图层；  2、绘制A4图幅（297*210）。  注意两点：  1.只绘制297*210的矩形框，并将图框放置在细实线层；  2.矩形框的一个顶点坐标在原点（0,0）。    绘制完成后，电脑截图，并上传到此项作业中。\n![题目配图](assets/作业2_2.png)",
+          "fileUrl": "",
+          "images": [
+            {
+              "url": "https://mooc-nas.icve.com.cn/resourcefile/bdeditor/zhzj/upload/image/20230225/1677338252587030235.png",
+              "local": "assets/作业2_2.png"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1629825814052286466_mi",
+      "name": "第3次作业",
+      "courseNames": [
+        "第3次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 绘制图框标题栏、修剪、偏移 > 第3次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "2EA6FC73-FC0E-4F37-85FA-C29F5C7A3D36",
+      "name": "第3次作业",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-10-28 10:00:50",
+      "endTime": "2027-01-02 13:46:30",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "上传截图：2026版新标准的A3图框和120*58的标题栏（包括其中的文字。如文字的输入老师上课没有讲，课下观看职教云中的“文字设置”、“单行文字输入”“多行文字输入”等微课视频，自行学习）。要求图层和尺寸完全正确，截图显示线宽，设计栏加上姓名。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "859A056A-D1ED-4D21-9382-E5D4C7FAAFD2",
+      "name": "作业4",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-09 16:00:00",
+      "endTime": "2027-01-02 22:59:59",
+      "content": "习题册P5、P65--66页的1-6题，共7个图，图形全部放在A3图幅中，可以画多个图框。每个图框截图上传，显示线宽，设计栏写上姓名。",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1632583564772319233_mi",
+      "name": "第4次作业",
+      "courseNames": [
+        "第4次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 直线与坐标、图形的选择 > 第4次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-02 21:32:22",
+      "endTime": "2027-01-02 23:26:07",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "1.课本P197-198页第一大题全部练习，共9个图，图形全部放在A3图幅中，截图上传，显示线宽，设计栏写上姓名。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "A9B8DE3A-1F21-471D-B6D9-59BD13C36796",
+      "name": "作业5",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-09 20:53:15",
+      "endTime": "2027-01-02 20:59:04",
+      "content": "习题册P7-9三页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1632583564780707842_mi",
+      "name": "第5次作业",
+      "courseNames": [
+        "第5次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 圆及圆弧、旋转 > 第5次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-04 12:13:25",
+      "endTime": "2027-01-02 23:25:49",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "2.课本P198 -2(a)（b）；P199(c-g)，图形全部放在A3图幅中，截图上传，显示线宽，设计栏写上姓名。f图如果不会画，看视频。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "28F7959D-2C04-43BA-B66E-14657D18C638",
+      "name": "作业6",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-17 19:21:39",
+      "endTime": "2027-01-02 21:59:59",
+      "content": "习题册P10-11两页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1635215410657980418_mi",
+      "name": "第6次作业",
+      "courseNames": [
+        "第6次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 镜像、缩放、对齐 > 第6次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-10 16:00:00",
+      "endTime": "2027-01-02 19:59:59",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "3.课本P200页所有图形，图形全部放在A3图幅中，上传截图，不显示线宽，设计栏写上姓名。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "84B9F286-D64E-4143-95FA-030A3E188DE8",
+      "name": "作业7",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-17 19:22:44",
+      "endTime": "2027-01-02 21:59:59",
+      "content": "习题册P12-14三页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1635217105975111681_mi",
+      "name": "第7次作业",
+      "courseNames": [
+        "第7次作业"
+      ],
+      "coursePaths": [
+        "CAD二维绘图及编辑命令--录屏 > 多边形、椭圆、阵列 > 第7次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-20 09:47:14",
+      "endTime": "2027-01-02 22:59:59",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "4.课本201页和202页作业，图形全部放在A3图幅中，上传截图，不显示线宽，设计栏写上姓名。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "6D678F65-CDA0-4C27-A4DE-C2B9DD058A4E",
+      "name": "作业8",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-25 09:56:44",
+      "endTime": "2027-01-02 22:59:59",
+      "content": "习题册P15-17三页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1637741318809899009_mi",
+      "name": "第8次作业",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-25 09:57:17",
+      "endTime": "2027-01-02 22:56:59",
+      "content": "",
+      "questions": [
+        {
+          "index": 1,
+          "type": "问答题",
+          "score": "100",
+          "title": "5.课本P203-204-205 共计9个图（205页的最后一道题不做），图形全部放在A3图幅中，上传截图，不显示线宽。",
+          "fileUrl": "",
+          "images": []
+        }
+      ],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "07A80407-00AA-49F0-9766-DC6535D10781",
+      "name": "作业9",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-11-30 19:45:48",
+      "endTime": "2027-01-02 22:59:59",
+      "content": "习题册P18-21四页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1637741318822481922_mi",
+      "name": "第9次作业",
+      "courseNames": [
+        "第9次作业"
+      ],
+      "coursePaths": [
+        "模块3 截交线、相贯线与组合体 > 3.4组合体三视图绘制与尺寸标注 > 第9次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "在线答题",
+      "status": "已结束",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-08 09:21:20",
+      "endTime": "2026-12-20 21:59:59",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "非作答时间禁止进入！",
+      "infoError": ""
+    },
+    {
+      "examId": "C57C9873-3CA3-45F2-8024-3491418C9004",
+      "name": "第9-1次作业",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-11 10:41:07",
+      "endTime": "2027-01-02 23:20:59",
+      "content": "QQ群文件《CAD二维绘图练习》前18题，放在A3图框中（可分为多个图框，要求标注尺寸显示效果、数值、位置与习题一致。上传截图，不显示线宽。",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "BEB9FF07-C6C5-4249-A463-21F2C19165F0",
+      "name": "第9-2次作业",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-11 10:42:04",
+      "endTime": "2027-01-02 23:59:59",
+      "content": "课本P197-205页（即之前老师要求的所有练习）进行尺寸标注，要求标注尺寸显示效果、数值、位置与习题一致。上传截图，不显示线宽。",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "FF5F4CC3-683F-41BA-80C4-EDCA1DC01E54",
+      "name": "作业10",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-08 09:22:20",
+      "endTime": "2027-01-02 21:59:59",
+      "content": "习题册P22-23两页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1640197121654767617_mi",
+      "name": "第10-1次作业",
+      "courseNames": [
+        "第10-1次作业"
+      ],
+      "coursePaths": [
+        "模块2 投影原理与基本体绘制 > CAD教材例题精讲——三视图 > 第10-1次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": true,
+      "type": "在线答题",
+      "status": "已结束",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-22 23:16:17",
+      "endTime": "2026-12-28 22:59:59",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "非作答时间禁止进入！",
+      "infoError": ""
+    },
+    {
+      "examId": "1640197121675739137_mi",
+      "name": "第10-2次作业",
+      "courseNames": [
+        "第10-2次作业"
+      ],
+      "coursePaths": [
+        "模块2 投影原理与基本体绘制 > CAD教材例题精讲——三视图 > 第10-2次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "D8EEE560-C286-4388-A3CA-ECFB05114C24",
+      "name": "作业11",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-20 23:00:00",
+      "endTime": "2027-01-02 21:59:59",
+      "content": "习题册P24-25两页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1642769832580526082_mi",
+      "name": "第11次作业",
+      "courseNames": [
+        "第11次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.2.1建筑平面图 > 第11次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "33A575CB-B93D-41A5-A29B-AEAF5AAE8CD6",
+      "name": "作业12",
+      "courseNames": [],
+      "coursePaths": [],
+      "inCourseContent": false,
+      "inExamList": true,
+      "type": "文件/截图作答",
+      "status": "进行中",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "100",
+      "startTime": "2026-12-22 23:14:12",
+      "endTime": "2027-01-02 22:59:59",
+      "content": "习题册P26-27两页，拍照上传",
+      "questions": [],
+      "attachments": [],
+      "paperError": "",
+      "infoError": ""
+    },
+    {
+      "examId": "1642769832643440642_mi",
+      "name": "第12-1次作业",
+      "courseNames": [
+        "第12-1次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.2.2建筑立面图 > 第12-1次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1645337523737194497_mi",
+      "name": "第12-2次作业",
+      "courseNames": [
+        "第12-2次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.2.3建筑大样图 > 第12-2次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1645337523733000194_mi",
+      "name": "第12-3次作业",
+      "courseNames": [
+        "第12-3次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.2.3建筑大样图 > 第12-3次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1645337523720417282_mi",
+      "name": "第12-4次作业",
+      "courseNames": [
+        "第12-4次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.2.3建筑大样图 > 第12-4次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1647838796615802881_mi",
+      "name": "第13-1次作业",
+      "courseNames": [
+        "第13-1次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.3水闸结构图识读与绘制 > 第13-1次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1647838796607414274_mi",
+      "name": "第13-2次作业",
+      "courseNames": [
+        "第13-2次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.3水闸结构图识读与绘制 > 第13-2次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1647838796619997185_mi",
+      "name": "第13-3次作业",
+      "courseNames": [
+        "第13-3次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.3水闸结构图识读与绘制 > 第13-3次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1647838796628385794_mi",
+      "name": "第13-4次作业",
+      "courseNames": [
+        "第13-4次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.3水闸结构图识读与绘制 > 第13-4次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1650144838880083970_mi",
+      "name": "第14-1次作业",
+      "courseNames": [
+        "第14-1次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.4重力坝、土石坝结构图识读与绘制 > 第14-1次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1650144838909444098_mi",
+      "name": "第14-2次作业",
+      "courseNames": [
+        "第14-2次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.4重力坝、土石坝结构图识读与绘制 > 第14-2次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    },
+    {
+      "examId": "1650144838913638401_mi",
+      "name": "第14-3次作业",
+      "courseNames": [
+        "第14-3次作业"
+      ],
+      "coursePaths": [
+        "模块6 水利工程图样识读与绘制 > 6.4重力坝、土石坝结构图识读与绘制 > 第14-3次作业"
+      ],
+      "inCourseContent": true,
+      "inExamList": false,
+      "type": "",
+      "status": "",
+      "submitStatus": "未提交",
+      "score": null,
+      "totalScore": "",
+      "startTime": "",
+      "endTime": "",
+      "content": "",
+      "questions": [],
+      "attachments": [],
+      "paperError": "班级试卷不存在",
+      "infoError": "考试作业不存在"
+    }
+  ]
+}

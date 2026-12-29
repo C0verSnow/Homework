@@ -266,3 +266,40 @@ jobs:
         with:
           name: fengyuhao-deliverables
           path: GraduateProject/fengyuhao/output/
+
+  cad-homework:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cad
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CJK fonts for CAD text rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fontconfig
+          fc-cache -fv
+
+      - name: Install Python CAD dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate all CAD DXF drawings and black-bg PNG screenshots
+        run: python3 generate_all.py
+
+      - name: Run CAD verification tests
+        run: python -m pytest -v tests/test_cad.py
+
+      - name: Upload CAD DXF and PNG artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cad-homework-outputs
+          path: cad/output/
