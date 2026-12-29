@@ -46,27 +46,21 @@ def build_hw1(out_dir: Path) -> list[Path]:
         (L_HIDDEN, "6虚线 (青, ACAD_ISO02W100, 0.35mm)"),
         (L_MEDIUM, "7中粗线 (紫202, Continuous, 0.35mm)"),
     ]
-    ctx.text(
-        f"作业1：{CLASS_NAME} {STUDENT_ID} {STUDENT_NAME} — 7图层直线练习",
-        (110.0, 118.0),
-        height=5.0,
-        layer=L_DIM,
-    )
     for idx, (layer_name, desc) in enumerate(seven_layers):
         y = 100.0 - idx * 14.0
         ctx.line((20.0, y), (200.0, y), layer=layer_name)
         ctx.text(desc, (20.0, y + 3.5), height=3.0, layer=L_DIM)
 
     # Naming per 作业1 requirement: 班级+学号+姓名 / 学号+姓名+日期
-    folder = out_dir / "作业1" / f"{CLASS_NAME}+{STUDENT_ID}+{STUDENT_NAME}"
+    folder = out_dir / "第1次作业" / f"{CLASS_NAME}+{STUDENT_ID}+{STUDENT_NAME}"
     dxf_path = folder / f"{STUDENT_ID}+{STUDENT_NAME}+20261229.dxf"
-    png_path = out_dir / "作业1" / "作业1_7图层直线_显示线宽.png"
+    png_path = out_dir / "第1次作业" / "第1次作业.png"
     save_and_render(doc, dxf_path, png_path, show_lineweight=True)
     return [dxf_path, png_path]
 
 
 def build_hw2(out_dir: Path) -> list[Path]:
-    """作业2: Q1 (A3 + 140x32 title block without text) + Q2 (A4 297x210 at origin)."""
+    """第2次作业: Q1 (A3 + 140x32 title block without text) + Q2 (A4 297x210 at origin)."""
     outputs: list[Path] = []
 
     # Q1: A3 frame + 140x32 title block (no text), show lineweight
@@ -74,16 +68,16 @@ def build_hw2(out_dir: Path) -> list[Path]:
     msp1 = doc1.modelspace()
     _, iy0, ix1, _ = draw_a3_frame(msp1)
     draw_title_block_hw2(msp1, ix1, iy0, with_text=False)
-    dxf1 = out_dir / "作业2" / "作业2_1_A3图框与140x32标题栏.dxf"
-    png1 = out_dir / "作业2" / "作业2_1_A3图框与140x32标题栏_显示线宽.png"
+    dxf1 = out_dir / "第2次作业" / "第2次作业_1.dxf"
+    png1 = out_dir / "第2次作业" / "第2次作业_1.png"
     save_and_render(doc1, dxf1, png1, show_lineweight=True)
     outputs.extend([dxf1, png1])
 
     # Q2: A4 297x210 on 5细实线 with vertex at (0,0), show lineweight
     doc2 = new_cad_doc()
     draw_a4_frame_origin(doc2.modelspace(), layer=L_THIN)
-    dxf2 = out_dir / "作业2" / "作业2_2_A4图幅297x210原点.dxf"
-    png2 = out_dir / "作业2" / "作业2_2_A4图幅297x210原点_显示线宽.png"
+    dxf2 = out_dir / "第2次作业" / "第2次作业_2.dxf"
+    png2 = out_dir / "第2次作业" / "第2次作业_2.png"
     save_and_render(doc2, dxf2, png2, show_lineweight=True)
     outputs.extend([dxf2, png2])
 
@@ -99,12 +93,12 @@ def build_hw3(out_dir: Path) -> list[Path]:
         msp,
         ix1,
         iy0,
-        drawing_name="A3图框与标题栏",
+        drawing_name="",
         drawing_no="03",
         scale_str="1:1",
         designer=STUDENT_NAME,
     )
-    dxf_path = out_dir / "第3次作业" / "第3次作业_2026新标A3图框与120x58标题栏.dxf"
-    png_path = out_dir / "第3次作业" / "第3次作业_2026新标A3图框与120x58标题栏_显示线宽.png"
+    dxf_path = out_dir / "第3次作业" / "第3次作业.dxf"
+    png_path = out_dir / "第3次作业" / "第3次作业.png"
     save_and_render(doc, dxf_path, png_path, show_lineweight=True)
     return [dxf_path, png_path]

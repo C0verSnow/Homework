@@ -491,11 +491,11 @@ def draw_title_block_2026(
     msp,
     ix1: float,
     iy0: float,
-    drawing_name: str = "基本图形练习",
+    drawing_name: str = "",
     drawing_no: str = "01",
     scale_str: str = "1:1",
     designer: str = STUDENT_NAME,
-    date_str: str = "2026.12",
+    date_str: str = "",
 ):
     """Draw exact SL/T 73.1-2026 图 3.2.3-2 A2/A3 title block (120x58) at (ix1, iy0).
 
@@ -544,18 +544,16 @@ def draw_title_block_2026(
     ctx.text("设计证号", (10.0, 3.25), height=2.5, layer=L_DIM)
     ctx.text(STUDENT_ID, (35.0, 3.25), height=2.5, layer=L_DIM)
 
-    # Right info block
-    ctx.text("教学实训  设计", (85.0, 42.25), height=2.8, layer=L_DIM)
-    ctx.text("水利水电  部分", (85.0, 35.75), height=2.8, layer=L_DIM)
-    ctx.text(f"水利工程CAD（{CLASS_NAME}）", (85.0, 29.25), height=2.2, layer=L_DIM)
-    # Rows 5-6 merged (y=13.0..26.0, H=13.0): 图名
-    ctx.text(drawing_name, (85.0, 19.5), height=4.2, layer=L_DIM)
+    # Right info block (rows 2-6 kept clean per user request; optional drawing_name)
+    if drawing_name:
+        ctx.text(drawing_name, (85.0, 19.5), height=4.0, layer=L_DIM)
 
     # Row 7 right: 比例 / 日期
     ctx.text("比例", (57.5, 9.75), height=2.8, layer=L_DIM)
     ctx.text(scale_str, (77.5, 9.75), height=2.8, layer=L_DIM)
     ctx.text("日期", (95.0, 9.75), height=2.6, layer=L_DIM)
-    ctx.text(date_str, (110.0, 9.75), height=2.4, layer=L_DIM)
+    if date_str:
+        ctx.text(date_str, (110.0, 9.75), height=2.4, layer=L_DIM)
 
     # Row 8 right: 图号
     ctx.text("图号", (57.5, 3.25), height=2.8, layer=L_DIM)

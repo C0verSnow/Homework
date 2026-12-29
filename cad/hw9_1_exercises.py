@@ -534,8 +534,7 @@ def build_hw9_1(out_dir: Path) -> list[Path]:
     """Build 3 A3 sheets covering NO.01 - NO.18 with full dimensions, no lineweight."""
     sheets = [
         (
-            "第9-1次作业_1_NO01-06",
-            "二维绘图练习 NO.01-06",
+            "第9-1次作业_1",
             "09-1-1",
             [
                 (draw_no01, 55.0, 210.0, 0.95),
@@ -547,8 +546,7 @@ def build_hw9_1(out_dir: Path) -> list[Path]:
             ],
         ),
         (
-            "第9-1次作业_2_NO07-12",
-            "二维绘图练习 NO.07-12",
+            "第9-1次作业_2",
             "09-1-2",
             [
                 (draw_no07, 48.0, 205.0, 0.95),
@@ -560,8 +558,7 @@ def build_hw9_1(out_dir: Path) -> list[Path]:
             ],
         ),
         (
-            "第9-1次作业_3_NO13-18",
-            "二维绘图练习 NO.13-18",
+            "第9-1次作业_3",
             "09-1-3",
             [
                 (draw_no13, 120.0, 195.0, 0.85),
@@ -575,16 +572,16 @@ def build_hw9_1(out_dir: Path) -> list[Path]:
     ]
 
     outputs: list[Path] = []
-    for fname, title, dno, items in sheets:
+    for fname, dno, items in sheets:
         doc = new_cad_doc(ltscale=1.5)
         msp = doc.modelspace()
         _, iy0, ix1, _ = draw_a3_frame(msp)
-        draw_title_block_2026(msp, ix1, iy0, drawing_name=title, drawing_no=dno, scale_str="1:1")
+        draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             ctx = DrawCtx(msp, ox, oy, scale=sc, show_dims=True)
             fn(ctx)
         dxf_p = out_dir / "第9-1次作业" / f"{fname}.dxf"
-        png_p = out_dir / "第9-1次作业" / f"{fname}_不显示线宽.png"
+        png_p = out_dir / "第9-1次作业" / f"{fname}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=False)
         outputs.extend([dxf_p, png_p])
     return outputs

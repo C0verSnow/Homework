@@ -153,7 +153,7 @@ def draw_6_1h(ctx: DrawCtx):
     ctx.dim_linear((0, 0), (12, 0), (6, -7))
     ctx.dim_linear((12, 0), (38, 0), (25, -7))
     ctx.dim_linear((38, 0), (38, 14), (45, 7), angle=90)
-    ctx.dim_aligned(p_bot, p_end, -6)
+    ctx.dim_aligned(p_end, p_bot, 6)
     ctx.dim_angle_text((24, 30), "158°")
     ctx.text("6-1(h)", (32, -17), height=4.0)
 
@@ -686,44 +686,41 @@ def draw_6_2m(ctx: DrawCtx):
 def build_hw4(out_dir: Path, show_dims: bool = False) -> list[Path]:
     """第4次作业: P197-198 图6-1 (a)-(i), 9 figs in A3 (2 sheets for clarity)."""
     folder = "第9-2次作业" if show_dims else "第4次作业"
-    suffix = "不显示线宽" if show_dims else "显示线宽"
     show_lw = not show_dims
 
     sheets = [
         (
-            f"{folder}_P197_图6-1_a-e",
-            "课本P197 图6-1(a)-(e)" + (" 标注" if show_dims else ""),
+            f"{folder}_1",
             "04-1" if not show_dims else "09-2-1",
             [
-                (draw_6_1a, 45.0, 178.0, 0.85),
-                (draw_6_1b, 145.0, 188.0, 0.80),
-                (draw_6_1c, 285.0, 155.0, 0.82),
-                (draw_6_1d, 378.0, 218.0, 0.65),
-                (draw_6_1e, 45.0, 82.0, 0.60),
+                (draw_6_1a, 38.0, 182.0, 0.78),
+                (draw_6_1b, 122.0, 190.0, 0.75),
+                (draw_6_1c, 246.0, 158.0, 0.78),
+                (draw_6_1d, 368.0, 218.0, 0.60),
+                (draw_6_1e, 42.0, 82.0, 0.58),
             ],
         ),
         (
-            f"{folder}_P198_图6-1_f-i",
-            "课本P198 图6-1(f)-(i)" + (" 标注" if show_dims else ""),
+            f"{folder}_2",
             "04-2" if not show_dims else "09-2-2",
             [
-                (draw_6_1f, 55.0, 200.0, 1.45),
-                (draw_6_1g, 215.0, 195.0, 1.45),
-                (draw_6_1h, 55.0, 75.0, 1.45),
-                (draw_6_1i, 195.0, 85.0, 1.45),
+                (draw_6_1f, 52.0, 212.0, 1.15),
+                (draw_6_1g, 222.0, 206.0, 1.15),
+                (draw_6_1h, 52.0, 68.0, 1.15),
+                (draw_6_1i, 212.0, 78.0, 1.15),
             ],
         ),
     ]
     outputs: list[Path] = []
-    for fname, title, dno, items in sheets:
+    for fname, dno, items in sheets:
         doc = new_cad_doc(ltscale=1.5)
         msp = doc.modelspace()
         _, iy0, ix1, _ = draw_a3_frame(msp)
-        draw_title_block_2026(msp, ix1, iy0, drawing_name=title, drawing_no=dno, scale_str="1:1")
+        draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
         dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}_{suffix}.png"
+        png_p = out_dir / folder / f"{fname}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=show_lw)
         outputs.extend([dxf_p, png_p])
     return outputs
@@ -732,13 +729,11 @@ def build_hw4(out_dir: Path, show_dims: bool = False) -> list[Path]:
 def build_hw5(out_dir: Path, show_dims: bool = False) -> list[Path]:
     """第5次作业: P198-199 图6-2 (a)-(g), 7 figs in A3 (2 sheets)."""
     folder = "第9-2次作业" if show_dims else "第5次作业"
-    suffix = "不显示线宽" if show_dims else "显示线宽"
     show_lw = not show_dims
 
     sheets = [
         (
-            f"{folder}_P198-199_图6-2_a-d",
-            "课本P198-199 图6-2(a)-(d)" + (" 标注" if show_dims else ""),
+            f"{folder}_3" if show_dims else f"{folder}_1",
             "05-1" if not show_dims else "09-2-3",
             [
                 (draw_6_2a, 90.0, 222.0, 1.25),
@@ -748,8 +743,7 @@ def build_hw5(out_dir: Path, show_dims: bool = False) -> list[Path]:
             ],
         ),
         (
-            f"{folder}_P199_图6-2_e-g",
-            "课本P199 图6-2(e)-(g)" + (" 标注" if show_dims else ""),
+            f"{folder}_4" if show_dims else f"{folder}_2",
             "05-2" if not show_dims else "09-2-4",
             [
                 (draw_6_2e, 55.0, 175.0, 1.35),
@@ -759,15 +753,15 @@ def build_hw5(out_dir: Path, show_dims: bool = False) -> list[Path]:
         ),
     ]
     outputs: list[Path] = []
-    for fname, title, dno, items in sheets:
+    for fname, dno, items in sheets:
         doc = new_cad_doc(ltscale=1.5)
         msp = doc.modelspace()
         _, iy0, ix1, _ = draw_a3_frame(msp)
-        draw_title_block_2026(msp, ix1, iy0, drawing_name=title, drawing_no=dno, scale_str="1:1")
+        draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
         dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}_{suffix}.png"
+        png_p = out_dir / folder / f"{fname}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=show_lw)
         outputs.extend([dxf_p, png_p])
     return outputs
@@ -778,8 +772,7 @@ def build_hw6(out_dir: Path, show_dims: bool = False) -> list[Path]:
     folder = "第9-2次作业" if show_dims else "第6次作业"
     sheets = [
         (
-            f"{folder}_P200_图6-2_h-j",
-            "课本P200 图6-2(h)-(j)" + (" 标注" if show_dims else ""),
+            f"{folder}_5" if show_dims else f"{folder}_1",
             "06-1" if not show_dims else "09-2-5",
             [
                 (draw_6_2h, 80.0, 185.0, 1.20),
@@ -788,8 +781,7 @@ def build_hw6(out_dir: Path, show_dims: bool = False) -> list[Path]:
             ],
         ),
         (
-            f"{folder}_P200_图6-2_k-m",
-            "课本P200 图6-2(k)-(m)" + (" 标注" if show_dims else ""),
+            f"{folder}_6" if show_dims else f"{folder}_2",
             "06-2" if not show_dims else "09-2-6",
             [
                 (draw_6_2k, 118.0, 115.0, 0.95),
@@ -799,15 +791,15 @@ def build_hw6(out_dir: Path, show_dims: bool = False) -> list[Path]:
         ),
     ]
     outputs: list[Path] = []
-    for fname, title, dno, items in sheets:
+    for fname, dno, items in sheets:
         doc = new_cad_doc(ltscale=1.5)
         msp = doc.modelspace()
         _, iy0, ix1, _ = draw_a3_frame(msp)
-        draw_title_block_2026(msp, ix1, iy0, drawing_name=title, drawing_no=dno, scale_str="1:1")
+        draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
         dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}_不显示线宽.png"
+        png_p = out_dir / folder / f"{fname}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=False)
         outputs.extend([dxf_p, png_p])
     return outputs

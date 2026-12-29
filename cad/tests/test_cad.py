@@ -25,8 +25,8 @@ def generated_files() -> list[Path]:
 
 def test_all_ten_assignments_generated(generated_files):
     expected_dirs = [
-        "作业1",
-        "作业2",
+        "第1次作业",
+        "第2次作业",
         "第3次作业",
         "第4次作业",
         "第5次作业",
@@ -48,7 +48,7 @@ def test_all_ten_assignments_generated(generated_files):
 
 
 def test_hw1_layers_and_seven_lines(generated_files):
-    dxfs = list((OUT_DIR / "作业1").rglob("*.dxf"))
+    dxfs = list((OUT_DIR / "第1次作业").rglob("*.dxf"))
     assert len(dxfs) == 1
     assert STUDENT_ID in dxfs[0].name and STUDENT_NAME in dxfs[0].name
     doc = ezdxf.readfile(dxfs[0])
@@ -59,7 +59,7 @@ def test_hw1_layers_and_seven_lines(generated_files):
 
 
 def test_hw2_a4_origin_and_layer(generated_files):
-    dxf_a4 = OUT_DIR / "作业2" / "作业2_2_A4图幅297x210原点.dxf"
+    dxf_a4 = OUT_DIR / "第2次作业" / "第2次作业_2.dxf"
     assert dxf_a4.exists()
     doc = ezdxf.readfile(dxf_a4)
     polys = list(doc.modelspace().query("LWPOLYLINE"))
@@ -70,14 +70,17 @@ def test_hw2_a4_origin_and_layer(generated_files):
     assert polys[0].dxf.layer == L_THIN
 
 
-def test_hw3_title_block_contains_student_info(generated_files):
-    dxf_hw3 = OUT_DIR / "第3次作业" / "第3次作业_2026新标A3图框与120x58标题栏.dxf"
+def test_hw3_title_block_clean_and_contains_student_info(generated_files):
+    dxf_hw3 = OUT_DIR / "第3次作业" / "第3次作业.dxf"
     doc = ezdxf.readfile(dxf_hw3)
     texts = [e.dxf.text for e in doc.modelspace().query("TEXT")]
     assert STUDENT_NAME in texts
     assert STUDENT_ID in texts
     assert "设计" in texts
     assert "设计证号" in texts
+    joined = " ".join(texts)
+    for forbidden in ("2026.12", "教学实训", "水利水电", "水利工程CAD", "课本P"):
+        assert forbidden not in joined, f"Unexpected text in title block: {forbidden}"
 
 
 def test_hw9_1_and_hw9_2_have_dimensions(generated_files):
