@@ -436,7 +436,7 @@ def draw_6_7c(ctx: DrawCtx):
     ctx.circle((13.0, 12.0), 1.3)
 
     ctx.hatch_poly([roof, t_roof], pattern="ANSI31", scale=1.4, angle=45.0)
-    ctx.hatch_poly([wall, win, door, t_wall], pattern="AR-BRSTD", scale=0.45, angle=0.0)
+    ctx.hatch_poly([wall, win, door, t_wall], pattern="BRICK", scale=0.85, angle=0.0)
     ctx.text("屋顶", (-19, 54), height=3.8, layer=L_DIM)
     ctx.text("外墙", (10, 34), height=3.8, layer=L_DIM)
     ctx.text("6-7(c)", (0, -10), height=4.0)
@@ -814,9 +814,9 @@ def build_hw8(out_dir: Path, show_dims: bool = False) -> list[Path]:
             "课本P204 图6-8(a)-(c)" + (" 标注" if show_dims else ""),
             "08-2" if not show_dims else "09-2-11",
             [
-                (draw_6_8a, 92.0, 205.0, 1.35, dims_6_8),
-                (draw_6_8b, 205.0, 215.0, 1.50, dims_6_8),
-                (draw_6_8c, 108.0, 118.0, 0.92, dims_6_8),
+                (draw_6_8a, 92.0, 222.0, 1.15, dims_6_8),
+                (draw_6_8b, 208.0, 218.0, 1.45, dims_6_8),
+                (draw_6_8c, 120.0, 102.0, 0.80, dims_6_8),
             ],
         ),
         (
@@ -824,8 +824,8 @@ def build_hw8(out_dir: Path, show_dims: bool = False) -> list[Path]:
             "课本P205 图6-8(d)-(e)" + (" 标注" if show_dims else ""),
             "08-3" if not show_dims else "09-2-12",
             [
-                (draw_6_8d, 72.0, 215.0, 1.15, dims_6_8),
-                (draw_6_8e, 148.0, 62.0, 0.85, dims_6_8),
+                (draw_6_8d, 58.0, 198.0, 0.85, dims_6_8),
+                (draw_6_8e, 292.0, 92.0, 0.72, dims_6_8),
             ],
         ),
     ]

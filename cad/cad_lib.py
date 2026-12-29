@@ -547,7 +547,7 @@ def draw_title_block_2026(
     # Right info block
     ctx.text("教学实训  设计", (85.0, 42.25), height=2.8, layer=L_DIM)
     ctx.text("水利水电  部分", (85.0, 35.75), height=2.8, layer=L_DIM)
-    ctx.text(f"{COURSE_NAME}（{CLASS_NAME}）", (85.0, 29.25), height=2.6, layer=L_DIM)
+    ctx.text(f"水利工程CAD（{CLASS_NAME}）", (85.0, 29.25), height=2.2, layer=L_DIM)
     # Rows 5-6 merged (y=13.0..26.0, H=13.0): 图名
     ctx.text(drawing_name, (85.0, 19.5), height=4.2, layer=L_DIM)
 
