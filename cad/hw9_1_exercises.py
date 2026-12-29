@@ -15,6 +15,7 @@ from cad_lib import (
     L_CENTER,
     L_DIM,
     L_THICK,
+    STUDENT_FILE_TAG,
     DrawCtx,
     add_arc_by_points,
     angle_deg,
@@ -580,8 +581,8 @@ def build_hw9_1(out_dir: Path) -> list[Path]:
         for fn, ox, oy, sc in items:
             ctx = DrawCtx(msp, ox, oy, scale=sc, show_dims=True)
             fn(ctx)
-        dxf_p = out_dir / "第9-1次作业" / f"{fname}.dxf"
-        png_p = out_dir / "第9-1次作业" / f"{fname}.png"
+        dxf_p = out_dir / "第9-1次作业" / f"{fname}_{STUDENT_FILE_TAG}.dxf"
+        png_p = out_dir / "第9-1次作业" / f"{fname}_{STUDENT_FILE_TAG}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=False)
         outputs.extend([dxf_p, png_p])
     return outputs

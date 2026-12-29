@@ -16,6 +16,7 @@ from cad_lib import (
     L_CENTER,
     L_DIM,
     L_THICK,
+    STUDENT_FILE_TAG,
     DrawCtx,
     add_arc_by_points,
     angle_deg,
@@ -719,8 +720,8 @@ def build_hw4(out_dir: Path, show_dims: bool = False) -> list[Path]:
         draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
-        dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}.png"
+        dxf_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.dxf"
+        png_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=show_lw)
         outputs.extend([dxf_p, png_p])
     return outputs
@@ -760,8 +761,8 @@ def build_hw5(out_dir: Path, show_dims: bool = False) -> list[Path]:
         draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
-        dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}.png"
+        dxf_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.dxf"
+        png_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=show_lw)
         outputs.extend([dxf_p, png_p])
     return outputs
@@ -798,8 +799,8 @@ def build_hw6(out_dir: Path, show_dims: bool = False) -> list[Path]:
         draw_title_block_2026(msp, ix1, iy0, drawing_name="", drawing_no=dno, scale_str="1:1")
         for fn, ox, oy, sc in items:
             fn(DrawCtx(msp, ox, oy, scale=sc, show_dims=show_dims))
-        dxf_p = out_dir / folder / f"{fname}.dxf"
-        png_p = out_dir / folder / f"{fname}.png"
+        dxf_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.dxf"
+        png_p = out_dir / folder / f"{fname}_{STUDENT_FILE_TAG}.png"
         save_and_render(doc, dxf_p, png_p, show_lineweight=False)
         outputs.extend([dxf_p, png_p])
     return outputs

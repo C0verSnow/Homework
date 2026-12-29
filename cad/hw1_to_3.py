@@ -19,11 +19,13 @@ from cad_lib import (
     L_MEDIUM,
     L_THICK,
     L_THIN,
+    STUDENT_FILE_TAG,
     STUDENT_ID,
     STUDENT_NAME,
     DrawCtx,
     draw_a3_frame,
     draw_a4_frame_origin,
+    draw_student_stamp,
     draw_title_block_2026,
     draw_title_block_hw2,
     new_cad_doc,
@@ -50,11 +52,12 @@ def build_hw1(out_dir: Path) -> list[Path]:
         y = 100.0 - idx * 14.0
         ctx.line((20.0, y), (200.0, y), layer=layer_name)
         ctx.text(desc, (20.0, y + 3.5), height=3.0, layer=L_DIM)
+    draw_student_stamp(msp, (20.0, 2.0), height=3.5)
 
     # Naming per 作业1 requirement: 班级+学号+姓名 / 学号+姓名+日期
     folder = out_dir / "第1次作业" / f"{CLASS_NAME}+{STUDENT_ID}+{STUDENT_NAME}"
-    dxf_path = folder / f"{STUDENT_ID}+{STUDENT_NAME}+20261229.dxf"
-    png_path = out_dir / "第1次作业" / "第1次作业.png"
+    dxf_path = folder / f"{STUDENT_FILE_TAG}.dxf"
+    png_path = out_dir / "第1次作业" / f"第1次作业_{STUDENT_FILE_TAG}.png"
     save_and_render(doc, dxf_path, png_path, show_lineweight=True)
     return [dxf_path, png_path]
 
@@ -68,16 +71,19 @@ def build_hw2(out_dir: Path) -> list[Path]:
     msp1 = doc1.modelspace()
     _, iy0, ix1, _ = draw_a3_frame(msp1)
     draw_title_block_hw2(msp1, ix1, iy0, with_text=False)
-    dxf1 = out_dir / "第2次作业" / "第2次作业_1.dxf"
-    png1 = out_dir / "第2次作业" / "第2次作业_1.png"
+    draw_student_stamp(msp1, (30.0, 10.0), height=3.5)
+    dxf1 = out_dir / "第2次作业" / f"第2次作业_1_{STUDENT_FILE_TAG}.dxf"
+    png1 = out_dir / "第2次作业" / f"第2次作业_1_{STUDENT_FILE_TAG}.png"
     save_and_render(doc1, dxf1, png1, show_lineweight=True)
     outputs.extend([dxf1, png1])
 
     # Q2: A4 297x210 on 5细实线 with vertex at (0,0), show lineweight
     doc2 = new_cad_doc()
-    draw_a4_frame_origin(doc2.modelspace(), layer=L_THIN)
-    dxf2 = out_dir / "第2次作业" / "第2次作业_2.dxf"
-    png2 = out_dir / "第2次作业" / "第2次作业_2.png"
+    msp2 = doc2.modelspace()
+    draw_a4_frame_origin(msp2, layer=L_THIN)
+    draw_student_stamp(msp2, (10.0, 8.0), height=3.5)
+    dxf2 = out_dir / "第2次作业" / f"第2次作业_2_{STUDENT_FILE_TAG}.dxf"
+    png2 = out_dir / "第2次作业" / f"第2次作业_2_{STUDENT_FILE_TAG}.png"
     save_and_render(doc2, dxf2, png2, show_lineweight=True)
     outputs.extend([dxf2, png2])
 
@@ -98,7 +104,7 @@ def build_hw3(out_dir: Path) -> list[Path]:
         scale_str="1:1",
         designer=STUDENT_NAME,
     )
-    dxf_path = out_dir / "第3次作业" / "第3次作业.dxf"
-    png_path = out_dir / "第3次作业" / "第3次作业.png"
+    dxf_path = out_dir / "第3次作业" / f"第3次作业_{STUDENT_FILE_TAG}.dxf"
+    png_path = out_dir / "第3次作业" / f"第3次作业_{STUDENT_FILE_TAG}.png"
     save_and_render(doc, dxf_path, png_path, show_lineweight=True)
     return [dxf_path, png_path]

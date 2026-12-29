@@ -10,7 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ezdxf
 import pytest
 
-from cad_lib import LAYER_SPECS, L_THIN, STUDENT_ID, STUDENT_NAME
+from cad_lib import (
+    ASSIGNMENT_DATE_DISPLAY,
+    LAYER_SPECS,
+    L_THIN,
+    STUDENT_FILE_TAG,
+    STUDENT_ID,
+    STUDENT_NAME,
+)
 from generate_all import generate_all
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "output"
@@ -58,8 +65,23 @@ def test_hw1_layers_and_seven_lines(generated_files):
     assert len(lines) == 7
 
 
+def test_all_outputs_have_student_info_in_filename_and_drawing(generated_files):
+    dxfs = sorted(OUT_DIR.rglob("*.dxf"))
+    pngs = sorted(OUT_DIR.rglob("*.png"))
+    assert len(dxfs) == 31
+    assert len(pngs) == 31
+    for p in dxfs + pngs:
+        assert STUDENT_FILE_TAG in p.name, f"Missing '{STUDENT_FILE_TAG}' in filename: {p}"
+    for dxf_path in dxfs:
+        doc = ezdxf.readfile(dxf_path)
+        joined = " ".join(e.dxf.text for e in doc.modelspace().query("TEXT"))
+        assert STUDENT_ID in joined, f"Missing student ID in {dxf_path}"
+        assert STUDENT_NAME in joined, f"Missing student name in {dxf_path}"
+        assert ASSIGNMENT_DATE_DISPLAY in joined, f"Missing date in {dxf_path}"
+
+
 def test_hw2_a4_origin_and_layer(generated_files):
-    dxf_a4 = OUT_DIR / "第2次作业" / "第2次作业_2.dxf"
+    dxf_a4 = OUT_DIR / "第2次作业" / f"第2次作业_2_{STUDENT_FILE_TAG}.dxf"
     assert dxf_a4.exists()
     doc = ezdxf.readfile(dxf_a4)
     polys = list(doc.modelspace().query("LWPOLYLINE"))
@@ -71,15 +93,17 @@ def test_hw2_a4_origin_and_layer(generated_files):
 
 
 def test_hw3_title_block_clean_and_contains_student_info(generated_files):
-    dxf_hw3 = OUT_DIR / "第3次作业" / "第3次作业.dxf"
+    dxf_hw3 = OUT_DIR / "第3次作业" / f"第3次作业_{STUDENT_FILE_TAG}.dxf"
     doc = ezdxf.readfile(dxf_hw3)
     texts = [e.dxf.text for e in doc.modelspace().query("TEXT")]
     assert STUDENT_NAME in texts
     assert STUDENT_ID in texts
+    assert ASSIGNMENT_DATE_DISPLAY in texts
     assert "设计" in texts
     assert "设计证号" in texts
+    assert "日期" in texts
     joined = " ".join(texts)
-    for forbidden in ("2026.12", "教学实训", "水利水电", "水利工程CAD", "课本P"):
+    for forbidden in ("教学实训", "水利水电", "水利工程CAD", "课本P"):
         assert forbidden not in joined, f"Unexpected text in title block: {forbidden}"
 
 

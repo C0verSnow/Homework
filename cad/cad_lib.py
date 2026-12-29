@@ -25,6 +25,10 @@ CLASS_NAME = "26水生态1、2班"
 SCHOOL_NAME = "广东水利电力职业技术学院"
 COURSE_NAME = "水利工程CAD制图与识图"
 TEACHER_NAME = "刘斌"
+ASSIGNMENT_DATE_COMPACT = "20261229"
+ASSIGNMENT_DATE_DISPLAY = "2026.12.29"
+STUDENT_FILE_TAG = f"{STUDENT_ID}+{STUDENT_NAME}+{ASSIGNMENT_DATE_COMPACT}"
+STUDENT_STAMP_TEXT = f"{STUDENT_ID} {STUDENT_NAME} {ASSIGNMENT_DATE_DISPLAY}"
 
 # Layer definitions matching 作业2_2.png (AutoCAD Layer Properties Manager)
 LAYER_SPECS = [
@@ -487,6 +491,17 @@ def draw_title_block_hw2(
             ctx.text(txt, pos, height=3.5 if txt != SCHOOL_NAME else 5.0, layer=L_DIM)
 
 
+def draw_student_stamp(
+    msp,
+    pos: tuple[float, float],
+    height: float = 3.5,
+    align: TextEntityAlignment = TextEntityAlignment.BOTTOM_LEFT,
+):
+    """Draw a single-line '学号 姓名 日期' text stamp for sheets without a 2026 title block."""
+    ctx = DrawCtx(msp, 0.0, 0.0)
+    return ctx.text(STUDENT_STAMP_TEXT, pos, height=height, layer=L_DIM, align=align)
+
+
 def draw_title_block_2026(
     msp,
     ix1: float,
@@ -495,7 +510,7 @@ def draw_title_block_2026(
     drawing_no: str = "01",
     scale_str: str = "1:1",
     designer: str = STUDENT_NAME,
-    date_str: str = "",
+    date_str: str = ASSIGNMENT_DATE_DISPLAY,
 ):
     """Draw exact SL/T 73.1-2026 图 3.2.3-2 A2/A3 title block (120x58) at (ix1, iy0).
 
@@ -553,7 +568,7 @@ def draw_title_block_2026(
     ctx.text(scale_str, (77.5, 9.75), height=2.8, layer=L_DIM)
     ctx.text("日期", (95.0, 9.75), height=2.6, layer=L_DIM)
     if date_str:
-        ctx.text(date_str, (110.0, 9.75), height=2.4, layer=L_DIM)
+        ctx.text(date_str, (110.0, 9.75), height=2.2, layer=L_DIM)
 
     # Row 8 right: 图号
     ctx.text("图号", (57.5, 3.25), height=2.8, layer=L_DIM)
