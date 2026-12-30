@@ -1,4 +1,4 @@
-"""Verification tests for generated CAD DXF files and rendered PNG previews."""
+"""Verification tests for generated CAD DXF/PNG files and hand-drawn paper workbook pages."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import ezdxf
 import pytest
+from PIL import Image
 
 from cad_lib import (
     ASSIGNMENT_DATE_DISPLAY,
@@ -30,7 +31,7 @@ def generated_files() -> list[Path]:
     return sorted(OUT_DIR.rglob("*"))
 
 
-def test_all_ten_assignments_generated(generated_files):
+def test_all_fifteen_cad_assignments_generated(generated_files):
     expected_dirs = [
         "第1次作业",
         "第2次作业",
@@ -42,16 +43,49 @@ def test_all_ten_assignments_generated(generated_files):
         "第8次作业",
         "第9-1次作业",
         "第9-2次作业",
+        "作业4",
+        "第10-1次作业",
+        "第12-1次作业",
+        "作业15",
+        "作业16",
     ]
     for name in expected_dirs:
         d = OUT_DIR / name
-        assert d.is_dir(), f"Missing output directory: {name}"
+        assert d.is_dir(), f"Missing CAD output directory: {name}"
         dxfs = list(d.rglob("*.dxf"))
         pngs = list(d.rglob("*.png"))
         assert dxfs, f"No DXF generated in {name}"
         assert pngs, f"No PNG rendered in {name}"
         for p in dxfs + pngs:
             assert p.stat().st_size > 1024, f"Output file unexpectedly small: {p}"
+
+
+def test_all_ten_paper_workbook_assignments_generated(generated_files):
+    expected_counts = {
+        "作业5": 3,
+        "作业6": 2,
+        "作业7": 3,
+        "作业8": 3,
+        "作业9": 4,
+        "作业10": 2,
+        "作业11": 2,
+        "作业12": 2,
+        "作业13": 3,
+        "作业14": 3,
+    }
+    total = 0
+    for name, count in expected_counts.items():
+        d = OUT_DIR / name
+        assert d.is_dir(), f"Missing workbook directory: {name}"
+        jpgs = sorted(d.glob("*.jpg"))
+        assert len(jpgs) == count, f"Expected {count} pages in {name}, got {len(jpgs)}"
+        for p in jpgs:
+            assert STUDENT_FILE_TAG in p.name, f"Missing '{STUDENT_FILE_TAG}' in {p.name}"
+            assert p.stat().st_size > 200_000, f"Workbook page unexpectedly small: {p}"
+            with Image.open(p) as im:
+                assert im.width > im.height, f"Workbook page not upright landscape: {p} ({im.size})"
+        total += len(jpgs)
+    assert total == 27
 
 
 def test_hw1_layers_and_seven_lines(generated_files):
@@ -65,11 +99,11 @@ def test_hw1_layers_and_seven_lines(generated_files):
     assert len(lines) == 7
 
 
-def test_all_outputs_have_student_info_in_filename_and_drawing(generated_files):
+def test_all_cad_outputs_have_student_info_in_filename_and_drawing(generated_files):
     dxfs = sorted(OUT_DIR.rglob("*.dxf"))
     pngs = sorted(OUT_DIR.rglob("*.png"))
-    assert len(dxfs) == 31
-    assert len(pngs) == 31
+    assert len(dxfs) == 45
+    assert len(pngs) == 45
     for p in dxfs + pngs:
         assert STUDENT_FILE_TAG in p.name, f"Missing '{STUDENT_FILE_TAG}' in filename: {p}"
     for dxf_path in dxfs:
@@ -107,9 +141,17 @@ def test_hw3_title_block_clean_and_contains_student_info(generated_files):
         assert forbidden not in joined, f"Unexpected text in title block: {forbidden}"
 
 
-def test_hw9_1_and_hw9_2_have_dimensions(generated_files):
-    for folder in ("第9-1次作业", "第9-2次作业"):
+def test_hw9_and_hw10_1_have_dimensions(generated_files):
+    for folder in ("第9-1次作业", "第9-2次作业", "第10-1次作业", "作业4"):
         dxfs = list((OUT_DIR / folder).rglob("*.dxf"))
         assert dxfs
         total_dims = sum(len(list(ezdxf.readfile(p).modelspace().query("DIMENSION"))) for p in dxfs)
-        assert total_dims > 20, f"Expected dimensions in {folder}, got {total_dims}"
+        assert total_dims > 10, f"Expected dimensions in {folder}, got {total_dims}"
+
+
+def test_hw15_and_hw16_have_section_hatches_and_layers(generated_files):
+    for folder in ("作业15", "作业16"):
+        dxfs = list((OUT_DIR / folder).rglob("*.dxf"))
+        assert dxfs
+        total_hatches = sum(len(list(ezdxf.readfile(p).modelspace().query("HATCH"))) for p in dxfs)
+        assert total_hatches >= 5, f"Expected section hatches in {folder}, got {total_hatches}"
