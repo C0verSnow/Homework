@@ -584,13 +584,16 @@ def render_dxf_to_png(
     png_path: str | Path,
     show_lineweight: bool = True,
     dpi: int = 200,
+    white_bg: bool = False,
 ):
-    """Render DXF document to a black-background CAD-style PNG."""
+    """Render DXF document to a CAD PNG (black background or white-background print style)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     plt.rcParams["font.sans-serif"] = [
+        "PingFang SC",
+        "Hiragino Sans GB",
         "Noto Sans CJK SC",
         "Noto Serif CJK SC",
         "SimHei",
@@ -598,22 +601,25 @@ def render_dxf_to_png(
     ]
     plt.rcParams["axes.unicode_minus"] = False
 
-    fig = plt.figure(figsize=(14, 10), dpi=dpi, facecolor="#000000")
-    ax = fig.add_axes([0.01, 0.01, 0.98, 0.98], facecolor="#000000")
+    bg_hex = "#FFFFFF" if white_bg else "#000000"
+    fig = plt.figure(figsize=(14, 10), dpi=dpi, facecolor=bg_hex)
+    ax = fig.add_axes([0.01, 0.01, 0.98, 0.98], facecolor=bg_hex)
 
     ctx = RenderContext(doc)
+    bg_policy = config.BackgroundPolicy.WHITE if white_bg else config.BackgroundPolicy.BLACK
+    color_policy = config.ColorPolicy.BLACK if white_bg else config.ColorPolicy.COLOR
     if show_lineweight:
         cfg = config.Configuration(
-            background_policy=config.BackgroundPolicy.BLACK,
-            color_policy=config.ColorPolicy.COLOR,
+            background_policy=bg_policy,
+            color_policy=color_policy,
             lineweight_policy=config.LineweightPolicy.ABSOLUTE,
             lineweight_scaling=1.6,
             min_lineweight=0.18,
         )
     else:
         cfg = config.Configuration(
-            background_policy=config.BackgroundPolicy.BLACK,
-            color_policy=config.ColorPolicy.COLOR,
+            background_policy=bg_policy,
+            color_policy=color_policy,
             lineweight_policy=config.LineweightPolicy.ABSOLUTE,
             lineweight_scaling=0.0,
             min_lineweight=0.22,
@@ -627,7 +633,7 @@ def render_dxf_to_png(
 
     png_path = Path(png_path)
     png_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(png_path, dpi=dpi, facecolor="#000000", bbox_inches="tight", pad_inches=0.15)
+    fig.savefig(png_path, dpi=dpi, facecolor=bg_hex, bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
 
 
@@ -637,8 +643,9 @@ def save_and_render(
     png_path: str | Path,
     show_lineweight: bool = True,
     dpi: int = 200,
+    white_bg: bool = False,
 ):
     dxf_path = Path(dxf_path)
     dxf_path.parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(dxf_path)
-    render_dxf_to_png(doc, png_path, show_lineweight=show_lineweight, dpi=dpi)
+    render_dxf_to_png(doc, png_path, show_lineweight=show_lineweight, dpi=dpi, white_bg=white_bg)

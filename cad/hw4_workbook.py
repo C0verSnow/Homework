@@ -214,44 +214,62 @@ def draw_p67_q9_ratchet(ctx: DrawCtx):
 
 
 def draw_p67_q10_lever(ctx: DrawCtx):
-    """习题册 P67 第10题: 吊耳连杆 (Ø25/Ø50, R85, R35, R20, R30, 总长108)."""
-    # Boss at right-top: center at (80, 42), Ø25 and Ø50
-    c_boss = (80.0, 42.0)
+    """习题册 P67 第10题: 吊耳连杆 (Ø25/Ø50, R85, R35, R20, R30, 长108, 尾40×14)."""
+    # Tail top edge at y=0, bottom edge at y=-14, left end at x=0, flat length=40
+    c_boss = (108.0, 42.0)
+    c_bot = (80.0, -24.0)
     ctx.circle(c_boss, 12.5)
     ctx.circle(c_boss, 25.0)
     ctx.center_cross(c_boss, 25.0)
+    ctx.center_cross(c_bot, 14.0, ext=2.0)
 
-    # Left flat tail: x=0..42, height=40 (y = -20..+20)
-    ctx.line((0.0, -20.0), (0.0, 20.0))
-    ctx.line((0.0, 20.0), (35.0, 20.0))
-    ctx.line((0.0, -20.0), (30.0, -20.0))
+    # Left tail outline (x=0..40, y=-14..0)
+    ctx.line((0.0, -14.0), (0.0, 0.0))
 
-    # Bottom round belly R35 centered at (62, -24)
-    c_bot = (62.0, -24.0)
-    ctx.center_cross(c_bot, 12.0, ext=2.0)
-    ctx.arc(c_bot, 35.0, 210.0, 355.0)
+    # Upper transition: R20 tangent to y=0 and 60° tangent line to Ø50 boss
+    ang60 = math.radians(60.0)
+    # Tangent line to c_boss (r=25) at 60° slope (normal pointing up-left at 150°)
+    p_boss_tan = (
+        c_boss[0] + 25.0 * math.cos(math.radians(150.0)),
+        c_boss[1] + 25.0 * math.sin(math.radians(150.0)),
+    )
+    # Line equation: (x - x0)*cos(150) + (y - y0)*sin(150) = 0; R20 center has y=20 and dist=20 to line (up-left side)
+    nx, ny = math.cos(math.radians(150.0)), math.sin(math.radians(150.0))
+    rhs = p_boss_tan[0] * nx + p_boss_tan[1] * ny + 20.0
+    cx20 = (rhs - 20.0 * ny) / nx
+    c_r20 = (cx20, 20.0)
+    p_r20_top = (cx20, 0.0)
+    p_r20_tan = (cx20 - 20.0 * nx, 20.0 - 20.0 * ny)
+    ctx.line((0.0, 0.0), p_r20_top)
+    add_arc_by_points(ctx, c_r20, 20.0, p_r20_top, p_r20_tan, short=True)
+    ctx.line(p_r20_tan, p_boss_tan)
 
-    # Upper fillet R20 transitioning tail (y=20) toward boss
-    ctx.arc((35.0, 40.0), 20.0, 270.0, 330.0)
-    p_u1 = (35.0 + 20.0 * math.cos(math.radians(330.0)), 40.0 + 20.0 * math.sin(math.radians(330.0)))
-    p_u2 = (c_boss[0] + 25.0 * math.cos(math.radians(150.0)), c_boss[1] + 25.0 * math.sin(math.radians(150.0)))
-    ctx.line(p_u1, p_u2)
+    # Lower transition: R30 tangent to y=-14 (center at y=-44) and externally tangent to c_bot (r=35)
+    cy30 = -14.0 - 30.0
+    dx30 = math.sqrt((30.0 + 35.0) ** 2 - (cy30 - c_bot[1]) ** 2)
+    c_r30 = (c_bot[0] - dx30, cy30)
+    p_r30_left = (c_r30[0], -14.0)
+    ux30 = (c_bot[0] - c_r30[0]) / 65.0
+    uy30 = (c_bot[1] - c_r30[1]) / 65.0
+    p_r30_bot = (c_r30[0] + 30.0 * ux30, c_r30[1] + 30.0 * uy30)
+    ctx.line((0.0, -14.0), p_r30_left)
+    add_arc_by_points(ctx, c_r30, 30.0, p_r30_left, p_r30_bot, short=True)
 
-    # Lower fillet R30 transitioning tail (y=-20) into R35 belly
-    ctx.arc((30.0, -50.0), 30.0, 30.0, 90.0)
-
-    # Outer right R85 enclosing arc connecting boss and bottom belly
+    # Outer right R85 enclosing arc internally tangent to c_boss (r=25) and c_bot (r=35)
     fc_r85, t1_85, t2_85 = fillet_arc_between_circles(
-        c_boss, 25.0, c_bot, 35.0, 85.0, external1=False, external2=False, pick_hint=(25.0, 15.0)
+        c_boss, 25.0, c_bot, 35.0, 85.0, external1=False, external2=False, pick_hint=(40.0, 10.0)
     )
     add_arc_by_points(ctx, fc_r85, 85.0, t1_85, t2_85, short=True)
+    # Bottom R35 arc from p_r30_bot CCW to t2_85
+    add_arc_by_points(ctx, c_bot, 35.0, p_r30_bot, t2_85, short=True)
 
-    ctx.dim_linear((0.0, 20.0), (80.0, 42.0), (40.0, 74.0))
-    ctx.dim_linear((0.0, -20.0), (0.0, 20.0), (-12.0, 0.0), angle=90)
+    ctx.dim_linear((0.0, 0.0), c_boss, (54.0, 74.0))
+    ctx.dim_linear((0.0, -14.0), c_bot, (40.0, -70.0))
+    ctx.dim_linear((0.0, -14.0), (0.0, 0.0), (-12.0, -7.0), angle=90)
     ctx.dim_diameter(c_boss, 25.0, 45.0)
     ctx.dim_diameter(c_boss, 12.5, -25.0)
     ctx.dim_radius(c_bot, 35.0, -60.0)
-    ctx.text("P67-10", (45.0, -70.0), height=4.0)
+    ctx.text("P67-10", (55.0, -82.0), height=4.0)
 
 
 def build_hw4_workbook(out_dir: Path) -> list[Path]:
@@ -275,15 +293,15 @@ def build_hw4_workbook(out_dir: Path) -> list[Path]:
     save_and_render(doc1, dxf1, png1, show_lineweight=True)
     outputs.extend([dxf1, png1])
 
-    # Sheet 2: P66-8, P67-9, P67-10
+    # Sheet 2: P66-8, P67-9, P67-10 (spaced with generous margins to guarantee zero overlap)
     doc2 = new_cad_doc()
     msp2 = doc2.modelspace()
     _, iy0, ix1, _ = draw_a3_frame(msp2)
     draw_title_block_2026(msp2, ix1, iy0, drawing_no="04-2")
 
-    draw_p66_q8_serpentine(DrawCtx(msp2, 105.0, 185.0, scale=0.9, show_dims=True))
-    draw_p67_q9_ratchet(DrawCtx(msp2, 290.0, 195.0, scale=0.85, show_dims=True))
-    draw_p67_q10_lever(DrawCtx(msp2, 110.0, 92.0, scale=0.75, show_dims=True))
+    draw_p66_q8_serpentine(DrawCtx(msp2, 108.0, 218.0, scale=0.82, show_dims=True))
+    draw_p67_q9_ratchet(DrawCtx(msp2, 305.0, 208.0, scale=0.82, show_dims=True))
+    draw_p67_q10_lever(DrawCtx(msp2, 112.0, 80.0, scale=0.68, show_dims=True))
 
     dxf2 = folder / f"作业4_2_{STUDENT_FILE_TAG}.dxf"
     png2 = folder / f"作业4_2_{STUDENT_FILE_TAG}.png"
