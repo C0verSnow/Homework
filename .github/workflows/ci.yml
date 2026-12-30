@@ -281,10 +281,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install CJK fonts for CAD text rendering
+      - name: Install CJK and handwriting fonts for CAD and workbook rendering
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fontconfig
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-arphic-ukai fontconfig
           fc-cache -fv
 
       - name: Install Python CAD dependencies

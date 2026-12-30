@@ -2,3 +2,5 @@ output/
 __pycache__/
 *.pyc
 .pytest_cache/
+习题册.zip
+
