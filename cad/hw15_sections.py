@@ -384,7 +384,7 @@ def build_hw15(out_dir: Path) -> list[Path]:
     # Sheet 1: P44 (6 sub-problems in 3x2 grid)
     doc1 = new_cad_doc()
     msp1 = doc1.modelspace()
-    _, _, ix1, iy0, _ = draw_a3_frame(msp1)
+    _, iy0, ix1, _ = draw_a3_frame(msp1)
     draw_title_block_2026(msp1, ix1, iy0, drawing_no="15-1")
     p44_fns = [
         (_draw_p44_1, (90.0, 222.0, 1.05)),
@@ -404,7 +404,7 @@ def build_hw15(out_dir: Path) -> list[Path]:
     # Sheet 2: P45 (Q2 + Q3)
     doc2 = new_cad_doc()
     msp2 = doc2.modelspace()
-    _, _, ix1, iy0, _ = draw_a3_frame(msp2)
+    _, iy0, ix1, _ = draw_a3_frame(msp2)
     draw_title_block_2026(msp2, ix1, iy0, drawing_no="15-2")
     _draw_p45_q2(DrawCtx(msp2, 65.0, 168.0, scale=1.35))
     _draw_p45_q3(DrawCtx(msp2, 220.0, 165.0, scale=1.25))
@@ -416,7 +416,7 @@ def build_hw15(out_dir: Path) -> list[Path]:
     # Sheet 3: P46 (Q4 + Q5)
     doc3 = new_cad_doc()
     msp3 = doc3.modelspace()
-    _, _, ix1, iy0, _ = draw_a3_frame(msp3)
+    _, iy0, ix1, _ = draw_a3_frame(msp3)
     draw_title_block_2026(msp3, ix1, iy0, drawing_no="15-3")
     _draw_p46_q4(DrawCtx(msp3, 98.0, 178.0, scale=1.18))
     _draw_p46_q5(DrawCtx(msp3, 270.0, 178.0, scale=1.12))

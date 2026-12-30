@@ -594,7 +594,7 @@ def build_hw10_1(out_dir: Path) -> list[Path]:
     for idx_str, dno, fn1, pos1, fn2, pos2 in sheets:
         doc = new_cad_doc()
         msp = doc.modelspace()
-        _, _, ix1, iy0, _ = draw_a3_frame(msp)
+        _, iy0, ix1, _ = draw_a3_frame(msp)
         draw_title_block_2026(msp, ix1, iy0, drawing_no=dno)
 
         fn1(DrawCtx(msp, pos1[0], pos1[1], scale=pos1[2], show_dims=True))

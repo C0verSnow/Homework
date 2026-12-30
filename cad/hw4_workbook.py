@@ -55,19 +55,16 @@ def draw_p5_q6_link(ctx: DrawCtx):
     ctx.line((x_l, -2.5), (x_r, -2.5))
 
     # Top external fillet R50 tangent externally to c_left (r=15) and c_right (r=30)
-    fillet_arc_between_circles(ctx, c_left, r_left, c_right, r_out, 50.0, external=True, pick_upper=True)
+    fc_top, t1_top, t2_top = fillet_arc_between_circles(
+        c_left, r_left, c_right, r_out, 50.0, external1=True, external2=True, pick_hint=(35.0, 60.0)
+    )
+    add_arc_by_points(ctx, fc_top, 50.0, t1_top, t2_top, short=True)
 
     # Bottom enclosing arc R100 tangent internally to both c_left (r=15) and c_right (r=30)
-    # Center of enclosing R100 circle is at distance (100 - 15) = 85 from c_left and (100 - 30) = 70 from c_right
-    pts = circle_circle_intersections(c_left, 100.0 - r_left, c_right, 100.0 - r_out)
-    if pts:
-        center_bot = max(pts, key=lambda p: p[1])  # center above so arc bows downward
-        # Tangent points extend away from center_bot through c_left and c_right
-        a1 = angle_deg(center_bot, c_left)
-        a2 = angle_deg(center_bot, c_right)
-        p1 = (center_bot[0] + 100.0 * math.cos(math.radians(a1)), center_bot[1] + 100.0 * math.sin(math.radians(a1)))
-        p2 = (center_bot[0] + 100.0 * math.cos(math.radians(a2)), center_bot[1] + 100.0 * math.sin(math.radians(a2)))
-        add_arc_by_points(ctx, center_bot, 100.0, p1, p2, short_arc=True)
+    fc_bot, t1_bot, t2_bot = fillet_arc_between_circles(
+        c_left, r_left, c_right, r_out, 100.0, external1=False, external2=False, pick_hint=(35.0, 60.0)
+    )
+    add_arc_by_points(ctx, fc_bot, 100.0, t1_bot, t2_bot, short=True)
 
     # Dimensions
     ctx.dim_linear(c_left, c_right, (45.0, 40.0))
@@ -244,7 +241,10 @@ def draw_p67_q10_lever(ctx: DrawCtx):
     ctx.arc((30.0, -50.0), 30.0, 30.0, 90.0)
 
     # Outer right R85 enclosing arc connecting boss and bottom belly
-    fillet_arc_between_circles(ctx, c_boss, 25.0, c_bot, 35.0, 85.0, external=False, pick_upper=False)
+    fc_r85, t1_85, t2_85 = fillet_arc_between_circles(
+        c_boss, 25.0, c_bot, 35.0, 85.0, external1=False, external2=False, pick_hint=(25.0, 15.0)
+    )
+    add_arc_by_points(ctx, fc_r85, 85.0, t1_85, t2_85, short=True)
 
     ctx.dim_linear((0.0, 20.0), (80.0, 42.0), (40.0, 74.0))
     ctx.dim_linear((0.0, -20.0), (0.0, 20.0), (-12.0, 0.0), angle=90)
@@ -262,7 +262,7 @@ def build_hw4_workbook(out_dir: Path) -> list[Path]:
     # Sheet 1: P5-6, P66-5, P66-6, P66-7
     doc1 = new_cad_doc()
     msp1 = doc1.modelspace()
-    _, _, ix1, iy0, _ = draw_a3_frame(msp1)
+    _, iy0, ix1, _ = draw_a3_frame(msp1)
     draw_title_block_2026(msp1, ix1, iy0, drawing_no="04-1")
 
     draw_p5_q6_link(DrawCtx(msp1, 68.0, 212.0, scale=0.85, show_dims=True))
@@ -278,7 +278,7 @@ def build_hw4_workbook(out_dir: Path) -> list[Path]:
     # Sheet 2: P66-8, P67-9, P67-10
     doc2 = new_cad_doc()
     msp2 = doc2.modelspace()
-    _, _, ix1, iy0, _ = draw_a3_frame(msp2)
+    _, iy0, ix1, _ = draw_a3_frame(msp2)
     draw_title_block_2026(msp2, ix1, iy0, drawing_no="04-2")
 
     draw_p66_q8_serpentine(DrawCtx(msp2, 105.0, 185.0, scale=0.9, show_dims=True))
