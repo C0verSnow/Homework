@@ -52,12 +52,12 @@ def _solve_p07(c: PageCanvas):
     # Q1 (top-right cell: u in [0.5, 1.0], v in [0.0, 0.5])
     c.poly([(0.54, 0.13), (0.64, 0.13), (0.64, 0.25), (0.58, 0.25), (0.58, 0.29), (0.54, 0.29)], closed=True)
     c.handwrite("P", (0.555, 0.20), size_px=38, ink="pencil")
-    c.handwrite("平行", (0.615, 0.365), size_px=42)
-    c.handwrite("投影反映实形", (0.755, 0.365), size_px=40)
-    c.handwrite("垂直", (0.615, 0.415), size_px=42)
-    c.handwrite("投影积聚为直线", (0.755, 0.415), size_px=40)
-    c.handwrite("垂直", (0.615, 0.465), size_px=42)
-    c.handwrite("投影积聚为一点", (0.755, 0.465), size_px=40)
+    c.handwrite("平行", (0.642, 0.365), size_px=40)
+    c.handwrite("投影反映实形", (0.778, 0.365), size_px=38)
+    c.handwrite("垂直", (0.642, 0.415), size_px=40)
+    c.handwrite("投影积聚为直线", (0.778, 0.415), size_px=38)
+    c.handwrite("垂直", (0.642, 0.465), size_px=40)
+    c.handwrite("投影积聚为一点", (0.778, 0.465), size_px=38)
 
     # Q2 (bottom-left cell: u in [0.0, 0.5], v in [0.5, 1.0])
     c.rect(0.05, 0.62, 0.11, 0.13)
@@ -75,56 +75,56 @@ def _solve_p07(c: PageCanvas):
     c.rect(0.57, 0.66, 0.06, 0.09)
     c.handwrite("P", (0.548, 0.655), size_px=38, ink="pencil")
     c.handwrite("Q", (0.592, 0.71), size_px=38, ink="pencil")
-    c.handwrite("平行", (0.615, 0.840), size_px=42)
-    c.handwrite("投影反映实形", (0.755, 0.840), size_px=40)
-    c.handwrite("倾斜", (0.615, 0.890), size_px=42)
-    c.handwrite("投影为类似形", (0.755, 0.890), size_px=40)
-    c.handwrite("垂直", (0.615, 0.940), size_px=42)
-    c.handwrite("投影积聚为一点", (0.755, 0.940), size_px=40)
+    c.handwrite("平行", (0.642, 0.840), size_px=40)
+    c.handwrite("投影反映实形", (0.778, 0.840), size_px=38)
+    c.handwrite("倾斜", (0.642, 0.890), size_px=40)
+    c.handwrite("投影为类似形", (0.778, 0.890), size_px=38)
+    c.handwrite("垂直", (0.642, 0.940), size_px=40)
+    c.handwrite("投影积聚为一点", (0.778, 0.940), size_px=38)
 
 
 def _solve_p08(c: PageCanvas):
     """P08: 2-2 根据立体图补绘三视图中所缺图线 (Q1-Q4, rotated upright)."""
     c.fill_header()
     # Q1 (TL): Top view missing 2 vertical solid lines; Left view missing 1 horizontal dashed line
-    tu0, tv0, tu1, tv1 = c.ink_bbox(0.03, 0.28, 0.24, 0.47)
-    lu0, lv0, lu1, lv1 = c.ink_bbox(0.24, 0.06, 0.44, 0.27)
-    c.line((tu0 + (tu1 - tu0) * 0.36, tv0), (tu0 + (tu1 - tu0) * 0.36, tv1), style="thick")
-    c.line((tu0 + (tu1 - tu0) * 0.66, tv0), (tu0 + (tu1 - tu0) * 0.66, tv1), style="thick")
+    tu0, tv0, tu1, tv1 = c.ink_bbox(0.06, 0.19, 0.19, 0.30)
+    lu0, lv0, lu1, lv1 = c.ink_bbox(0.21, 0.06, 0.29, 0.18)
+    c.line((tu0 + (tu1 - tu0) * 0.34, tv0), (tu0 + (tu1 - tu0) * 0.34, tv1), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.68, tv0), (tu0 + (tu1 - tu0) * 0.68, tv1), style="thick")
     c.line((lu0, lv0 + (lv1 - lv0) * 0.56), (lu1, lv0 + (lv1 - lv0) * 0.56), style="dashed")
 
     # Q2 (TR): Through-hole -> Top view 2 vertical dashed, Left view 2 horizontal dashed
-    tu0, tv0, tu1, tv1 = c.ink_bbox(0.53, 0.28, 0.74, 0.47)
-    lu0, lv0, lu1, lv1 = c.ink_bbox(0.74, 0.06, 0.95, 0.27)
-    c.line((tu0 + (tu1 - tu0) * 0.30, tv0), (tu0 + (tu1 - tu0) * 0.30, tv1), style="dashed")
-    c.line((tu0 + (tu1 - tu0) * 0.70, tv0), (tu0 + (tu1 - tu0) * 0.70, tv1), style="dashed")
-    c.line((lu0, lv0 + (lv1 - lv0) * 0.32), (lu1, lv0 + (lv1 - lv0) * 0.32), style="dashed")
-    c.line((lu0, lv0 + (lv1 - lv0) * 0.68), (lu1, lv0 + (lv1 - lv0) * 0.68), style="dashed")
+    tu0, tv0, tu1, tv1 = c.ink_bbox(0.56, 0.18, 0.68, 0.29)
+    lu0, lv0, lu1, lv1 = c.ink_bbox(0.70, 0.06, 0.78, 0.17)
+    c.line((tu0 + (tu1 - tu0) * 0.24, tv0), (tu0 + (tu1 - tu0) * 0.24, tv1), style="dashed")
+    c.line((tu0 + (tu1 - tu0) * 0.76, tv0), (tu0 + (tu1 - tu0) * 0.76, tv1), style="dashed")
+    c.line((lu0, lv0 + (lv1 - lv0) * 0.28), (lu1, lv0 + (lv1 - lv0) * 0.28), style="dashed")
+    c.line((lu0, lv0 + (lv1 - lv0) * 0.72), (lu1, lv0 + (lv1 - lv0) * 0.72), style="dashed")
 
     # Q3 (BL): Ribbed base -> Front 1 horiz line at base top; Top 2 vert + 1 horiz; Left 1 horiz at base top
-    fu0, fv0, fu1, fv1 = c.ink_bbox(0.03, 0.54, 0.24, 0.74)
-    tu0, tv0, tu1, tv1 = c.ink_bbox(0.03, 0.76, 0.24, 0.96)
-    lu0, lv0, lu1, lv1 = c.ink_bbox(0.24, 0.54, 0.44, 0.74)
-    base_y = fv0 + (fv1 - fv0) * 0.72
-    c.line((fu0 + (fu1 - fu0) * 0.36, base_y), (fu0 + (fu1 - fu0) * 0.64, base_y), style="thick")
-    c.line((tu0 + (tu1 - tu0) * 0.36, tv0), (tu0 + (tu1 - tu0) * 0.36, tv1), style="thick")
-    c.line((tu0 + (tu1 - tu0) * 0.64, tv0), (tu0 + (tu1 - tu0) * 0.64, tv1), style="thick")
-    c.line((tu0 + (tu1 - tu0) * 0.36, tv0 + (tv1 - tv0) * 0.32), (tu0 + (tu1 - tu0) * 0.64, tv0 + (tv1 - tv0) * 0.32), style="thick")
-    c.line((lu0, lv0 + (lv1 - lv0) * 0.72), (lu1, lv0 + (lv1 - lv0) * 0.72), style="thick")
+    fu0, fv0, fu1, fv1 = c.ink_bbox(0.06, 0.55, 0.18, 0.67)
+    tu0, tv0, tu1, tv1 = c.ink_bbox(0.06, 0.69, 0.18, 0.80)
+    lu0, lv0, lu1, lv1 = c.ink_bbox(0.20, 0.55, 0.29, 0.67)
+    base_y = fv0 + (fv1 - fv0) * 0.60
+    c.line((fu0 + (fu1 - fu0) * 0.34, base_y), (fu0 + (fu1 - fu0) * 0.66, base_y), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.34, tv0), (tu0 + (tu1 - tu0) * 0.34, tv1), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.66, tv0), (tu0 + (tu1 - tu0) * 0.66, tv1), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.34, tv0 + (tv1 - tv0) * 0.32), (tu0 + (tu1 - tu0) * 0.66, tv0 + (tv1 - tv0) * 0.32), style="thick")
+    c.line((lu0, lv0 + (lv1 - lv0) * 0.60), (lu1, lv0 + (lv1 - lv0) * 0.60), style="thick")
 
     # Q4 (BR): Pocket with sloped left wall -> Front & Top view lines
-    fu0, fv0, fu1, fv1 = c.ink_bbox(0.53, 0.54, 0.74, 0.74)
-    tu0, tv0, tu1, tv1 = c.ink_bbox(0.53, 0.76, 0.74, 0.96)
-    p_floor = fv0 + (fv1 - fv0) * 0.42
+    fu0, fv0, fu1, fv1 = c.ink_bbox(0.57, 0.55, 0.69, 0.67)
+    tu0, tv0, tu1, tv1 = c.ink_bbox(0.57, 0.70, 0.69, 0.79)
+    p_floor = fv0 + (fv1 - fv0) * 0.45
     c.poly([
-        (fu0 + (fu1 - fu0) * 0.24, fv0),
+        (fu0 + (fu1 - fu0) * 0.22, fv0),
         (fu0 + (fu1 - fu0) * 0.42, p_floor),
         (fu0 + (fu1 - fu0) * 0.78, p_floor),
         (fu0 + (fu1 - fu0) * 0.78, fv0),
     ], closed=False, style="thick")
     back_y = tv0 + (tv1 - tv0) * 0.48
-    c.line((tu0 + (tu1 - tu0) * 0.24, back_y), (tu0 + (tu1 - tu0) * 0.78, back_y), style="thick")
-    c.line((tu0 + (tu1 - tu0) * 0.24, back_y), (tu0 + (tu1 - tu0) * 0.24, tv1), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.22, back_y), (tu0 + (tu1 - tu0) * 0.78, back_y), style="thick")
+    c.line((tu0 + (tu1 - tu0) * 0.22, back_y), (tu0 + (tu1 - tu0) * 0.22, tv1), style="thick")
     c.line((tu0 + (tu1 - tu0) * 0.42, back_y), (tu0 + (tu1 - tu0) * 0.42, tv1), style="thick")
     c.line((tu0 + (tu1 - tu0) * 0.78, back_y), (tu0 + (tu1 - tu0) * 0.78, tv1), style="thick")
 

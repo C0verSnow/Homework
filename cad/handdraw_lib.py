@@ -481,14 +481,14 @@ class PageCanvas:
 
     def fill_header(
         self,
-        class_pos: tuple[float, float] = (0.560, -0.013),
-        id_pos: tuple[float, float] = (0.715, -0.013),
-        name_pos: tuple[float, float] = (0.865, -0.013),
-        size_px: int = 54,
+        class_pos: tuple[float, float] = (0.562, -0.013),
+        id_pos: tuple[float, float] = (0.686, -0.013),
+        name_pos: tuple[float, float] = (0.858, -0.013),
+        size_px: int = 50,
     ):
         """Handwrite 班级 / 学号 / 姓名 into the printed header blanks above the page border."""
         self.handwrite(WB_CLASS, class_pos, size_px=size_px, ink="pen")
-        self.handwrite(WB_STUDENT_ID, id_pos, size_px=int(size_px * 0.92), ink="pen")
+        self.handwrite(WB_STUDENT_ID, id_pos, size_px=int(size_px * 0.84), ink="pen", letter_spacing=0.01)
         self.handwrite(WB_STUDENT_NAME, name_pos, size_px=size_px, ink="pen")
 
     def render(self) -> Image.Image:
