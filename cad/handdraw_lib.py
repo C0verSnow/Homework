@@ -72,31 +72,52 @@ def load_workbook_page(path: str | Path, rotate_cw: int = 0) -> Image.Image:
 def detect_page_frame(img: Image.Image) -> tuple[int, int, int, int]:
     """Detect the printed rectangular outer border (x0, y0, x1, y1) of a workbook page.
 
-    Uses fast downsampled dark-pixel line projection near expected margins,
-    with safe fallback bounds if lighting is uneven.
+    Requires bright white paper on both sides of each candidate dark border line so
+    dark desk/table margins around the sheet are never mistaken for the printed frame.
     """
     w, h = img.size
     small_w = 800
     small_h = int(h * small_w / w)
     gray = np.asarray(img.resize((small_w, small_h), Image.Resampling.BILINEAR).convert("L"), dtype=np.float32)
 
-    # Adaptive dark threshold relative to local paper brightness
-    paper_med = float(np.percentile(gray, 75))
-    dark = gray < (paper_med * 0.72)
+    paper_med = float(np.percentile(gray[int(small_h * 0.25) : int(small_h * 0.75), int(small_w * 0.2) : int(small_w * 0.8)], 75))
+    dark = gray < (paper_med * 0.74)
+    bright = gray > (paper_med * 0.76)
 
-    # Horizontal border lines: look for rows with >45% dark pixels in top [0.06..0.24] & bottom [0.80..0.95]
-    row_ratio = dark[:, int(small_w * 0.15) : int(small_w * 0.85)].mean(axis=1)
-    top_slice = row_ratio[int(small_h * 0.06) : int(small_h * 0.24)]
-    bot_slice = row_ratio[int(small_h * 0.80) : int(small_h * 0.96)]
-    y0_s = int(small_h * 0.06) + int(np.argmax(top_slice)) if top_slice.max() > 0.35 else int(small_h * 0.13)
-    y1_s = int(small_h * 0.80) + int(np.argmax(bot_slice)) if bot_slice.max() > 0.35 else int(small_h * 0.89)
+    def _find_h_border(r_start: int, r_end: int, fallback: int) -> int:
+        best_r, best_score = fallback, 0.0
+        for r in range(max(12, r_start), min(small_h - 12, r_end)):
+            line_dark = float(dark[r - 1 : r + 2, int(small_w * 0.22) : int(small_w * 0.78)].any(axis=0).mean())
+            if line_dark < 0.40:
+                continue
+            above_bright = float(bright[r - 12 : r - 4, int(small_w * 0.22) : int(small_w * 0.78)].mean())
+            below_bright = float(bright[r + 4 : r + 12, int(small_w * 0.22) : int(small_w * 0.78)].mean())
+            if above_bright > 0.55 and below_bright > 0.55:
+                score = line_dark * (above_bright + below_bright)
+                if score > best_score:
+                    best_score = score
+                    best_r = r
+        return best_r
 
-    # Vertical border lines: look for columns with >45% dark pixels in left [0.04..0.22] & right [0.80..0.96]
-    col_ratio = dark[y0_s:y1_s, :].mean(axis=0)
-    left_slice = col_ratio[int(small_w * 0.04) : int(small_w * 0.22)]
-    right_slice = col_ratio[int(small_w * 0.80) : int(small_w * 0.96)]
-    x0_s = int(small_w * 0.04) + int(np.argmax(left_slice)) if left_slice.max() > 0.35 else int(small_w * 0.11)
-    x1_s = int(small_w * 0.80) + int(np.argmax(right_slice)) if right_slice.max() > 0.35 else int(small_w * 0.89)
+    def _find_v_border(c_start: int, c_end: int, y0_s: int, y1_s: int, fallback: int) -> int:
+        best_c, best_score = fallback, 0.0
+        for c in range(max(12, c_start), min(small_w - 12, c_end)):
+            line_dark = float(dark[y0_s + 10 : y1_s - 10, c - 1 : c + 2].any(axis=1).mean())
+            if line_dark < 0.40:
+                continue
+            left_bright = float(bright[y0_s + 10 : y1_s - 10, c - 12 : c - 4].mean())
+            right_bright = float(bright[y0_s + 10 : y1_s - 10, c + 4 : c + 12].mean())
+            if left_bright > 0.55 and right_bright > 0.55:
+                score = line_dark * (left_bright + right_bright)
+                if score > best_score:
+                    best_score = score
+                    best_c = c
+        return best_c
+
+    y0_s = _find_h_border(int(small_h * 0.14), int(small_h * 0.30), int(small_h * 0.20))
+    y1_s = _find_h_border(int(small_h * 0.78), int(small_h * 0.94), int(small_h * 0.87))
+    x0_s = _find_v_border(int(small_w * 0.08), int(small_w * 0.22), y0_s, y1_s, int(small_w * 0.13))
+    x1_s = _find_v_border(int(small_w * 0.78), int(small_w * 0.94), y0_s, y1_s, int(small_w * 0.89))
 
     sx = w / small_w
     sy = h / small_h
@@ -460,10 +481,10 @@ class PageCanvas:
 
     def fill_header(
         self,
-        class_pos: tuple[float, float] = (0.575, -0.024),
-        id_pos: tuple[float, float] = (0.745, -0.024),
-        name_pos: tuple[float, float] = (0.892, -0.024),
-        size_px: int = 58,
+        class_pos: tuple[float, float] = (0.560, -0.013),
+        id_pos: tuple[float, float] = (0.715, -0.013),
+        name_pos: tuple[float, float] = (0.865, -0.013),
+        size_px: int = 54,
     ):
         """Handwrite 班级 / 学号 / 姓名 into the printed header blanks above the page border."""
         self.handwrite(WB_CLASS, class_pos, size_px=size_px, ink="pen")

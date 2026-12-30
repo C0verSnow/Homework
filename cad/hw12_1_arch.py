@@ -360,7 +360,7 @@ def _draw_sheet2_p86_plan_and_details(msp):
 
     # --- 2. 详图 ② 1:20 (top-right, scaled 5x relative to 1:100 so it's readable at 1:20 on 100x sheet!) ---
     # On a 100x sheet, 1:20 detail = 5x drawing scale!
-    d2 = DrawCtx(msp, 29500.0, 21200.0, scale=5.0)
+    d2 = DrawCtx(msp, 29800.0, 22400.0, scale=4.8)
     # Concrete canopy/eave L-beam + upturned curb (120 wide, 300 tall + 100 slab + 300 drop, 180+180 wall)
     d2_poly = [
         (0.0, 0.0),
@@ -392,7 +392,7 @@ def _draw_sheet2_p86_plan_and_details(msp):
     d2.text("1:20", (360.0, -360.0), height=80.0, layer=L_DIM)
 
     # --- 3. 详图 ① 1:20 (middle-right: 女儿墙 + 露台板 3.450, 1000 parapet, 100 slab, 600 drop, 280 coping) ---
-    d1 = DrawCtx(msp, 29500.0, 10500.0, scale=4.5)
+    d1 = DrawCtx(msp, 29800.0, 12800.0, scale=4.2)
     # Parapet wall (x: 0..180, y: -600..1000) + coping overhang (-100..180, y: 900..1000) + terrace slab (180..900, y: 0..100)
     wall_poly = [
         (0.0, -600.0),

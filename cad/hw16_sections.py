@@ -283,7 +283,7 @@ def _draw_p51_q3(ctx: DrawCtx):
         (ox + 27, oy + 6.67), (ox + 18, oy + 6.67), (ox + 18, oy + 10.0), (ox, oy + 10.0),
     ]
     ctx.poly(steps, closed=True)
-    ctx.hatch_poly([steps], pattern="AR-CONC", scale=0.22)
+    ctx.hatch_poly([steps], pattern="AR-CONC", scale=0.06)
     ctx.text("1-1", (ox + 18, oy - 8), height=4.0)
     ctx.text("P51-3 (混凝土)", (39, oy - 18), height=3.8)
 
@@ -308,7 +308,7 @@ def _draw_p51_q4(ctx: DrawCtx):
         (ox - nw, oy + hd - nd), (ox - nw, oy + hd), (ox - hw, oy + hd),
     ]
     ctx.poly(dam_sec, closed=True)
-    ctx.hatch_poly([dam_sec], pattern="AR-CONC", scale=0.25)
+    ctx.hatch_poly([dam_sec], pattern="AR-CONC", scale=0.06)
     ctx.text("1-1", (ox, oy - hd - 8), height=4.0)
     ctx.text("P51-4 (混凝土)", (34, -14), height=3.8)
 
@@ -324,7 +324,7 @@ def _draw_p52_q6(ctx: DrawCtx):
             (cx + hw, 0), (cx - hw, 0), (cx - hw, 22), (cx - 11, 22),
         ]
         ctx.poly(poly, closed=True)
-        ctx.hatch_poly([poly], pattern="AR-CONC", scale=0.22)
+        ctx.hatch_poly([poly], pattern="AR-CONC", scale=0.06)
         ctx.text(label, (cx, -7), height=3.8)
     ctx.text("P52-6 (混凝土梁断面)", (38, -17), height=3.8)
 

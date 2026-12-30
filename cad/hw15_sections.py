@@ -302,7 +302,7 @@ def _draw_p46_q4(ctx: DrawCtx):
     # Right section
     r1 = [(14, 0), (21, 0), (21, 12), (32, 18), (18, 18), (18, 34), (10, 34), (7, 16), (14, 10)]
     ctx.poly(r1, closed=True)
-    ctx.hatch_poly([r1], pattern="AR-CONC", scale=0.25)
+    ctx.hatch_poly([r1], pattern="AR-CONC", scale=0.06)
     ctx.line((0, 34), (10, 34))
     ctx.line((0, 16), (7, 16))
     ctx.line((0, 10), (14, 10))
@@ -322,7 +322,7 @@ def _draw_p46_q4(ctx: DrawCtx):
         (cx2 + 14, 18), (cx2 + 14, 34), (cx2 + 8, 34), (cx2 + 5, 16), (cx2 + 10, 10),
     ]
     ctx.poly(r2, closed=True)
-    ctx.hatch_poly([r2], pattern="AR-CONC", scale=0.25)
+    ctx.hatch_poly([r2], pattern="AR-CONC", scale=0.06)
     ctx.line((cx2, 34), (cx2 + 8, 34))
     ctx.line((cx2, 16), (cx2 + 5, 16))
     ctx.line((cx2, 10), (cx2 + 10, 10))
@@ -346,7 +346,7 @@ def _draw_p46_q5(ctx: DrawCtx):
     ctx.poly([(0, 0), (-34, 0), (-34, 10), (-17, 34), (0, 34)], closed=False)
     r1 = [(0, 0), (34, 0), (34, 10), (17, 34), (12, 34), (7, 14), (0, 14)]
     ctx.poly(r1, closed=True)
-    ctx.hatch_poly([r1], pattern="AR-CONC", scale=0.25)
+    ctx.hatch_poly([r1], pattern="AR-CONC", scale=0.06)
     ctx.line((0, 34), (12, 34))
     ctx.line((0, -3), (0, 38), layer=L_CENTER)
     ctx.text("1-1", (0, 41), height=3.8)
@@ -359,7 +359,7 @@ def _draw_p46_q5(ctx: DrawCtx):
         (cx2 - 14, 34), (cx2 - 23, 10),
     ]
     ctx.poly(sec2, closed=True)
-    ctx.hatch_poly([sec2], pattern="AR-CONC", scale=0.25)
+    ctx.hatch_poly([sec2], pattern="AR-CONC", scale=0.06)
     ctx.line((cx2 - 6, 34), (cx2 + 6, 34))
     ctx.line((cx2, -3), (cx2, 38), layer=L_CENTER)
     ctx.text("2-2", (cx2, 41), height=3.8)
