@@ -44,6 +44,10 @@
 
 - [1798629120] 遇到的问题：一是 `cad/习题册.zip` 单包达 147MB 超过 GitHub 100MB 单文件推送硬上限；二是纸质习题册实拍照片顶部带有深色木桌/桌垫背景，简单的行均值暗像素阈值会把外框顶边误检到深色桌面边缘，导致页眉手写与上半页图线整体偏高；三是 `ezdxf` 混凝土填充 `AR-CONC` 默认 `scale=0.25` 在小断面内过于稀疏；通用解决步骤：将压缩包无损解包为单张 ~4MB 原图纳入 `cad/workbook_pages/` 并将原 zip 加入 `.gitignore`；外框检测强制要求候选黑色边框线两侧 4～12px 均为高亮度白纸（彻底排除桌面背景）；混凝土 `AR-CONC` 填充比例调至 `0.06` 并在远端 CI 产出后下载抽检复核。
 
+## 问题12及解决模板：ezdxf 开启 setup=True 时预置英寸线型覆盖毫米国标虚线
+
+- [1798779399] 遇到的问题：`ezdxf.new("R2010", setup=True)` 会自动注册英寸比例的 `CENTER2`、`DASHED2`、`PHANTOM2`，如果脚本用 `if "DASHED2" not in doc.linetypes:` 再定义毫米级线型，会被静默跳过，导致 A4 毫米图纸里的虚线和点画线在 PDF 里缩成几乎看不清的小碎点；通用解决步骤：在毫米制 CAD 图纸里显式注册独立命名的国标线型（如 `GB_CENTER`、`GB_HIDDEN`、`GB_PHANTOM`）并按毫米写死实段与空段长度，经远端 CI 渲染 150 DPI 预览图后肉眼确认线型清晰达标。
+
 ## 想做：
 
 ## 做完：
@@ -73,6 +77,7 @@
 - [1798629120] 完成 Issue #24（《水利工程CAD制图与识图》全部 15 项开放未交作业，累计 25 项 / 117 份成品）：①从 `origin/main` 切出 `feat/issue-24`，将 `cad/习题册.zip` 无损解包并合并用户补传 4 页共 39 页原图到 `cad/workbook_pages/`（原 zip 加入 `.gitignore`）；②完成 5 项新增 CAD 作业脚本（`hw4_workbook.py` 作业4 7幅图、`hw10_1_views.py` 第10-1次作业 P207-209 6幅三视图+45°辅助线+尺寸、`hw12_1_arch.py` 第12-1次作业 100倍A3首层/二层平面+南/西立面+P86 ①② 1:20大样图、`hw15_sections.py` 作业15 P44-46 剖视图、`hw16_sections.py` 作业16 P47/P49-52 剖视与断面图）；③参考 GitHub 开源项目 `Gsllchb/Handright`（BSD-3-Clause）与 `rough-stuff/rough`（MIT）编写直尺机械铅笔手绘与楷体扰动手写引擎 `handdraw_lib.py` 及 27 页纸质习题册合成脚本 `workbook_handdraw.py`（作业5～14 全部填好 `24水工4班`、`2413100114`、`冯宇浩`）；④更新 `generate_all.py`、`tests/test_cad.py`、`requirements.txt`、`.github/workflows/ci.yml`（安装 `fonts-arphic-ukai`）与 `cad/README.md`；⑤经远端 CI run `52734997721`、`52736074547` 四路全绿及两轮视觉抽检精修（白纸边界锁框、详图 ① 上移避让标题栏、混凝土 `AR-CONC` 加密、页眉字距与 P07/P08 对齐）。
 - [1798633189] 修复 `作业4` 重叠并完成 `作业5` 白底黑线国标 CAD 样板重构：①在 `cad/hw4_workbook.py` 拉开 `作业4_2` 中 `P66-8`、`P67-9`、`P67-10` 间距彻底消除重叠，同时按 `P67.jpg` 原图重算 `P67-10` 吊耳连杆精确相切圆弧实现完全闭合；②在 `cad/cad_lib.py` 为 `render_dxf_to_png`/`save_and_render` 增加 `white_bg=True` 白底黑线印刷工程图渲染模式；③新增 `cad/hw5_cad_sheets.py` 逐题核对 `P07/P08/P09` 高清原图并生成白底黑线 CAD 图纸（去假中文字、补齐 P07 Q1 U形槽与 P08 Q1 3条竖线+左视图实线等旧版漏错），保留旧 `.jpg` 并生成 `_CAD_` `.dxf`/`.png` 供核验。
 - [1798634400] 按用户反馈删去 `作业5 P07` 的 `Ex.` 例题，并采用 3 路只读 subagent 并行读图纠错 + 主执行者单写合流方式，将 `作业6`～`作业14` 全部 24 页（`P10–P27, P32, P34–P38`）重做为白底黑线国标 CAD 图纸（共 48 份 `.dxf`/`.png`）：新增公共库 `cad/wb_cad_common.py` 与 `cad/hw6_to_8_cad.py`、`cad/hw9_to_11_cad.py`、`cad/hw12_to_14_cad.py`，全部去例题、去假中文字，修复旧手绘脚本中 P11 Q6 坐标方向、P11 Q7 漏标重影点、P15 旋正、P17 精确求交、P18–P38 多处截交线与虚实线错漏，并抽检 10 张代表性成品确认无越界无重叠。
+- [1798779399] 完成全部 39 页纯 CAD 矢量空白《工程制图习题集（电子版）.pdf》（`P05, P07–P27, P32, P34–P38, P44–P47, P49–P52, P66, P67, P86`）：①按用户与协调者要求采用纯 `ezdxf` 矢量绘图且全流程切至远端 GitHub Actions CI（独立 job `cad-blank-workbook`，本地零编译构建）；②通过 3 路并行只读 subagent 逐页核对 39 张原题照片后在 `cad/workbook_cad_blank/` 完成全部纯空白题干与已知视图重建，严守零答案残留并完整保留 `cad/output/` 原样；③经两轮远端 CI（run `53089875446` 与 `53090689955`，5/5 jobs 全绿）及 150 DPI 逐页肉眼复检，一次性修复毫米国标线型 `GB_CENTER`/`GB_HIDDEN`/`GB_PHANTOM`、P08 轴测遮挡、P11/P16/P17/P52 题干与符号间距、P22/P23/P32 页眉留白、P66 Q6 尺寸朝向与 P67 Q12 吊钩钩尖，并将 CI 终版 PDF 下载落盘至 `cad/工程制图习题集（电子版）.pdf`（39 页，1.8 MB）及 39 份 DXF 至 `cad/workbook_cad_blank/out/dxf/`。
 
 ## 没做：
 
