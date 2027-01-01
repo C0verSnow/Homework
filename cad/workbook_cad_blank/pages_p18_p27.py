@@ -341,7 +341,7 @@ def build_blank_p22():
     c.poly(hpts, closed=True)
     c.center_cross((R, W / 2), R, W / 2, ext=2.0)
     c.dot((0.0, fy + 10.0), "a'", dx=-3.4, dy=0.5)
-    c.dot((11.5, fy + 16.5), "b'", dx=-3.2, dy=1.2)
+    c.dot((13.0, fy + 16.5), "b'", dx=-2.6, dy=1.2)
     c.dot((26.0, fy + 20.0), "(c')", dx=0.0, dy=3.4)
     c.dot((7.0, W * 0.65), "d", dx=3.2, dy=0.5)
 
@@ -365,7 +365,7 @@ def build_blank_p22():
     c.line((pts_h[3][0], fy), (cx_p, fy + H), layer=L_THICK)
     c.line((cx_p, fy), (cx_p, fy + H), layer=L_HIDDEN)
     # Exact given points: a' (mid front face), b' (right outline), c (lower-left face), d (rear vertical ridge)
-    c.dot((cx_p + 2.5, fy + 10.0), "a'", dx=-2.2, dy=2.8)
+    c.dot((cx_p + 2.5, fy + 10.0), "a'", dx=2.6, dy=1.0)
     t_b = 0.52
     pb = (cx_p + (1 - t_b) * (L - cx_p), fy + t_b * H)
     c.dot(pb, "b'", dx=3.2, dy=1.2)
@@ -426,7 +426,7 @@ def build_blank_p23():
     c.line((lx, fy), (lx + R2, fy)); c.line((lx, fy), (lx, fy + R2))
     c.dot((11.0, R2 - (R1 + (R2 - R1) * 11.0 / L)), "a", dx=-2.0, dy=-3.0)
     c.dot((23.0, R2 - 8.5), "b", dx=2.8, dy=1.0)
-    c.dot((lx + 11.0, fy + 13.0), "(c'')", dx=4.0, dy=1.5)
+    c.dot((lx + 8.5, fy + 10.0), "(c'')", dx=3.2, dy=1.6)
 
     # Q3: V + W given; H BLANK! (horizontal cone + a', b' in V, c'' in W)
     cell_prompt(msp, cells[1][0], "3.")
@@ -440,7 +440,7 @@ def build_blank_p23():
     c.circle((lx + R, fy + R), R); c.center_cross((lx + R, fy + R), R, ext=2.0)
     c.dot((0.45 * L, fy + R - 0.45 * R), "a'", dx=-2.5, dy=-2.8)
     c.dot((0.72 * L, fy + R + 5.0), "b'", dx=-2.5, dy=2.2)
-    c.dot((lx + R + 7.0, fy + R + 3.5), "c''", dx=3.5, dy=1.2)
+    c.dot((lx + R + 4.5, fy + R + 3.5), "c''", dx=3.2, dy=1.2)
 
     # Q4: V + H given; W blank (upper hemisphere + a' in V, b, c in H)
     cell_prompt(msp, cells[1][1], "4.")

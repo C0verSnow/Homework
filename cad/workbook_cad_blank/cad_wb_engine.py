@@ -98,34 +98,31 @@ def new_wb_doc(ltscale: float = 0.75) -> ezdxf.document.Drawing:
     doc.header["$LWDISPLAY"] = 1
     doc.header["$INSUNITS"] = 4
 
-    # Ensure standard GB linetypes
-    if "CENTER2" not in doc.linetypes:
-        doc.linetypes.add(
-            "CENTER2",
-            pattern=[11.0, 7.5, -1.25, 1.0, -1.25],
-            description="Center line ____ _ ____",
-        )
-    if "DASHED2" not in doc.linetypes:
-        doc.linetypes.add(
-            "DASHED2",
-            pattern=[5.0, 3.2, -1.8],
-            description="Dashed hidden line __ __ __",
-        )
-    if "PHANTOM2" not in doc.linetypes:
-        doc.linetypes.add(
-            "PHANTOM2",
-            pattern=[12.0, 7.0, -1.2, 0.8, -1.0, 0.8, -1.2],
-            description="Phantom double-dot-dash ____ _ _ ____",
-        )
+    # Define explicit GB millimeter linetypes (avoid colliding with setup=True inch-scale names!)
+    doc.linetypes.add(
+        "GB_CENTER",
+        pattern=[11.0, 7.2, -1.4, 1.0, -1.4],
+        description="GB Center line ____ _ ____",
+    )
+    doc.linetypes.add(
+        "GB_HIDDEN",
+        pattern=[4.5, 2.8, -1.7],
+        description="GB Dashed hidden line __ __ __",
+    )
+    doc.linetypes.add(
+        "GB_PHANTOM",
+        pattern=[12.5, 6.8, -1.2, 0.9, -1.0, 0.9, -1.7],
+        description="GB Phantom double-dot-dash ____ _ _ ____",
+    )
 
     layer_defs = [
         (L_THICK, 7, "Continuous", 50),
-        (L_CENTER, 7, "CENTER2", 18),
+        (L_CENTER, 7, "GB_CENTER", 18),
         (L_HATCH, 7, "Continuous", 18),
         (L_TEXT, 7, "Continuous", 18),
         (L_THIN, 7, "Continuous", 18),
-        (L_HIDDEN, 7, "DASHED2", 25),
-        (L_PHANTOM, 7, "PHANTOM2", 18),
+        (L_HIDDEN, 7, "GB_HIDDEN", 25),
+        (L_PHANTOM, 7, "GB_PHANTOM", 18),
         (L_CUT, 7, "Continuous", 70),
     ]
     for name, color, ltype, lw in layer_defs:
@@ -701,17 +698,18 @@ def new_blank_sheet(
             align=TextEntityAlignment.BOTTOM_LEFT,
             bold=True,
         )
+    title_h = 3.2 if len(section_title) > 22 else 3.6
     ctx.text(
         section_title,
         (FRAME_X0 + 2.0, FRAME_Y1 + 2.6),
-        height=3.6,
+        height=title_h,
         align=TextEntityAlignment.BOTTOM_LEFT,
     )
 
-    # Blank student info header (matching real workbook)
-    ctx.text("班级", (FRAME_X0 + 132.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
-    ctx.text("学号", (FRAME_X0 + 174.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
-    ctx.text("姓名", (FRAME_X0 + 216.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
+    # Blank student info header (matching real workbook, clear of long section titles)
+    ctx.text("班级", (FRAME_X0 + 148.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
+    ctx.text("学号", (FRAME_X0 + 184.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
+    ctx.text("姓名", (FRAME_X0 + 220.0, FRAME_Y1 + 2.6), height=3.4, align=TextEntityAlignment.BOTTOM_LEFT)
 
     # Footer: centered workbook page number
     ctx.text(

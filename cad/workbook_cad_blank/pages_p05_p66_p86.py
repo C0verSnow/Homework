@@ -73,7 +73,7 @@ def build_blank_p05():
     c.dim_linear(c_left, c_right, (45.0, -40.0), text="90")
     c.dim_linear((45.0, -2.5), (45.0, 2.5), (36.0, 0.0), angle=90, text="5")
     c.dim_diameter(c_left, r_out, 145.0, text="%%C60")
-    c.dim_diameter(c_left, r_in, 162.0, text="%%C40")
+    c.dim_diameter(c_left, r_in, 210.0, text="%%C40")
     c.dim_diameter(c_right, r_r, 42.0, text="%%C30")
     # Clean radius callouts for R100 (top) & R50 (bottom)
     mid_top = ((t1_top[0] + t2_top[0]) / 2.0 + 4.0, fc_top[1] + math.sqrt(max(0.0, 100.0**2 - (((t1_top[0] + t2_top[0]) / 2.0 + 4.0) - fc_top[0]) ** 2)))
@@ -123,13 +123,13 @@ def build_blank_p66():
     c.dim_linear(p0, p1, (40.0, -14.0), text="80")
     c.dim_linear(p0, p5, (-14.0, 30.0), angle=90, text="60")
     c.dim_linear(p2, p3, (p2[0] + 14.0, p2[1] + 15.0), angle=90, text="30")
-    c.dim_aligned(p1, p2, -14.0, text="80")
-    c.dim_aligned(p3, p4, -14.0, text="60")
-    # 30° angular callout indicators
+    c.dim_aligned(p1, p2, -16.0, text="80")
+    c.dim_aligned(p4, p3, 14.0, text="60")
+    # 30° angular callout indicators (cleanly separated from 80)
     c.line(p1, (p1[0] + 34.0, p1[1]), layer=L_THIN)
-    c.arc(p1, 24.0, 0.0, 30.0, layer=L_THIN); c.text("30°", (p1[0] + 29.0, p1[1] + 7.5), height=5.5)
+    c.arc(p1, 18.0, 0.0, 30.0, layer=L_THIN); c.text("30°", (p1[0] + 24.0, p1[1] + 5.5), height=5.0)
     c.line(p3, (p3[0] - 32.0, p3[1]), layer=L_THIN)
-    c.arc(p3, 22.0, 150.0, 180.0, layer=L_THIN); c.text("30°", (p3[0] - 28.0, p3[1] + 6.5), height=5.5)
+    c.arc(p3, 22.0, 150.0, 180.0, layer=L_THIN); c.text("30°", (p3[0] - 28.0, p3[1] + 6.5), height=5.0)
 
     # Q7 (BL): Rounded 4-hole plate upright (W=110, H=85, R17.5, 4xØ20, holes 75x50)
     cell_prompt(msp, cells[1][0], "7.")
@@ -176,10 +176,10 @@ def build_blank_p66():
     c.dim_linear((-24, 22), (0, 22), (-12, 54), text="24")
     c.dim_linear((0, 22), (24, 22), (12, 54), text="24")
     c.dim_linear((-24, -22), (-24, 22), (-56, 0), angle=90, text="44")
-    c.dim_radius((24, 22), 22.0, 45.0, text="R22")
-    c.dim_radius((24, 22), 12.0, 75.0, text="R12")
-    c.dim_radius((0, -22), 12.0, 120.0, text="R12")
-    c.text("R5", (36, 5), height=5.5)
+    c.dim_radius((24, 22), 22.0, 42.0, text="R22")
+    c.dim_radius((24, 22), 12.0, 82.0, text="R12")
+    c.dim_radius((0, -22), 12.0, -60.0, text="R12")
+    c.text("R5", (44, 5), height=5.2)
 
     return doc
 
@@ -252,12 +252,12 @@ def build_blank_p67():
     c.dim_linear((0, -14), c_bot, (40, -68), text="80")
     c.dim_linear((0, 0), (40, 0), (20, 10), text="40")
     c.dim_linear((0, -14), (0, 0), (-14, -7), angle=90, text="14")
-    c.dim_diameter(c_boss, 25.0, 40.0, text="%%C50")
-    c.dim_diameter(c_boss, 12.5, -25.0, text="%%C25")
+    c.dim_diameter(c_boss, 25.0, 12.0, text="%%C50")
+    c.dim_diameter(c_boss, 12.5, -28.0, text="%%C25")
     c.dim_radius(c_bot, 35.0, -55.0, text="R35")
-    c.text("42", (42, 22), height=5.5); c.text("24", (64, -14), height=5.5)
-    c.text("R20", (50, 16), height=5.2); c.text("R30", (28, -32), height=5.2)
-    c.text("R85", (128, -6), height=5.2); c.text("60°", (80, 16), height=5.2)
+    c.text("42", (34, 24), height=5.2); c.text("24", (64, -14), height=5.2)
+    c.text("R20", (54, 15), height=5.0); c.text("R30", (26, -32), height=5.0)
+    c.text("R85", (142, -6), height=5.0); c.text("60°", (86, 10), height=5.0)
 
     # Q11 (BL): Symmetric yoke/bracket (156, 96, 32, 7, 15, 15, 120, 78, 50, 26, 26, R83, R12, R12)
     cell_prompt(msp, cells[1][0], "11.")
@@ -294,21 +294,25 @@ def build_blank_p67():
     c_hook = (-64.0, -34.0)
     c.circle(c_eye, 25.0); c.circle(c_eye, 13.5); c.center_cross(c_eye, 25.0, ext=3.0)
     c.center_cross(c_hook, 32.0, ext=3.0)
-    # Inner hook opening R32 & outer hook contour R65 + tip R7 + neck R62
-    c.arc(c_hook, 32.0, 40.0, 315.0)
-    c.arc(c_hook, 65.0, 100.0, 330.0)
-    p_tip = (c_hook[0] + 44.0 * math.cos(math.radians(78)), c_hook[1] + 44.0 * math.sin(math.radians(78)))
-    c.arc(p_tip, 7.0, 0.0, 195.0)
+    # Inner hook opening R32 (CCW 120°->35°) & outer contour R65 (CCW 98°->328°) + smooth R7 tip + neck
+    c.arc(c_hook, 32.0, 120.0, 35.0)
+    c.arc(c_hook, 65.0, 98.0, 328.0)
+    p_in_tip = (c_hook[0] + 32.0 * math.cos(math.radians(120)), c_hook[1] + 32.0 * math.sin(math.radians(120)))
+    p_out_tip = (c_hook[0] + 65.0 * math.cos(math.radians(98)), c_hook[1] + 65.0 * math.sin(math.radians(98)))
+    p_tip = ((p_in_tip[0] + p_out_tip[0]) / 2.0 + 3.0, (p_in_tip[1] + p_out_tip[1]) / 2.0 + 12.0)
+    c.arc(p_tip, 7.0, 15.0, 195.0)
+    c.line(p_out_tip, (p_tip[0] + 7.0 * math.cos(math.radians(160)), p_tip[1] + 7.0 * math.sin(math.radians(160))))
+    c.line(p_in_tip, (p_tip[0] + 7.0 * math.cos(math.radians(20)), p_tip[1] + 7.0 * math.sin(math.radians(20))))
     # Upper & lower neck transitions from hook to eye
-    c.line((c_hook[0] + 32 * math.cos(math.radians(40)), c_hook[1] + 32 * math.sin(math.radians(40))),
-           (c_eye[0] + 25 * math.cos(math.radians(150)), c_eye[1] + 25 * math.sin(math.radians(150))))
-    c.line((c_hook[0] + 65 * math.cos(math.radians(330)), c_hook[1] + 65 * math.sin(math.radians(330))),
-           (c_eye[0] + 25 * math.cos(math.radians(-65)), c_eye[1] + 25 * math.sin(math.radians(-65))))
-    c.dim_diameter(c_eye, 25.0, 45.0, text="%%C50")
+    c.line((c_hook[0] + 32 * math.cos(math.radians(35)), c_hook[1] + 32 * math.sin(math.radians(35))),
+           (c_eye[0] + 25 * math.cos(math.radians(145)), c_eye[1] + 25 * math.sin(math.radians(145))))
+    c.line((c_hook[0] + 65 * math.cos(math.radians(328)), c_hook[1] + 65 * math.sin(math.radians(328))),
+           (c_eye[0] + 25 * math.cos(math.radians(-62)), c_eye[1] + 25 * math.sin(math.radians(-62))))
+    c.dim_diameter(c_eye, 25.0, 35.0, text="%%C50")
     c.dim_diameter(c_eye, 13.5, -35.0, text="%%C27")
     c.dim_radius(c_hook, 32.0, -135.0, text="R32")
     c.dim_radius(c_hook, 65.0, 210.0, text="R65")
-    c.text("64", (-34, 18), height=6.0); c.text("R7", (-50, 24), height=5.8); c.text("R62", (-16, -42), height=5.8)
+    c.text("64", (-34, 18), height=5.8); c.text("R7", (p_tip[0] + 12, p_tip[1] + 8), height=5.5); c.text("R62", (-16, -42), height=5.5)
 
     return doc
 
@@ -372,7 +376,7 @@ def build_blank_p86():
     wall_v(4950.0, ys[2] + 1500.0, ys[3])
     # South balcony
     pctx.rect(6600.0, ys[0], 5700.0, ys[1] - ys[0], layer=L_THICK)
-    pctx.text("3.600", (9450, 1500), height=340)
+    pctx.text("3.600", (10650, 1500), height=340)
     # Staircase (11 treads x 270 = 2970)
     pctx.rect(6690, ys[1] + 1390, 2220, 2970, layer=L_THIN)
     pctx.line((7800, ys[1] + 1390), (7800, ys[1] + 4360), layer=L_THIN)
@@ -380,7 +384,7 @@ def build_blank_p86():
         yy = ys[1] + 1390 + k * 270
         pctx.line((6690, yy), (8910, yy), layer=L_THIN)
     pctx.text("下", (8350, ys[2] + 550), height=320)
-    pctx.text("270×11=2970", (6450, ys[1] + 2900), height=250, rotation=90.0)
+    pctx.text("270×11=2970", (6100, ys[1] + 2900), height=250, rotation=90.0)
     # Windows & room tags
     for txt, pos in [
         ("露台", (1650, 5600)), ("3.450", (1650, 10200)), ("卫生间", (4125, 11400)), ("卫生间", (5775, 11400)),
@@ -428,7 +432,7 @@ def build_blank_p86():
     d1.text("3.450", (580, 230), height=80)
     d1.line((-260, -600), (-260, 1000), layer=L_THIN)
     for txt, pos, rot in [("600", (-350, -300), 90), ("100", (-350, 50), 90), ("900", (-350, 500), 90),
-                          ("1000", (-490, 500), 90), ("280", (40, 1130), 0), ("90", (135, -730), 0)]:
+                          ("1000", (-490, 500), 90), ("280", (20, 1180), 0), ("90", (165, -760), 0)]:
         d1.text(txt, pos, height=72, rotation=rot)
     d1.circle((100, -980), 145, layer=L_THICK); d1.text("1", (100, -980), height=125); d1.text("1:20", (390, -980), height=95)
 

@@ -113,13 +113,11 @@ def build_blank_p07():
     iso.seg((s1, 0, H), (s1, W, H)); iso.seg((0, W, H), (s1, W, H))
     # Right top face & edge AB (A front, B rear)
     iso.seg((s2, 0, H), (s2, W, H)); iso.seg((L, 0, H), (L, W, H)); iso.seg((s2, W, H), (L, W, H))
-    # Visible inner slot wall (left-side inner drop at x=s1 is hidden behind left wing; right inner drop at x=s2 is visible up to occlusion!)
-    # Compute visible inner vertical at (s1, W, hs..H) -> actually x=s1, y=W goes up-left, so inner floor (s1,0,hs)-(s1,W,hs) is partially visible!
-    # Keep strictly visible edges only: (s1,0,hs)->(s1,y_vis,hs) where it meets left wing's right edge x=s1, z=hs..H:
-    iso.seg((s1, 0, hs), (s1, 8.0, hs))
-    iso.seg((s2, 0, hs), (s2, 8.0, hs))
-    iso.seg((s1, 8.0, hs), (s2, 8.0, hs))
-    iso.seg((s1, 8.0, hs), (s1, 8.0, H))
+    # Visible inner slot wall (strictly clipped behind left wing!)
+    iso.seg((s1, 0, hs), (s1, 4.8, hs))
+    iso.seg((s2, 0, hs), (s2, 4.8, hs))
+    iso.seg((s1, 4.8, hs), (s2, 4.8, hs))
+    iso.seg((s2, 4.8, hs), (s2, 4.8, H))
     iso.text3("P", (14, 0, 4.2), height=3.0)
     iso.text3("Q", (4.5, 7.5, H), height=2.9)
     iso.text3("A", (L, 0, H), height=2.9, dx=2.4, dy=0.0)
@@ -165,7 +163,7 @@ def build_blank_p07():
     iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (0, W, H)); iso.seg((0, 0, H), (0, W, H))
     iso.seg((0, W, H), (L, W, H)); iso.seg((L, 0, H), (L, W, H))
     iso.seg((s1, 0, H), (s1, y_top, H)); iso.seg((s2, 0, H), (s2, y_top, H))
-    iso.text3("P", (14.0, 13.0, H), height=3.0)
+    iso.text3("P", (4.5, 11.0, H), height=3.0)
     iso.text3("Q", (14.0, 4.0, 8.0), height=3.0)
     iso.text3("A", (L, 0, H), height=2.9, dx=2.4, dy=0.0)
     iso.text3("B", (L, 0, 0), height=2.9, dx=2.4, dy=0.0)
@@ -192,16 +190,16 @@ def build_blank_p08():
     c.poly([(0, fy), (L, fy), (L, fy + hs), (x3, fy + hs), (x3, fy + H), (x2, fy + H), (x1, fy + hs), (0, fy + hs)], closed=True)
     c.rect(0, 0, L, W)
     c.rect(lx, fy, W, H)
-    # Isometric in bottom-right
+    # Isometric in bottom-right (clean occluded cabinet oblique)
     c0 = BlankCtx(msp, x0, y0)
-    iso = IsoCtx(c0, 86.0, 16.0, scale=0.82, mode="front_left")
+    iso = IsoCtx(c0, 92.0, 14.0, scale=0.80, mode="front_right")
     iso.poly3([(0, 0, 0), (L, 0, 0), (L, 0, hs), (x3, 0, hs), (x3, 0, H), (x2, 0, H), (x1, 0, hs), (0, 0, hs)], closed=True)
-    iso.seg((0, 0, hs), (0, W, hs)); iso.seg((0, W, hs), (x1, W, hs))
-    iso.seg((x1, 0, hs), (x1, W, hs)); iso.seg((x2, 0, H), (x2, W, H)); iso.seg((x1, W, hs), (x2, W, H))
+    iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (0, W, hs)); iso.seg((0, 0, hs), (0, W, hs))
+    iso.seg((0, W, hs), (x1, W, hs)); iso.seg((x1, 0, hs), (x1, W, hs))
+    iso.seg((x2, 0, H), (x2, W, H)); iso.seg((x1, W, hs), (x2, W, H))
     iso.seg((x3, 0, H), (x3, W, H)); iso.seg((x2, W, H), (x3, W, H))
-    iso.seg((x3, 0, hs), (x3, W, hs)); iso.seg((L, 0, hs), (L, W, hs)); iso.seg((x3, W, hs), (L, W, hs))
-    iso.seg((L, 0, 0), (L, W, 0)); iso.seg((L, W, 0), (L, W, hs))
-    c0.arrow((76, 8), (83, 14))
+    iso.seg((x3, W, H), (x3, W, hs)); iso.seg((L, 0, hs), (L, W, hs)); iso.seg((x3, W, hs), (L, W, hs))
+    c0.arrow((109, 5), (102, 11))
 
     # Q2 (TR): Front complete (rect+hole); Top outer rect only; Left outer rect only + isometric
     cell_prompt(msp, cells[0][1], "2.")
@@ -212,14 +210,16 @@ def build_blank_p08():
     c.rect(0, 0, L, W)
     c.rect(lx, fy, W, H)
     c0 = BlankCtx(msp, x0, y0)
-    iso = IsoCtx(c0, 86.0, 16.0, scale=0.82, mode="front_left")
+    iso = IsoCtx(c0, 92.0, 14.0, scale=0.80, mode="front_right")
     iso.poly3([(0, 0, 0), (L, 0, 0), (L, 0, H), (0, 0, H)], closed=True)
     iso.poly3([(hx0, 0, hy0), (hx1, 0, hy0), (hx1, 0, hy1), (hx0, 0, hy1)], closed=True)
-    # Visible inner bottom/left corner of through-hole
-    iso.seg((hx0, 0, hy0), (hx0, 7.0, hy0)); iso.seg((hx0, 7.0, hy0), (hx0, 7.0, hy1)); iso.seg((hx0, 7.0, hy0), (hx1, 7.0, hy0))
-    iso.seg((0, 0, H), (0, W, H)); iso.seg((L, 0, H), (L, W, H)); iso.seg((0, W, H), (L, W, H))
-    iso.seg((L, 0, 0), (L, W, 0)); iso.seg((L, W, 0), (L, W, H))
-    c0.arrow((76, 8), (83, 14))
+    # Visible inner bottom-right corner of through-hole (y goes up-left -> right wall & floor visible inside opening!)
+    # Clip at left wall x=hx0 or top wall z=hy1: dy_max = min((hx1-hx0)/0.46, (hy1-hy0)/0.42) -> use y_vis = 9.0
+    iso.seg((hx1, 0, hy0), (hx1, 9.0, hy0)); iso.seg((hx1, 9.0, hy0), (hx1, 9.0, hy1))
+    iso.seg((hx1, 9.0, hy0), (hx0 + 4.2, 9.0, hy0))
+    iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (0, W, H)); iso.seg((0, 0, H), (0, W, H))
+    iso.seg((0, W, H), (L, W, H)); iso.seg((L, 0, H), (L, W, H))
+    c0.arrow((109, 5), (102, 11))
 
     # Q3 (BL): Front outer inverted-T ONLY (no stem-base line); Top outer rect ONLY; Left COMPLETE (keep base line!) + isometric
     cell_prompt(msp, cells[1][0], "3.")
@@ -231,15 +231,15 @@ def build_blank_p08():
     c.poly([(lx, fy), (lx + W, fy), (lx + W, fy + hb), (lx, fy + H)], closed=True)
     c.line((lx, fy + hb), (lx + W, fy + hb))  # KEPT per audit!
     c0 = BlankCtx(msp, x0, y0)
-    iso = IsoCtx(c0, 86.0, 16.0, scale=0.82, mode="front_left")
+    iso = IsoCtx(c0, 92.0, 14.0, scale=0.80, mode="front_right")
     iso.poly3([(0, 0, 0), (L, 0, 0), (L, 0, hb), (0, 0, hb)], closed=True)
-    iso.seg((0, 0, hb), (0, W, hb)); iso.seg((0, W, hb), (rx0, W, hb))
-    iso.seg((L, 0, 0), (L, W, 0)); iso.seg((L, 0, hb), (L, W, hb)); iso.seg((L, W, 0), (L, W, hb))
-    iso.seg((rx1, W, hb), (L, W, hb))
-    # Triangular rib sloping from (rx0..rx1, W, H) down to (rx0..rx1, 0, hb)
+    iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (0, W, hb)); iso.seg((0, 0, hb), (0, W, hb))
+    iso.seg((0, W, hb), (rx0, W, hb))
+    iso.seg((L, 0, hb), (L, W, hb)); iso.seg((rx1, W, hb), (L, W, hb))
+    # Triangular rib (left vertical triangle + front sloped rectangle)
     iso.poly3([(rx0, 0, hb), (rx1, 0, hb), (rx1, W, H), (rx0, W, H)], closed=True)
-    iso.seg((rx1, W, H), (rx1, W, hb))
-    c0.arrow((76, 8), (83, 14))
+    iso.seg((rx0, 0, hb), (rx0, W, hb)); iso.seg((rx0, W, hb), (rx0, W, H))
+    c0.arrow((109, 5), (102, 11))
 
     # Q4 (BR): Front outer rect ONLY; Top outer rect ONLY; Left COMPLETE (keep top-right cutout step!) + isometric
     cell_prompt(msp, cells[1][1], "4.")
@@ -251,17 +251,14 @@ def build_blank_p08():
     c.rect(lx, fy, W, H)
     c.poly([(lx + W - cd, fy + H), (lx + W - cd, fy + cy), (lx + W, fy + cy)], closed=False)  # KEPT per audit!
     c0 = BlankCtx(msp, x0, y0)
-    iso = IsoCtx(c0, 86.0, 16.0, scale=0.82, mode="front_left")
-    # Front face with top-left notch cut out
+    iso = IsoCtx(c0, 92.0, 14.0, scale=0.80, mode="front_right")
     iso.poly3([(0, 0, 0), (L, 0, 0), (L, 0, H), (cx, 0, H), (cx, 0, cy), (0, 0, cy)], closed=True)
-    # Cutout floor & inner vertical walls
+    iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (0, W, H))
     iso.seg((0, 0, cy), (0, cd, cy)); iso.seg((cx, 0, cy), (cx, cd, cy)); iso.seg((0, cd, cy), (cx, cd, cy))
     iso.seg((0, cd, cy), (0, cd, H)); iso.seg((cx, cd, cy), (cx, cd, H)); iso.seg((cx, 0, H), (cx, cd, H))
     iso.seg((0, cd, H), (cx, cd, H))
-    # Rear top face & right wall
     iso.seg((0, cd, H), (0, W, H)); iso.seg((0, W, H), (L, W, H)); iso.seg((L, 0, H), (L, W, H))
-    iso.seg((L, 0, 0), (L, W, 0)); iso.seg((L, W, 0), (L, W, H))
-    c0.arrow((76, 8), (83, 14))
+    c0.arrow((109, 5), (102, 11))
 
     return doc
 
@@ -340,9 +337,9 @@ def build_blank_p09():
     iso.seg((0, 0, 0), (0, W, 0)); iso.seg((0, W, 0), (tin, W, H)); iso.seg((tin, 0, H), (tin, W, H))
     iso.seg((tin, W, H), (sx0, W, H)); iso.seg((sx0, 0, H), (sx0, W, H))
     iso.seg((sx1, 0, H), (sx1, W, H)); iso.seg((L - tin, 0, H), (L - tin, W, H)); iso.seg((sx1, W, H), (L - tin, W, H))
-    # Visible inner slot edge
-    iso.seg((sx1, 0, H - sd), (sx1, 10.5, H - sd)); iso.seg((sx0, 0, H - sd), (sx0, 10.5, H - sd))
-    iso.seg((sx0, 10.5, H - sd), (sx1, 10.5, H - sd)); iso.seg((sx0, 10.5, H - sd), (sx0, 10.5, H))
+    # Visible inner slot edge (clipped strictly inside U-slot!)
+    iso.seg((sx1, 0, H - sd), (sx1, 6.0, H - sd)); iso.seg((sx0, 0, H - sd), (sx0, 6.0, H - sd))
+    iso.seg((sx0, 6.0, H - sd), (sx1, 6.0, H - sd)); iso.seg((sx1, 6.0, H - sd), (sx1, 6.0, H))
     c.arrow((109, 4), (102, 11))
 
     return doc
@@ -395,7 +392,7 @@ def build_blank_p10():
     )
 
     # Q3 (BL): Unlabeled 3 views + isometric labeled A, B, C
-    cell_prompt(msp, cells[1][0], "3. 已知形体的直观图和投影图，在投影图上标出点A、B、C的投影。")
+    cell_prompt(msp, cells[1][0], "3. 已知形体的直观图和投影图，在投影图上标出点A、B、C的投影。", height=2.65)
     x0, y0, _, _ = cells[1][0]
     c = BlankCtx(msp, x0 + 14.0, y0 + 11.0)
     L, H, W, gap = 28.0, 19.0, 16.0, 7.5
@@ -425,7 +422,7 @@ def build_blank_p10():
     iso.seg((xboss, 0, hboss), (xboss, ym, hboss)); iso.seg((L, 0, hboss), (L, ym, hboss))
     iso.seg((xboss, ym, hboss), (L, ym, hboss)); iso.seg((0, ym, hb), (xboss, ym, hb))
     # Points A, B, C
-    iso.text3("A", (0, ym, H), height=3.0, dx=-2.2, dy=2.2)
+    iso.text3("A", (0, ym, H), height=3.0, dx=-3.4, dy=2.2)
     iso.text3("C", (xboss, ym, hboss), height=3.0, dx=-2.2, dy=2.5)
     iso.text3("B", (L, 0, hboss), height=3.0, dx=2.5, dy=1.0)
 
@@ -447,7 +444,7 @@ def build_blank_p10():
     # D(0, 30, 0)
     dh, dm, dw_p = (ox, oy - 30 * s4), (ox + 30 * s4, oy - 30 * s4), (ox + 30 * s4, oy)
     c.line(dh, dm, layer=L_THIN); c.line(dm, dw_p, layer=L_THIN)
-    c.dot((ox, oy), "d'", -2.8, 2.2, r=0.55); c.dot(dh, "d", -2.8, -1.0, r=0.55); c.dot(dw_p, "d''", 2.5, 2.2, r=0.55)
+    c.dot((ox, oy), "d'", -3.8, 2.2, r=0.55); c.dot(dh, "d", -2.8, -1.0, r=0.55); c.dot(dw_p, "d''", 2.5, 2.2, r=0.55)
     # EMPTY distance table
     c.table(
         78.0, 18.0,
@@ -501,28 +498,28 @@ def build_blank_p11():
         c.line((93.5, yb - 0.4), (110.0, yb - 0.4), layer=L_THIN)
         c.text("上", (111.0, yb), height=2.9, align=TextEntityAlignment.BOTTOM_LEFT)
 
-    # Q6 (TR): Prompt + blank axes ONLY
-    cell_prompt(msp, cells[0][1], "6. 已知点A（25，5，10），点B在点A的右、前、上方各10mm，点C在点B的右、后、", height=2.7)
-    cell_prompt(msp, cells[0][1], "    下方各6mm，试求各点的三面投影。", dy=-8.2, height=2.7)
+    # Q6 (TR): Prompt wrapped cleanly inside cell + blank axes ONLY
+    cell_prompt(msp, cells[0][1], "6. 已知点A（25，5，10），点B在点A的右、前、上方各10mm，", height=2.55)
+    cell_prompt(msp, cells[0][1], "    点C在点B的右、后、下方各6mm，试求各点的三面投影。", dy=-7.8, height=2.55)
     x0, y0, _, _ = cells[0][1]
     c = BlankCtx(msp, x0, y0)
-    c.axes_3p(62.0, 38.0, lx=42.0, lz=27.0, ly=28.0)
+    c.axes_3p(62.0, 38.0, lx=42.0, lz=26.0, ly=27.0)
 
-    # Q7 (BL): Prompt + blank axes + 3 relative-position blanks
-    cell_prompt(msp, cells[1][0], "7. 已知点A（20，15，10），点B（10，7，20），点C（10，15，10），求各点的三面投", height=2.7)
-    cell_prompt(msp, cells[1][0], "    影，并判断其相对位置。", dy=-8.2, height=2.7)
+    # Q7 (BL): Prompt wrapped cleanly inside cell + blank axes + 3 relative-position blanks
+    cell_prompt(msp, cells[1][0], "7. 已知点A（20，15，10），点B（10，7，20），点C（10，15，10），", height=2.55)
+    cell_prompt(msp, cells[1][0], "    求各点的三面投影，并判断其相对位置。", dy=-7.8, height=2.55)
     x0, y0, _, _ = cells[1][0]
     c = BlankCtx(msp, x0, y0)
-    c.axes_3p(48.0, 38.0, lx=36.0, lz=26.0, ly=27.0)
+    c.axes_3p(48.0, 38.0, lx=36.0, lz=25.0, ly=26.0)
     for idx, (p1, p2) in enumerate([("A", "B"), ("B", "C"), ("C", "A")]):
         yb = 25.0 - idx * 7.2
         c.text(f"{p1}点在{p2}点的", (76.0, yb), height=2.9, align=TextEntityAlignment.BOTTOM_LEFT)
         c.line((93.5, yb - 0.4), (111.0, yb - 0.4), layer=L_THIN)
         c.text("方", (112.0, yb), height=2.9, align=TextEntityAlignment.BOTTOM_LEFT)
 
-    # Q8 (BR): Prompt + axes + ONLY e' and e (no connector, no e'', no F)
-    cell_prompt(msp, cells[1][1], "8. 已知点E的两面投影，求点E的第三面投影。点F在点E的左方15mm、前方10mm、下", height=2.7)
-    cell_prompt(msp, cells[1][1], "    方12mm，求点F的三面投影。", dy=-8.2, height=2.7)
+    # Q8 (BR): Prompt wrapped cleanly inside cell + axes + ONLY e' and e
+    cell_prompt(msp, cells[1][1], "8. 已知点E的两面投影，求点E的第三面投影。点F在点E的左方", height=2.55)
+    cell_prompt(msp, cells[1][1], "    15mm、前方10mm、下方12mm，求点F的三面投影。", dy=-7.8, height=2.55)
     x0, y0, _, _ = cells[1][1]
     c = BlankCtx(msp, x0, y0)
     ox, oy = 62.0, 38.0
@@ -541,7 +538,7 @@ def build_blank_p12():
     doc, msp, cells = new_blank_sheet(12, "2-5  绘制直线的投影（单位：mm）", rows=2, cols=2)
 
     # Q1 (TL): Blank axes ONLY
-    cell_prompt(msp, cells[0][0], "1. 已知点A（22，12，6）、点B（5，18，20），试求直线AB的三面投影。", height=2.8)
+    cell_prompt(msp, cells[0][0], "1. 已知点A（22，12，6）、点B（5，18，20），试求直线AB的三面投影。", height=2.6)
     x0, y0, _, _ = cells[0][0]
     c = BlankCtx(msp, x0, y0)
     c.axes_3p(62.0, 39.0, lx=42.0, lz=28.0, ly=28.0)
@@ -628,7 +625,7 @@ def build_blank_p12():
     iso.text3("B", (L, 0, 0), height=2.8, dx=2.2, dy=0.0)
     iso.text3("C", (xs, 0, 0), height=2.8, dx=0.0, dy=-2.8)
     iso.text3("D", (0, 0, 0), height=2.8, dx=-2.2, dy=-2.2)
-    iso.text3("E", (xs, 0, H), height=2.8, dx=-1.5, dy=2.2)
+    iso.text3("E", (xs, 0, H), height=2.8, dx=-2.5, dy=2.6)
     iso.text3("F", (xs, W, H), height=2.8, dx=0.0, dy=2.2)
 
     return doc
@@ -668,8 +665,8 @@ def build_blank_p13():
         v2, h2, w2 = (ox - p2[0] * s, oy + p2[2] * s), (ox - p2[0] * s, oy - p2[1] * s), (ox + p2[1] * s, oy + p2[2] * s)
         if "V" in given:
             c.line(v1, v2, layer=L_THICK)
-            c.text(f"{n1}'", (v1[0] - 2.5, v1[1] + 2.0), height=2.8)
-            c.text(f"{n2}'", (v2[0] + 2.5, v2[1] + 2.0), height=2.8)
+            c.text(f"{n1}'", (v1[0] - 2.6, v1[1] + 2.0), height=2.8)
+            c.text(f"{n2}'", (v2[0] - 2.4 if v2[0] > ox - 7.0 else v2[0] + 2.5, v2[1] + 2.0), height=2.8)
         if "H" in given:
             c.line(h1, h2, layer=L_THICK)
             c.text(n1, (h1[0] - 2.5, h1[1] - 2.2), height=2.8)
@@ -707,9 +704,9 @@ def build_blank_p14():
         c.axis_xo(8.0, col_w - 8.0, 42.0)
         if i == 0:
             # Col 1: V parallel up-right; H collinear overlapping down-right (a, c, b, d)
-            c.line((10, 48), (34, 62)); c.line((14, 45), (38, 59))
-            c.text("a'", (8, 48), height=2.5); c.text("b'", (36, 63), height=2.5)
-            c.text("c'", (13, 43), height=2.5); c.text("d'", (40, 58), height=2.5)
+            c.line((10, 49), (34, 63)); c.line((14, 46), (38, 60))
+            c.text("a'", (8, 49), height=2.5); c.text("b'", (36, 64), height=2.5)
+            c.text("c'", (11.5, 45.2), height=2.5); c.text("d'", (40, 59), height=2.5)
             c.line((10, 35), (38, 21))
             for xp, yp, lb in [(10, 35, "a"), (18, 31, "c"), (30, 25, "b"), (38, 21, "d")]:
                 c.dot((xp, yp), lb, 0.0, -3.0, r=0.45, height=2.5)
@@ -812,7 +809,8 @@ def build_blank_p15():
     c.line(h_p[0], h_p[2], layer=L_THICK)
     for (n, _, _, _), hp, wp in zip(pts, h_p, w_p):
         c.text(n, (hp[0] - 2.4, hp[1] - 2.0), height=2.6)
-        c.text(f"{n}''", (wp[0] + 2.8, wp[1] + 1.8), height=2.6)
+        wx_off = -3.0 if n == "a" else 2.8
+        c.text(f"{n}''", (wp[0] + wx_off, wp[1] + 1.4), height=2.6)
     c.poly(w_p, closed=True)
     c.line((25, 5.0), (52, 5.0), layer=L_THIN); c.text("面", (55, 5.5), height=2.9, align=TextEntityAlignment.BOTTOM_LEFT)
 
@@ -866,7 +864,8 @@ def build_blank_p15():
     h_p = [(ox - x * s, oy - y * s) for _, x, y, _ in pts]
     c.poly(v_p, closed=True); c.poly(h_p, closed=True)
     for (n, _, _, _), vp, hp in zip(pts, v_p, h_p):
-        c.text(f"{n}'", (vp[0] - 2.4, vp[1] + 2.0), height=2.6)
+        vx_off, vy_off = (2.6, -2.4) if n == "c" else (-2.4, 2.0)
+        c.text(f"{n}'", (vp[0] + vx_off, vp[1] + vy_off), height=2.6)
         c.text(n, (hp[0] - 2.4, hp[1] - 2.2), height=2.6)
     c.line((25, 5.0), (52, 5.0), layer=L_THIN); c.text("面", (55, 5.5), height=2.9, align=TextEntityAlignment.BOTTOM_LEFT)
 
@@ -908,18 +907,20 @@ def build_blank_p16():
     wp = [(ox + y * s, oy + z * s) for _, _, y, z in pts]
     c.poly(vp, closed=True); c.poly(hp, closed=True); c.poly(wp, closed=True)
     for (n, _, _, _), v, h, w in zip(pts, vp, hp, wp):
-        c.text(f"{n}'", (v[0] - 2.6, v[1] + 2.0), height=2.6)
-        c.text(n, (h[0] - 2.6, h[1] - 2.4), height=2.6)
-        c.text(f"{n}''", (w[0] + 2.8, w[1] + 2.0), height=2.6)
+        vx_o = 3.0 if n == "c" else -2.6
+        hx_o = 3.0 if n == "c" else -2.6
+        c.text(f"{n}'", (v[0] + vx_o, v[1] + 1.8), height=2.6)
+        c.text(n, (h[0] + hx_o, h[1] - 2.4), height=2.6)
+        c.text(f"{n}''", (w[0] + 3.2, w[1] + 1.8), height=2.6)
     kx = 0.35 * 27 + 0.35 * 17 + 0.30 * 6
     kz = 0.35 * 25 + 0.35 * 6 + 0.30 * 17
     c.dot((ox - kx * s, oy + kz * s), "k'", 2.8, 1.8, r=0.6)
 
     # Q4 (BL): L-footprint sloped-front block 3-views (P labeled ONLY) + isometric (P,Q,R,S) + table (P pre-filled 水平面)
-    cell_prompt(msp, cells[1][0], "4. 标出立体图上各平面的三面投影，并判断其空间位置。", height=2.8)
+    cell_prompt(msp, cells[1][0], "4. 标出立体图上各平面的三面投影，并判断其空间位置。", height=2.7)
     x0, y0, _, _ = cells[1][0]
-    c = BlankCtx(msp, x0 + 12.0, y0 + 34.0)
-    L, H, W, gap = 26.0, 17.0, 16.0, 6.0
+    c = BlankCtx(msp, x0 + 12.0, y0 + 29.0)
+    L, H, W, gap = 25.0, 16.0, 15.0, 5.5
     fy, lx = W + gap, L + gap
     # Front view
     c.rect(0, fy, L, H); c.line((13, fy), (13, fy + H))
@@ -960,10 +961,10 @@ def build_blank_p16():
     )
 
     # Q5 (BR): 3-step staircase block (A labeled ONLY) + isometric (A,B,C) + 2-level merged-header table
-    cell_prompt(msp, cells[1][1], "5. 标出立体图上各平面的三面投影，判断其空间位置和投影特征。", height=2.7)
+    cell_prompt(msp, cells[1][1], "5. 标出立体图上各平面的三面投影，判断其空间位置和投影特征。", height=2.6)
     x0, y0, _, _ = cells[1][1]
-    c = BlankCtx(msp, x0 + 10.0, y0 + 40.0)
-    L, H, W, gap = 24.0, 15.0, 14.0, 5.0
+    c = BlankCtx(msp, x0 + 10.0, y0 + 36.0)
+    L, H, W, gap = 23.0, 14.0, 13.0, 4.5
     fy, lx = W + gap, L + gap
     # Front (3 steps)
     c.poly([(0, fy), (L, fy), (L, fy + 5), (16, fy + 5), (16, fy + 10), (8, fy + 10), (8, fy + H), (0, fy + H)], closed=True)
@@ -982,7 +983,7 @@ def build_blank_p16():
     iso.seg((0, W, H), (8, W, H)); iso.seg((8, 0, H), (8, W, H))
     iso.seg((8, W, H), (8, W, 10)); iso.seg((8, W, 10), (16, W, 10)); iso.seg((16, 0, 10), (16, W, 10))
     iso.seg((16, W, 10), (16, W, 5)); iso.seg((16, W, 5), (L, W, 5)); iso.seg((L, 0, 5), (L, W, 5))
-    iso.text3("A", (4, 7, H), height=2.6)
+    iso.text3("A", (4, 8, H), height=2.6, dx=1.0, dy=1.5)
     iso.text3("B", (0, 7, 7), height=2.6)
     iso.text3("C", (12, 0, 3), height=2.6)
     # 2-level merged-header table at bottom (Row A pre-filled per audit!)
@@ -1034,8 +1035,9 @@ def build_blank_p16():
 def build_blank_p17():
     doc, msp, cells = new_blank_sheet(17, "2-6  绘制平面的投影", rows=2, cols=2)
 
-    # Q6 (TL): Triangle a'b'c' & abc ONLY (no EF/MN, no dims)
-    cell_prompt(msp, cells[0][0], "6. 在三角形ABC上作一条距离H面18mm的水平线EF和一条距离V面19mm的正平线MN。", height=2.45)
+    # Q6 (TL): Triangle a'b'c' & abc ONLY (prompt wrapped cleanly into 2 lines)
+    cell_prompt(msp, cells[0][0], "6. 在三角形ABC上作一条距离H面18mm的水平线EF和一条距离", height=2.55)
+    cell_prompt(msp, cells[0][0], "    V面19mm的正平线MN。", dy=-7.6, height=2.55)
     x0, y0, _, _ = cells[0][0]
     c = BlankCtx(msp, x0, y0)
     c.axis_xo(18.0, 108.0, 40.0)
@@ -1058,7 +1060,7 @@ def build_blank_p17():
     # Interior segment a'b' strictly inside triangle e'f'g'
     av, bv = (49, 53), (71, 58)
     c.line(av, bv, layer=L_THICK)
-    c.text("a'", (av[0] - 2.8, av[1] + 1.2), height=2.7); c.text("b'", (bv[0] + 2.5, bv[1] + 1.8), height=2.7)
+    c.text("a'", (av[0] - 2.8, av[1] + 1.2), height=2.7); c.text("b'", (bv[0] - 1.0, bv[1] - 2.6), height=2.7)
 
     # Q8 (BL): Rect d'e'f'g' + interior triangle a'b'c'; rect defg ONLY (no abc, no diagonals)
     cell_prompt(msp, cells[1][0], "8. 已知三角形ABC在矩形DEFG上，试求ABC的水平投影。", height=2.8)

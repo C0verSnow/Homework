@@ -51,8 +51,9 @@ def build_blank_p32():
     iso.seg((r_c, 0, 0), (L - r_c, 0, 0))
     iso.arc_xy(L - r_c, r_c, 0, r_c, -90, 0, n=16)
     iso.seg((L, r_c, 0), (L, W, 0))
-    iso.arc_xy(r_c, r_c, 0, r_c, 180, 270, n=16)
+    iso.arc_xy(r_c, r_c, 0, r_c, 195, 270, n=16)
     iso.seg((0, r_c, 0), (0, r_c, hb))
+    iso.seg((0, r_c, 0), (r_c + r_c * math.cos(math.radians(195)), r_c + r_c * math.sin(math.radians(195)), 0))
     # Base top perimeter
     iso.seg((r_c, 0, hb), (L - r_c, 0, hb))
     iso.arc_xy(L - r_c, r_c, hb, r_c, -90, 0, n=16)
@@ -178,6 +179,7 @@ def build_blank_p32():
     iso.seg((xc - ri, 0, hu), (xc - ri, ym, hu))
     # Rear arch block (y = ym .. W)
     iso.seg((L, ym, h1), (L, ym, h2)); iso.seg((L, ym, h2), (L, W, h2)); iso.seg((L, W, 0), (L, W, h2))
+    iso.seg((L, ym, h1), (L, W, h1))
     iso.arc_xz(xc, ym, h2, ra, 0, 180, n=28)
     iso.arc_xz(xc, ym, h2, ri, 0, 180, n=22)
     iso.arc_xz(xc, W, h2, ra, 0, 135, n=24)

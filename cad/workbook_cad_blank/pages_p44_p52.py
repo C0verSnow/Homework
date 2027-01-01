@@ -160,7 +160,7 @@ def build_blank_p45():
     c_bot.line((10, -28), (10, 28), layer=L_HIDDEN); c_bot.line((56, -28), (56, 28), layer=L_HIDDEN)
     c_bot.poly([(20, -8), (38, -8), (38, -14), (46, -14), (46, 14), (38, 14), (38, 8), (20, 8)], closed=True)
     c_bot.line((-4, 0), (70, 0), layer=L_CENTER)
-    c_bot.cut_symbol((-2, 0), (68, 0), (0, 1), label="1", bar_len=7.0, arm_len=5.5)
+    c_bot.cut_symbol((-5, 0), (71, 0), (0, 1), label="1", bar_len=7.0, arm_len=5.5)
 
     # Q3 (Right)
     cell_prompt(msp, cells[0][1], "3. 在指定位置将主视图绘制成1-1全剖视图（材料为金属）。", height=2.7)
@@ -187,7 +187,7 @@ def build_blank_p45():
     c_bot.line((0, 7), (10, 7)); c_bot.line((0, -7), (10, -7)); c_bot.arc((10, 0), 7, -90, 90)
     c_bot.circle((70, 0), 23); c_bot.circle((70, 0), 15); c_bot.center_cross((70, 0), 28, ext=3.0)
     c_bot.line((-6, 0), (104, 0), layer=L_CENTER)
-    c_bot.cut_symbol((-2, 0), (100, 0), (0, 1), label="1", bar_len=7.0, arm_len=5.5)
+    c_bot.cut_symbol((-5, 0), (103, 0), (0, 1), label="1", bar_len=7.0, arm_len=5.5)
 
     return doc
 
@@ -488,21 +488,21 @@ def build_blank_p52():
     # Q5 (Top row): Waterstop timber — Front + Top + GIVEN 1-1 (wood hatched) + BLANK 2-2
     cell_prompt(msp, cells[0][0], "5. 绘制止水木的2-2断面图。", height=2.9)
     x0, y0, _, _ = cells[0][0]
-    c = BlankCtx(msp, x0 + 22.0, y0 + 10.0)
-    # Front view (top-left)
-    c.poly([(0, 44), (82, 44), (82, 66), (48, 66), (48, 60), (22, 60), (22, 66), (0, 66)], closed=True)
-    c.line((0, 55), (82, 55))
-    c.cut_symbol((18, 42), (18, 68), (1, 0), label="1", bar_len=4.0, arm_len=3.5)
-    c.cut_symbol((54, 42), (54, 68), (1, 0), label="2", bar_len=4.0, arm_len=3.5)
+    c = BlankCtx(msp, x0 + 22.0, y0 + 3.0)
+    # Front view (top-left, clear below prompt!)
+    c.poly([(0, 40), (82, 40), (82, 60), (48, 60), (48, 54), (22, 54), (22, 60), (0, 60)], closed=True)
+    c.line((0, 50), (82, 50))
+    c.cut_symbol((18, 38), (18, 62), (1, 0), label="1", bar_len=3.5, arm_len=3.2)
+    c.cut_symbol((54, 38), (54, 62), (1, 0), label="2", bar_len=3.5, arm_len=3.2)
     # Top view (bottom-left)
-    c.rect(0, 6, 82, 24); c.line((0, 18), (82, 18))
-    c.line((22, 6), (22, 18)); c.line((48, 6), (48, 18))
-    c.line((14, 18), (14, 30), layer=L_HIDDEN)
-    # GIVEN 1-1 cross-section (middle-right, wood grain arcs)
-    gx, gy = 122.0, 22.0
+    c.rect(0, 5, 82, 22); c.line((0, 16), (82, 16))
+    c.line((22, 5), (22, 16)); c.line((48, 5), (48, 16))
+    c.line((14, 16), (14, 27), layer=L_HIDDEN)
+    # GIVEN 1-1 cross-section (middle-right, wood grain arcs strictly inside box!)
+    gx, gy = 122.0, 20.0
     c.underlined_label("1-1", (gx + 13, gy + 36), height=3.2, line_w=8.5)
     c.rect(gx, gy, 26, 28); c.line((gx, gy + 14), (gx + 26, gy + 14)); c.line((gx + 14, gy), (gx + 14, gy + 28))
-    for rr in (3.0, 6.0, 9.0):
+    for rr in (2.5, 4.8, 6.8):
         c.arc((gx + 7, gy + 14), rr, 0, 180, layer=L_HATCH)
         c.arc((gx + 13, gy), rr, 0, 180, layer=L_HATCH)
     # BLANK 2-2 label (far right)
@@ -511,20 +511,20 @@ def build_blank_p52():
     # Q6 (Bottom row): Concrete beam — Front + Hatched Horizontal Plan + GIVEN 1-1 + BLANK 2-2 & 3-3
     cell_prompt(msp, cells[1][0], "6. 在指定位置绘制混凝土梁的2-2、3-3断面图。", height=2.9)
     x0, y0, _, _ = cells[1][0]
-    c = BlankCtx(msp, x0 + 18.0, y0 + 10.0)
-    # Front elevation (top-left)
-    c.poly([(0, 44), (88, 44)], closed=False); c.poly([(0, 64), (88, 64)], closed=False)
-    c.line((0, 44), (0, 64)); c.line((0, 58), (88, 58)); c.line((18, 44), (18, 58)); c.line((44, 44), (44, 58))
-    _break_zig(c, 88.0, 44.0, 64.0)
+    c = BlankCtx(msp, x0 + 18.0, y0 + 3.0)
+    # Front elevation (top-left, clear below prompt!)
+    c.poly([(0, 41), (88, 41)], closed=False); c.poly([(0, 59), (88, 59)], closed=False)
+    c.line((0, 41), (0, 59)); c.line((0, 53.5), (88, 53.5)); c.line((18, 41), (18, 53.5)); c.line((44, 41), (44, 53.5))
+    _break_zig(c, 88.0, 41.0, 59.0)
     for xv, lbl in [(11, "1"), (34, "2"), (62, "3")]:
-        c.line((xv, 65), (xv, 69), layer=L_CUT); c.line((xv, 39), (xv, 43), layer=L_CUT)
-        c.text(lbl, (xv + 3.2, 67.5), height=3.0); c.text(lbl, (xv + 3.2, 40.5), height=3.0)
+        c.line((xv, 60), (xv, 64), layer=L_CUT); c.line((xv, 36), (xv, 40), layer=L_CUT)
+        c.text(lbl, (xv + 3.2, 62.5), height=3.0); c.text(lbl, (xv + 3.2, 37.5), height=3.0)
     # Horizontal sectional plan (bottom-left, concrete hatched)
-    c.rect(0, 6, 12, 24)
-    web_poly = [(12, 10), (88, 15), (88, 21), (12, 26)]
+    c.rect(0, 5, 12, 24)
+    web_poly = [(12, 9), (88, 14), (88, 20), (12, 25)]
     c.poly(web_poly, closed=True); c.hatch_poly([web_poly], pattern="AR-CONC", scale=0.055)
-    c.line((12, 6), (88, 6)); c.line((12, 30), (88, 30))
-    _break_zig(c, 88.0, 6.0, 30.0)
+    c.line((12, 5), (88, 5)); c.line((12, 29), (88, 29))
+    _break_zig(c, 88.0, 5.0, 29.0)
     # GIVEN 1-1 T-section (concrete hatched)
     cx1, cy1 = 126.0, 16.0
     c.underlined_label("1-1", (cx1, cy1 + 36), height=3.2, line_w=8.5)
